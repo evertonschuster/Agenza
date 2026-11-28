@@ -3,7 +3,7 @@ namespace ServicesService.Domain.ValueObjects;
 // Fixed 8-color palette shared with the frontend - not a free-form hex value.
 // Palette membership is also checked in CreateTagCommandValidator/UpdateTagCommandValidator
 // (cheap, data-only shape rule) - this is defense-in-depth for a genuine domain invariant.
-public sealed record TagColor
+public sealed record TagColor : IStringValueObject<TagColor>
 {
     public static readonly IReadOnlyList<string> Palette =
     [
@@ -17,6 +17,9 @@ public sealed record TagColor
         "#64748b", // slate
     ];
 
+    private static readonly string NotInPalette =
+        $"A cor da etiqueta deve ser um dos valores da paleta: {string.Join(", ", Palette)}.";
+
     public string Value { get; }
 
     private TagColor(string value)
@@ -24,18 +27,13 @@ public sealed record TagColor
         Value = value;
     }
 
-    public static DomainResult<TagColor> Create(string value)
+    public static ParseResult<TagColor> Create(string? raw)
     {
-        var normalized = value?.Trim().ToLowerInvariant() ?? string.Empty;
+        var normalized = raw?.Trim().ToLowerInvariant() ?? string.Empty;
 
-        if (!Palette.Contains(normalized))
-        {
-            return DomainResult.Failure<TagColor>(new DomainError(
-                "Tag.Invalid",
-                $"A cor da etiqueta deve ser um dos valores da paleta: {string.Join(", ", Palette)}."));
-        }
-
-        return DomainResult.Success(new TagColor(normalized));
+        return Palette.Contains(normalized)
+            ? ParseResult<TagColor>.Success(new TagColor(normalized))
+            : ParseResult<TagColor>.Failure(NotInPalette);
     }
 
     public static TagColor Restore(string value)

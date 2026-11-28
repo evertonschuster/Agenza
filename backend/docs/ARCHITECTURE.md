@@ -287,13 +287,14 @@ One `IEntityTypeConfiguration<T>` per entity:
 - A tenant-owned principal exposes `HasAlternateKey(e => new { e.TenantId, e.Id })`; relationships
   between tenant-owned entities use the composite FK `(TenantId, <Parent>Id) → (TenantId, Id)`. An
   `Id`-only FK between two tenant-owned entities is a finding.
-- Value objects: `HasConversion(v => v.Value, s => <Vo>.Restore(s))` for the service's own; shared
-  ones come from `AddValueObjectConversions()`. Lengths from the value object's constants, never
-  literals. An object value object is the only EF complex type: `AddValueObjectConversions` receives
-  the Domain's `ServiceValueObjects` anchor, registers every object value object in that assembly, maps the parts of its `Create` as columns named `<Property>_<Part>` of the
-  owner's row, and the entity configuration writes nothing for it. Any other complex type stays out.
-  The InMemory provider cannot materialize a complex type through a constructor, so read it back on a
-  disposable PostgreSQL (§9).
+- Value objects: the shared ones and the service's own come from `AddValueObjectConversions`, which
+  scans the kernel and the Domain assembly of the `ServiceValueObjects` anchor: a string, date or
+  object value object declared there is registered with no line in any entity configuration (a
+  string one implements `IStringValueObject<T>`). Lengths from the value object's constants, never
+  literals. An object value object is the only EF complex type: its `Create` parts become columns
+  named `<Property>_<Part>` of the owner's row. Any other complex type stays out. The InMemory
+  provider cannot materialize a complex type through a constructor, so read it back on a disposable
+  PostgreSQL (§9).
 - Enums: text, with a `CHECK` from `Enum.GetNames<T>()`. A set of options in one column is the sum
   of the members' fixed codes, with a range `CHECK` and a set-equality `ValueComparer`; a stored
   value no rule accepts today still reads back.

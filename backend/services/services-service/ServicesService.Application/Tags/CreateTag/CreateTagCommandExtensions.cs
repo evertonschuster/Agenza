@@ -9,7 +9,7 @@ public static class CreateTagCommandExtensions
         var colorResult = TagColor.Create(command.Color);
         if (colorResult.IsFailure)
         {
-            return DomainResult.Failure<Tag>(colorResult.Error);
+            return DomainResult.Failure<Tag>(new DomainError("Tag.Invalid", colorResult.Error));
         }
 
         return Tag.Create(Guid.CreateVersion7(), command.Name, colorResult.Value, command.Description);

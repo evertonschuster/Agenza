@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 
 namespace Admin.SharedKernel.EntityFrameworkCore;
@@ -9,24 +10,25 @@ public static class ModelConfigurationBuilderExtensions
     public static ModelConfigurationBuilder AddValueObjectConversions(
         this ModelConfigurationBuilder configurationBuilder, Type? valueObjectsAnchor = null)
     {
-        foreach (var valueObject in StringValueObjects.InThisProject())
+        Assembly[] assemblies = valueObjectsAnchor is null
+            ? [typeof(StringValueObjects).Assembly]
+            : [typeof(StringValueObjects).Assembly, valueObjectsAnchor.Assembly];
+
+        foreach (var valueObject in assemblies.SelectMany(StringValueObjects.InAssembly))
         {
             configurationBuilder.Properties(valueObject)
                 .HaveConversion(typeof(StringValueObjectConverter<>).MakeGenericType(valueObject));
         }
 
-        foreach (var valueObject in DateValueObjects.InThisProject())
+        foreach (var valueObject in assemblies.SelectMany(DateValueObjects.InAssembly))
         {
             configurationBuilder.Properties(valueObject)
                 .HaveConversion(typeof(DateValueObjectConverter<>).MakeGenericType(valueObject));
         }
 
-        if (valueObjectsAnchor is not null)
+        foreach (var valueObject in assemblies.SelectMany(ObjectValueObjects.InAssembly))
         {
-            foreach (var valueObject in ObjectValueObjects.InAssembly(valueObjectsAnchor.Assembly))
-            {
-                configurationBuilder.ComplexProperties(valueObject);
-            }
+            configurationBuilder.ComplexProperties(valueObject);
         }
 
         configurationBuilder.Conventions.Add(_ => new ObjectValueObjectConvention());

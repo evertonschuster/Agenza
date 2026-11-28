@@ -190,7 +190,7 @@ public class TagColorTests
         var result = TagColor.Create("#123456");
 
         result.IsFailure.Should().BeTrue();
-        result.Error.Code.Should().Be("Tag.Invalid");
+        result.Error.Should().Contain("paleta");
     }
 
     [Fact]

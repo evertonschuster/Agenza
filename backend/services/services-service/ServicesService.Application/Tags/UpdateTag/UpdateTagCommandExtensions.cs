@@ -7,7 +7,7 @@ public static class UpdateTagCommandExtensions
         var colorResult = TagColor.Create(command.Color);
         if (colorResult.IsFailure)
         {
-            return DomainResult.Failure(colorResult.Error);
+            return DomainResult.Failure(new DomainError("Tag.Invalid", colorResult.Error));
         }
 
         return tag.Update(command.Name, colorResult.Value, command.Description);
