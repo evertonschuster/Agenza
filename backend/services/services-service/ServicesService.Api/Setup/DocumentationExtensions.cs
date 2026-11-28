@@ -100,7 +100,7 @@ public static class DocumentationExtensions
                             Schema = new OpenApiSchema
                             {
                                 Type = JsonSchemaType.String,
-                                Default = JsonValue.Create("01a21f2a-f797-7689-ae46-38a5620056a2"),
+                                Default = JsonValue.Create("01a2232d-650e-72d4-a1ff-6242ac1c76c9"),
                             },
                         });
                     }
