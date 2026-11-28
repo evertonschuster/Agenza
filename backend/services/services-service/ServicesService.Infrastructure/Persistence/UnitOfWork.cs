@@ -35,14 +35,14 @@ public class UnitOfWork : IUnitOfWork
 
             return PersistenceResult.Success(affectedRows);
         }
-        catch (DbUpdateConcurrencyException)
+        catch (DbUpdateConcurrencyException exception)
         {
             if (ambientTransaction is not null)
             {
                 await ambientTransaction.RollbackAsync(cancellationToken);
             }
 
-            _logger.LogWarning("Saving changes failed with {Kind}", PersistenceErrorKind.ConcurrencyConflict);
+            _logger.LogWarning(exception, "Saving changes failed with {Kind}", PersistenceErrorKind.ConcurrencyConflict);
 
             return PersistenceResult.Failure<int>(new PersistenceError(PersistenceErrorKind.ConcurrencyConflict, null));
         }

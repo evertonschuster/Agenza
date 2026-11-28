@@ -18,11 +18,11 @@ internal sealed class ObjectValueObjectConvention : IComplexPropertyAddedConvent
             return;
         }
 
-        foreach (var part in ObjectValueObjects.PartsOf(valueObject))
+        foreach (var partName in ObjectValueObjects.PartsOf(valueObject).Select(part => part.Name))
         {
-            var property = valueObject.GetProperty(part.Name, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)
+            var property = valueObject.GetProperty(partName, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)
                 ?? throw new InvalidOperationException(
-                    $"{valueObject.Name} must expose a property named like its Create parameter '{part.Name}'.");
+                    $"{valueObject.Name} must expose a property named like its Create parameter '{partName}'.");
 
             propertyBuilder.Metadata.ComplexType.Builder.Property(property);
         }

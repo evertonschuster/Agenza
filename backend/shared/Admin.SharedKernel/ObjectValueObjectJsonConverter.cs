@@ -123,14 +123,14 @@ internal sealed class ObjectValueObjectJsonConverter<T> : JsonConverter<T>
         // Resolved on first use: asking the options for a type info while they are still being built is too early.
         public override object? Read(ref Utf8JsonReader reader, JsonSerializerOptions options)
         {
-            _readInfo ??= (JsonTypeInfo<TParameter>)options.GetTypeInfo(typeof(TParameter));
+            _readInfo ??= options.GetTypeInfo<TParameter>();
 
             return JsonSerializer.Deserialize(ref reader, _readInfo);
         }
 
         public override void Write(Utf8JsonWriter writer, T owner, JsonSerializerOptions options)
         {
-            _writeInfo ??= (JsonTypeInfo<TProperty>)options.GetTypeInfo(typeof(TProperty));
+            _writeInfo ??= options.GetTypeInfo<TProperty>();
             JsonSerializer.Serialize(writer, _get(owner), _writeInfo);
         }
     }
