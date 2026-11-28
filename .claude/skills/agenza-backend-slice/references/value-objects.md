@@ -35,10 +35,9 @@ do not make personal-data types URL-readable merely to reuse query binding, sinc
 5. Replace duplicate request validation/mapping for that shared format only where the new typed
    member now owns parsing. Retain aggregate-specific or cross-field rules.
 
-Test normalization, limits and Restore separately, then the actual wire binding. Use
-[StringValueObjectContractTests](../../../../backend/shared/Admin.SharedKernel.Tests/StringValueObjectContractTests.cs)
-and an existing
-[binding test](../../../../backend/services/services-service/ServicesService.Tests/Clients/CreateClient/CreateClientCommandFullNameBindingTests.cs).
-A converter test does not establish every endpoint's missing/null behavior.
+Test normalization, limits and Restore separately. Use
+[StringValueObjectContractTests](../../../../backend/shared/Admin.SharedKernel.Tests/StringValueObjectContractTests.cs).
+The wire binding of a command has no unit test: the contract job proves it. A converter test does
+not establish every endpoint's missing/null behavior.
 Regenerate/check the consumed OpenAPI types when the contract changes; inspect the resulting diff
 rather than assuming a shared value object leaves every generated type unchanged.

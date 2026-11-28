@@ -52,8 +52,7 @@ data ownership verifiable by the database without multiplying instances.
   when added; without an available tenant the save fails. An already assigned tenant is never
   swapped.
 - **Two named filters on every query:** `SoftDelete` and `Tenant`, applied by the `DbContext`
-  convention. No repository ignores them; `IgnoreQueryFilters()` appears only in a persistence test that asserts
-  a soft delete.
+  convention. No repository ignores them, and `IgnoreQueryFilters()` appears nowhere.
 - **The database enforces relationships.** Every tenant-owned root exposes the candidate key
   `(TenantId, Id)`, and relationships between tenant-owned entities use a composite foreign key with
   the tenant. A foreign key on `Id` alone between them is a defect.
@@ -64,7 +63,7 @@ data ownership verifiable by the database without multiplying instances.
 - **AI services:** a tenant-owned endpoint requires a JWT with `tenant_id` and the same value in the
   header, validated by a single `TenantContext` dependency.
 
-Automated proof: persistence tests for filters and assignment, and real smokes on Aspire
+Automated proof: the real smokes on Aspire
 ([process.md](process.md), "Tests and verification"). Review checklist: the
 [agenza-tenant-isolation](../../.claude/skills/agenza-tenant-isolation/SKILL.md) skill.
 

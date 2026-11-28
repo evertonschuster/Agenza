@@ -7,9 +7,9 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
-  <!-- Microsoft.AspNetCore.OpenApi adds this generated file to Admin.SharedKernel.AspNetCore; no test can reach it. -->
+  <!-- The HTTP and identity-client boundaries are not unit tested: the gate measures the kernel and its value objects. -->
   <PropertyGroup>
-    <ExcludeByFile>**/OpenApiXmlCommentSupport.generated.cs</ExcludeByFile>
+    <Exclude>[Admin.SharedKernel.AspNetCore]*,[Admin.Identity.Client]*</Exclude>
   </PropertyGroup>
 
   <ItemGroup>

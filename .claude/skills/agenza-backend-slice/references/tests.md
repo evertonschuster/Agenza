@@ -10,7 +10,7 @@ their limits. The [backend README](../../../../backend/README.md) owns execution
 | Request validation                            | Code and property for the invalid input; valid request still accepted               |
 | Handler outcome                               | Result, field metadata and repository/save interactions at success or rejection     |
 | Wire parsing or mapping                       | JSON binding through the configured options; actual serialized output when relevant |
-| Tenant assignment, query filter or conversion | Focused persistence test, with contexts scoped to different tenants when needed     |
+| Tenant assignment, query filter or conversion | No persistence test project: contract job or a recorded disposable-PostgreSQL check |
 | Database-only constraint or race              | Reproducible disposable-PostgreSQL scenario, according to the current policy        |
 
 Choose the boundary that would detect the regression; do not add a test solely because a filename
@@ -21,8 +21,7 @@ assert that its code, field and recovery metadata reach the caller.
 ## Reuse the live setup
 
 Inspect the relevant files under
-[Clients tests](../../../../backend/services/services-service/ServicesService.Tests/Clients/)
-and [ClientPersistenceTests](../../../../backend/services/services-service/ServicesService.PersistenceTests/ClientPersistenceTests.cs).
+[Clients tests](../../../../backend/services/services-service/ServicesService.Tests/Clients/).
 Use the existing fixture/builders, NSubstitute conventions and fixed TimeProvider; make the case
 state what changes from the baseline. Assert stable codes and field paths; assert message wording
 when the message itself is the behavior.
@@ -34,9 +33,8 @@ helper directly or copying the same invariant into several tests at the same tie
 
 ## State what the check proves
 
-EF InMemory can exercise query filtering, assignment and conversion paths. Model metadata can show
-that an index or FK is configured. Neither demonstrates PostgreSQL enforcing a composite FK,
-filtered unique index or CHECK under writes/concurrency.
+Model metadata can show that an index or FK is configured; it does not demonstrate PostgreSQL
+enforcing a composite FK, filtered unique index or CHECK under writes/concurrency.
 
 Use the current [verification policy](../../../../backend/docs/ARCHITECTURE.md#11-what-enforces-what)
 for guarantees outside the automated tiers. A new relational-test layer is a separate decision;

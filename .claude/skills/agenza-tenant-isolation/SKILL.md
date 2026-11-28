@@ -32,7 +32,7 @@ Open only the affected path:
 4. Inspect any bypass: `IgnoreTenant`, raw claims, `IgnoreQueryFilters`, preassigned entity tenants
    or direct SQL. Determine the reachable behavior and what enforces the boundary before reporting.
 5. Select evidence for the layer changed. Tests of a fake provider or decoded token do not prove
-   HTTP authentication, and EF InMemory does not prove PostgreSQL constraints.
+   HTTP authentication, and model metadata does not prove PostgreSQL constraints.
 
 ## Report the consequence
 

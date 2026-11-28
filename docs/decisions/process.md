@@ -122,8 +122,9 @@ single-file spec template comes back, with behavior and acceptance, without a to
 ### Decision
 
 - **The backend has no in-process integration layer.** No Testcontainers or `WebApplicationFactory`.
-  `PersistenceTests` with EF InMemory exist only to prove tenant assignment, filters, conversions and
-  the coverage of tag-deletion relationships.
+- **The persistence layer is not tested by a project of its own.** Mapping, filters, conversions and
+  constraints are proved by the contract job on the real stack and, outside its reach, by hand on a
+  disposable PostgreSQL.
 - **The real proof runs on the Aspire stack**, in CI's contract job: migrations from scratch, OIDC,
   isolation between tenants, tenant foreign keys and drift of the generated types.
 - **Tests are chosen by behavior and risk**, refusal paths included.
@@ -136,4 +137,6 @@ single-file spec template comes back, with behavior and acceptance, without a to
   in parallel and were removed instead of stabilized.
 - **A dedicated runtime test layer** with Testcontainers and an in-process host. It was created and
   removed: the Aspire job proves the same boundaries with the real stack.
+- **`PersistenceTests` on EF InMemory.** Removed: the provider does not enforce foreign keys, unique
+  indexes or CHECKs, so it proved the mapping only where it diverges from PostgreSQL.
 - **FluentAssertions 8 or later**, for licensing.
