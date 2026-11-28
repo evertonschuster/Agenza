@@ -16,9 +16,15 @@ public class CreateServiceCommandHandlerTests
     private readonly ILogger<CreateServiceCommandHandler> _logger =
         Substitute.For<ILogger<CreateServiceCommandHandler>>();
     private readonly CreateServiceCommandHandler _handler;
+    private Service? _added;
+    private Category? _categoryOnReload;
 
     public CreateServiceCommandHandlerTests()
     {
+        _serviceRepository.When(repository => repository.Add(Arg.Any<Service>()))
+            .Do(call => _added = call.Arg<Service>());
+        _serviceRepository.GetByIdAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
+            .Returns(_ => _added?.WithCategory(_categoryOnReload));
         _serviceRepository.NameExistsAsync(Arg.Any<string>(), Arg.Any<Guid?>(), Arg.Any<CancellationToken>())
             .Returns(false);
         _serviceCodeGenerator.GetNextCodeAsync(Arg.Any<CancellationToken>()).Returns(1);
@@ -71,6 +77,7 @@ public class CreateServiceCommandHandlerTests
         var category = Category.Create(Guid.NewGuid(), "Hair").Value;
         var tag = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
         _categoryRepository.GetByIdAsync(category.Id, Arg.Any<CancellationToken>()).Returns(category);
+        _categoryOnReload = category;
         _tagRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
             .Returns(new List<Tag> { tag });
 
@@ -209,5 +216,18 @@ public class CreateServiceCommandHandlerTests
         result.IsFailure.Should().BeTrue();
         result.Error.Type.Should().Be(ErrorType.Conflict);
         result.Error.Code.Should().Be("Service.DuplicateConflict");
+    }
+
+    [Fact]
+    public async Task Handle_QuandoOServicoSomeDepoisDeSalvar_DevolveNaoEncontrado()
+    {
+        _serviceRepository.GetByIdAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns((Service?)null);
+
+        var result = await _handler.Handle(
+            new CreateServiceCommand("Haircut", null, 30, 15, 60, 45.50m, 10m, null, null, ServiceModality.InPersonOnly),
+            CancellationToken.None);
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Code.Should().Be("Service.NotFound");
     }
 }

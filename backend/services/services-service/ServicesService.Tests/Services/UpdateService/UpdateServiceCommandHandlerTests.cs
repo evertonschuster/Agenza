@@ -71,7 +71,7 @@ public class UpdateServiceCommandHandlerTests
         var service = ValidService();
         var category = Category.Create(Guid.NewGuid(), "Hair").Value;
         var tag = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
-        _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
+        _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service.WithCategory(category));
         _categoryRepository.GetByIdAsync(category.Id, Arg.Any<CancellationToken>()).Returns(category);
         _tagRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
             .Returns(new List<Tag> { tag });
@@ -198,7 +198,7 @@ public class UpdateServiceCommandHandlerTests
     }
 
     [Fact]
-    public async Task Handle_LoadsTheServiceExactlyOnce()
+    public async Task Handle_LoadsTheServiceToEditAndReloadsItAfterSaving()
     {
         var service = ValidService();
         _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
@@ -207,7 +207,7 @@ public class UpdateServiceCommandHandlerTests
             new UpdateServiceCommand(service.Id, "Haircut", null, 30, 15, 60, 45.50m, 10m, null, null, ServiceModality.InPersonOnly),
             CancellationToken.None);
 
-        await _serviceRepository.Received(1).GetByIdAsync(service.Id, Arg.Any<CancellationToken>());
+        await _serviceRepository.Received(2).GetByIdAsync(service.Id, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -279,5 +279,19 @@ public class UpdateServiceCommandHandlerTests
         result.IsFailure.Should().BeTrue();
         result.Error.Type.Should().Be(ErrorType.Conflict);
         result.Error.Code.Should().Be("Service.ConcurrentUpdate");
+    }
+
+    [Fact]
+    public async Task Handle_QuandoOServicoSomeDepoisDeSalvar_DevolveNaoEncontrado()
+    {
+        var service = ValidService();
+        _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service, (Service?)null);
+
+        var result = await _handler.Handle(
+            new UpdateServiceCommand(service.Id, "Haircut", null, 30, 15, 60, 45.50m, 10m, null, null, ServiceModality.InPersonOnly),
+            CancellationToken.None);
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Code.Should().Be("Service.NotFound");
     }
 }

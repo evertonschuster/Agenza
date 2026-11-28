@@ -49,7 +49,7 @@ public class ListServicesQueryHandlerTests
         var handler = CreateHandler(out var serviceRepository);
         var category = Category.Create(Guid.NewGuid(), "Hair").Value!;
         var service = NewService("Haircut", category.Id, 1);
-        service.SetCategory(category);
+        service.WithCategory(category);
         Returns(serviceRepository, [service], 1);
 
         var result = await handler.Handle(new ListServicesQuery(), CancellationToken.None);
