@@ -120,9 +120,21 @@ public class Service : TenantOwnedEntity
         ReturnSuggestionDays = data.ReturnSuggestionDays;
     }
 
+    // "Tempo bloqueado": what a booking takes from the professional's schedule, preparation and interval included.
+    public static int BlockedMinutes(int bookedMinutes, ScheduleBuffer buffer) =>
+        buffer.BeforeMinutes + bookedMinutes + buffer.AfterMinutes;
+
+    public static bool FitsInOneDay(ServiceDuration duration, ScheduleBuffer buffer) =>
+        BlockedMinutes(duration.MaxMinutes, buffer) <= ServiceDuration.MaxAllowedMinutes;
+
     // Returns the data normalized (trimmed, blank as null) so Create and Update store the same thing.
     private static DomainResult<ServiceData> Validate(ServiceData data)
     {
+        if (data.Duration is null)
+        {
+            return DomainResult.Failure<ServiceData>(DurationRequired);
+        }
+
         var nameResult = ValidateName(data.Name);
         if (nameResult.IsFailure)
         {
@@ -147,7 +159,7 @@ public class Service : TenantOwnedEntity
             return DomainResult.Failure<ServiceData>(maxDiscountResult.Error);
         }
 
-        if (data.Duration.MaxMinutes + data.ScheduleBuffer.BeforeMinutes + data.ScheduleBuffer.AfterMinutes > ServiceDuration.MaxAllowedMinutes)
+        if (!FitsInOneDay(data.Duration, data.ScheduleBuffer))
         {
             return DomainResult.Failure<ServiceData>(BlockedTimeTooLong);
         }

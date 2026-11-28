@@ -388,4 +388,52 @@ public class ServiceTests
         service.Duration.MaxMinutes.Should().Be(60);
         service.ScheduleBuffer.BeforeMinutes.Should().Be(5);
     }
+
+    [Fact]
+    public void BlockedMinutes_SomaPreparoDuracaoEIntervalo()
+    {
+        Service.BlockedMinutes(50, ScheduleBuffer.Create(10, 5).Value).Should().Be(65);
+    }
+
+    [Fact]
+    public void BlockedMinutes_SemPreparoNemIntervalo_EIgualADuracao()
+    {
+        Service.BlockedMinutes(50, ScheduleBuffer.None).Should().Be(50);
+    }
+
+    [Theory]
+    [InlineData(1320, 60, 60, true)]
+    [InlineData(1440, 0, 0, true)]
+    [InlineData(1440, 1, 0, false)]
+    [InlineData(1440, 0, 1, false)]
+    [InlineData(1380, 60, 1, false)]
+    public void FitsInOneDay_ConsideraADuracaoMaximaEOsDoisTempos(int max, int before, int after, bool expected)
+    {
+        var duration = ServiceDuration.Create(15, 30, max).Value;
+
+        Service.FitsInOneDay(duration, ScheduleBuffer.Create(before, after).Value).Should().Be(expected);
+    }
+
+    [Fact]
+    public void Create_SemDuracao_RetornaFalhaEmVezDeLancarExcecao()
+    {
+        var data = new ServiceData("Consulta", null, null!, ScheduleBuffer.None, 100m, 0m, null, ServiceModality.InPersonOnly);
+
+        var result = Service.Create(Guid.NewGuid(), 1, data);
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Should().Be(Service.DurationRequired);
+    }
+
+    [Fact]
+    public void Update_SemDuracao_NaoAlteraNada()
+    {
+        var service = Service.Create(Guid.NewGuid(), 1, DataWith(ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None)).Value;
+        var data = new ServiceData("Outro nome", null, null!, ScheduleBuffer.None, 100m, 0m, null, ServiceModality.InPersonOnly);
+
+        var result = service.Update(data);
+
+        result.Error.Should().Be(Service.DurationRequired);
+        service.Name.Should().Be("Consulta");
+    }
 }

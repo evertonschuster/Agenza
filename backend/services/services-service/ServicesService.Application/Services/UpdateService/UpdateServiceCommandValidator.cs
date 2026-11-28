@@ -30,8 +30,7 @@ public sealed class UpdateServiceCommandValidator : AbstractValidator<UpdateServ
 
         RuleFor(command => command)
             .Must(command => command.Duration is null
-                || command.Duration.MaxMinutes + (command.ScheduleBuffer?.BeforeMinutes ?? 0) + (command.ScheduleBuffer?.AfterMinutes ?? 0)
-                    <= ServiceDuration.MaxAllowedMinutes)
+                || Service.FitsInOneDay(command.Duration, command.ScheduleBuffer ?? ScheduleBuffer.None))
             .WithErrorCode(Service.BlockedTimeTooLong.Code)
             .WithMessage(Service.BlockedTimeTooLong.Message)
             .OverridePropertyName(nameof(UpdateServiceCommand.ScheduleBuffer));
