@@ -80,7 +80,7 @@ public class ServiceTests
         var categoryId = Guid.NewGuid();
 
         var result = service.Update(
-            "  Deep Tissue Massage  ", null, DurationRange.Create(60, 90, 120).Value, 90.00m, 25m, categoryId, ServiceModality.InPersonOnly);
+            "  Deep Tissue Massage  ", null, DurationRange.Create(60, 90, 120).Value, 90.00m, 25m, categoryId, ServiceModality.InPersonOnly, null, null);
 
         result.IsSuccess.Should().BeTrue();
         service.Name.Should().Be("Deep Tissue Massage");
@@ -154,7 +154,7 @@ public class ServiceTests
     {
         var service = CreateValidService();
 
-        var result = service.Update("   ", null, DurationRange.Create(15, 30, 60).Value, 45.50m, 10m, null, ServiceModality.InPersonOnly);
+        var result = service.Update("   ", null, DurationRange.Create(15, 30, 60).Value, 45.50m, 10m, null, ServiceModality.InPersonOnly, null, null);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("Service.Invalid");
@@ -179,7 +179,7 @@ public class ServiceTests
         // field validated before it (name, description, duration, price)
         // would already be overwritten by the time this fails.
         var result = service.Update(
-            "Deep Tissue Massage", null, DurationRange.Create(60, 90, 120).Value, 90.00m, 150m, Guid.NewGuid(), ServiceModality.InPersonOnly);
+            "Deep Tissue Massage", null, DurationRange.Create(60, 90, 120).Value, 90.00m, 150m, Guid.NewGuid(), ServiceModality.InPersonOnly, null, null);
 
         result.IsFailure.Should().BeTrue();
         service.CategoryId.Should().Be(originalCategoryId);
@@ -243,5 +243,113 @@ public class ServiceTests
         service.DeletedAt.Should().Be(now);
         service.DeletedBy.Should().Be(actorId);
         service.IsDeleted.Should().BeTrue();
+    }
+
+    private static DomainResult<Service> CreateWith(string? instructions = null, int? returnDays = null) =>
+        Service.Create(
+            Guid.NewGuid(), "Consulta", null, DurationRange.Create(15, 30, 60).Value, 100m, 0m, null, 1,
+            ServiceModality.InPersonOnly, instructions, returnDays);
+
+    private static DomainResult Update(Service service, string? instructions, int? returnDays) =>
+        service.Update(
+            "Consulta", null, DurationRange.Create(15, 30, 60).Value, 100m, 0m, null, ServiceModality.InPersonOnly,
+            instructions, returnDays);
+
+    [Fact]
+    public void Create_SemOrientacoesNemRetorno_FicaSemOrientacoesEAvulso()
+    {
+        var service = CreateWith().Value;
+
+        service.PatientInstructions.Should().BeNull();
+        service.ReturnSuggestionDays.Should().BeNull();
+    }
+
+    [Fact]
+    public void Create_ComOrientacoesERetorno_GuardaOsValoresComTrim()
+    {
+        var service = CreateWith("  Venha em jejum de 8 horas.  ", 30).Value;
+
+        service.PatientInstructions.Should().Be("Venha em jejum de 8 horas.");
+        service.ReturnSuggestionDays.Should().Be(30);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Create_ComOrientacoesEmBranco_GuardaNulo(string instructions)
+    {
+        CreateWith(instructions).Value.PatientInstructions.Should().BeNull();
+    }
+
+    [Fact]
+    public void Create_ComOrientacoesNoLimite_Passa()
+    {
+        CreateWith(new string('x', Service.PatientInstructionsMaxLength)).IsSuccess.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Create_ComOrientacoesAcimaDoLimite_Falha()
+    {
+        var result = CreateWith(new string('x', Service.PatientInstructionsMaxLength + 1));
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Should().Be(Service.PatientInstructionsTooLong);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(730)]
+    public void Create_ComRetornoNosLimites_Passa(int days)
+    {
+        CreateWith(returnDays: days).Value.ReturnSuggestionDays.Should().Be(days);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(731)]
+    public void Create_ComRetornoForaDoLimite_Falha(int days)
+    {
+        var result = CreateWith(returnDays: days);
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Should().Be(Service.ReturnSuggestionInvalid);
+    }
+
+    [Fact]
+    public void Update_ComNulos_RemoveOrientacoesETornaAvulso()
+    {
+        var service = CreateWith("Orientação", 30).Value;
+
+        Update(service, null, null).IsSuccess.Should().BeTrue();
+
+        service.PatientInstructions.Should().BeNull();
+        service.ReturnSuggestionDays.Should().BeNull();
+    }
+
+    [Fact]
+    public void Update_ComOrientacoesEmBranco_RemoveAsOrientacoes()
+    {
+        var service = CreateWith("Orientação").Value;
+
+        Update(service, "   ", null).IsSuccess.Should().BeTrue();
+
+        service.PatientInstructions.Should().BeNull();
+    }
+
+    [Fact]
+    public void Update_ComRetornoInvalido_NaoAlteraNada()
+    {
+        var service = CreateWith("Orientação", 30).Value;
+
+        var result = service.Update(
+            "Outro nome", null, DurationRange.Create(15, 30, 60).Value, 100m, 0m, null, ServiceModality.InPersonOnly,
+            "Nova", 731);
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Should().Be(Service.ReturnSuggestionInvalid);
+        service.Name.Should().Be("Consulta");
+        service.PatientInstructions.Should().Be("Orientação");
+        service.ReturnSuggestionDays.Should().Be(30);
     }
 }

@@ -17,6 +17,8 @@ public static class UpdateServiceCommandExtensions
             command.Price,
             command.MaxDiscountPercentage,
             command.CategoryId,
-            command.Modality);
+            command.Modality,
+            command.PatientInstructions,
+            command.ReturnSuggestionDays);
     }
 }

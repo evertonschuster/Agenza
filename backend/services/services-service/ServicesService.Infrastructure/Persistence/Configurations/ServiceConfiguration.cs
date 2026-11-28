@@ -13,6 +13,9 @@ public class ServiceConfiguration : IEntityTypeConfiguration<Service>
             table =>
             {
                 table.HasCheckConstraint("CK_Services_Status", $"\"Status\" IN ({statuses})");
+                table.HasCheckConstraint(
+                    "CK_Services_ReturnSuggestionDays",
+                    $"\"ReturnSuggestionDays\" IS NULL OR \"ReturnSuggestionDays\" BETWEEN {Service.ReturnSuggestionMinDays} AND {Service.ReturnSuggestionMaxDays}");
                 table.HasCheckConstraint("CK_Services_Modality", "\"Modality_AttendsInPerson\" OR \"Modality_AttendsOnline\"");
             });
         builder.HasKey(s => s.Id);
@@ -27,6 +30,8 @@ public class ServiceConfiguration : IEntityTypeConfiguration<Service>
         builder.Property(s => s.MaxDurationMinutes).IsRequired();
         builder.Property(s => s.Price).IsRequired().HasPrecision(10, 2);
         builder.Property(s => s.MaxDiscountPercentage).IsRequired().HasPrecision(5, 2);
+        builder.Property(s => s.PatientInstructions).HasMaxLength(Service.PatientInstructionsMaxLength);
+        builder.Property(s => s.ReturnSuggestionDays);
         builder.Property(s => s.Status).IsRequired().HasConversion<string>().HasMaxLength(16);
         builder.Property(s => s.CategoryId);
         builder.Property(s => s.Version).IsRowVersion();

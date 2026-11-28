@@ -21,7 +21,9 @@ public static class CreateServiceCommandExtensions
             command.MaxDiscountPercentage,
             command.CategoryId,
             code,
-            command.Modality);
+            command.Modality,
+            command.PatientInstructions,
+            command.ReturnSuggestionDays);
 
         if (serviceResult.IsFailure)
         {

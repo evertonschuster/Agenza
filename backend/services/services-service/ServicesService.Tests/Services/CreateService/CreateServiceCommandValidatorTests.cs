@@ -134,4 +134,48 @@ public class CreateServiceCommandValidatorTests
         (await _validator.ValidateAsync(ValidCommand() with { TagIds = [duplicateId, duplicateId] }, TestContext.Current.CancellationToken))
             .IsValid.Should().BeFalse();
     }
+
+    [Fact]
+    public async Task Validate_ComOrientacoesNoLimite_Passa()
+    {
+        var command = ValidCommand() with { PatientInstructions = new string('x', Service.PatientInstructionsMaxLength) };
+
+        (await _validator.ValidateAsync(command, TestContext.Current.CancellationToken)).IsValid.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Validate_ComOrientacoesAcimaDoLimite_FalhaNoCampo()
+    {
+        var command = ValidCommand() with { PatientInstructions = new string('x', Service.PatientInstructionsMaxLength + 1) };
+
+        var result = await _validator.ValidateAsync(command, TestContext.Current.CancellationToken);
+
+        result.Errors.Should().ContainSingle(error => error.PropertyName == nameof(CreateServiceCommand.PatientInstructions)
+            && error.ErrorCode == "Service.PatientInstructionsTooLong"
+            && error.ErrorMessage == "As orientações ao paciente devem ter no máximo 1000 caracteres.");
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(730)]
+    public async Task Validate_ComRetornoNosLimites_Passa(int days)
+    {
+        var command = ValidCommand() with { ReturnSuggestionDays = days };
+
+        (await _validator.ValidateAsync(command, TestContext.Current.CancellationToken)).IsValid.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(731)]
+    public async Task Validate_ComRetornoForaDoLimite_FalhaNoCampo(int days)
+    {
+        var command = ValidCommand() with { ReturnSuggestionDays = days };
+
+        var result = await _validator.ValidateAsync(command, TestContext.Current.CancellationToken);
+
+        result.Errors.Should().ContainSingle(error => error.PropertyName == nameof(CreateServiceCommand.ReturnSuggestionDays)
+            && error.ErrorCode == "Service.ReturnSuggestionInvalid"
+            && error.ErrorMessage == "O retorno sugerido deve ser entre 1 e 730 dias.");
+    }
 }

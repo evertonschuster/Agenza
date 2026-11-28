@@ -2299,6 +2299,13 @@ export interface components {
       categoryId: null | string;
       tagIds: null | string[];
       modality: components['schemas']['ServiceModality'];
+      /** @description Orientações ao paciente sobre preparo e cuidados, em texto simples, com até 1000 caracteres. Ausente, null, vazio ou só espaços significa sem orientações. */
+      patientInstructions?: null | string;
+      /**
+       * Format: int32
+       * @description Em quantos dias após o atendimento o retorno é sugerido, de 1 a 730. Ausente ou null significa serviço avulso, sem retorno sugerido.
+       */
+      returnSuggestionDays?: null | number;
     };
     CreateTagCommand: {
       name: string;
@@ -2402,6 +2409,9 @@ export interface components {
       tags: components['schemas']['TagSummary'][];
       status: components['schemas']['ServiceStatus'];
       modality: components['schemas']['ServiceModality'];
+      patientInstructions: null | string;
+      /** Format: int32 */
+      returnSuggestionDays: null | number;
     };
     /** @enum {unknown} */
     ServiceStatus: 'active' | 'inactive';
@@ -2490,6 +2500,13 @@ export interface components {
       categoryId: null | string;
       tagIds: null | string[];
       modality: components['schemas']['ServiceModality'];
+      /** @description Orientações ao paciente sobre preparo e cuidados, em texto simples, com até 1000 caracteres. Ausente, null, vazio ou só espaços remove as orientações. */
+      patientInstructions?: null | string;
+      /**
+       * Format: int32
+       * @description Em quantos dias após o atendimento o retorno é sugerido, de 1 a 730. Ausente ou null torna o serviço avulso, sem retorno sugerido.
+       */
+      returnSuggestionDays?: null | number;
     };
     UpdateTagCommand: {
       /** Format: uuid */

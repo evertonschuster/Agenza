@@ -56,7 +56,7 @@ public class ServiceModalityTests
         var service = NewService();
 
         var result = service.Update(
-            "Consulta", null, Duration, 150m, 0m, null, ServiceModality.Create(attendsInPerson: false, attendsOnline: true).Value);
+            "Consulta", null, Duration, 150m, 0m, null, ServiceModality.Create(attendsInPerson: false, attendsOnline: true).Value, null, null);
 
         result.IsSuccess.Should().BeTrue();
         service.Modality.AttendsInPerson.Should().BeFalse();
@@ -69,7 +69,7 @@ public class ServiceModalityTests
         var service = NewService();
 
         var result = service.Update(
-            "Consulta", null, Duration, -1m, 0m, null, ServiceModality.Create(attendsInPerson: false, attendsOnline: true).Value);
+            "Consulta", null, Duration, -1m, 0m, null, ServiceModality.Create(attendsInPerson: false, attendsOnline: true).Value, null, null);
 
         result.IsFailure.Should().BeTrue();
         service.Modality.AttendsInPerson.Should().BeTrue();

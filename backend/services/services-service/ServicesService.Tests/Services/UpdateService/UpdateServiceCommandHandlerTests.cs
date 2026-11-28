@@ -293,4 +293,57 @@ public class UpdateServiceCommandHandlerTests
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("Service.NotFound");
     }
+
+    private static UpdateServiceCommand CommandFor(Service service) =>
+        new(service.Id, "Haircut", null, 30, 15, 60, 45.50m, 10m, null, null, ServiceModality.InPersonOnly);
+
+    private static void Prepare(Service service, string? instructions, int? returnDays) =>
+        service.Update(
+            "Haircut", null, DurationRange.Create(15, 30, 60).Value, 45.50m, 10m, null, ServiceModality.InPersonOnly,
+            instructions, returnDays);
+
+    private async Task<Result<ServiceResponse>> Send(Service service, UpdateServiceCommand command)
+    {
+        _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
+
+        return await _handler.Handle(command, CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task Handle_InformandoOrientacoesERetorno_SubstituiOsAtuais()
+    {
+        var service = ValidService();
+        Prepare(service, "Orientação", 30);
+
+        var result = await Send(service, CommandFor(service) with { PatientInstructions = "Evite anti-inflamatório.", ReturnSuggestionDays = 15 });
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.PatientInstructions.Should().Be("Evite anti-inflamatório.");
+        result.Value.ReturnSuggestionDays.Should().Be(15);
+    }
+
+    [Fact]
+    public async Task Handle_SemInformarOrientacoesNemRetorno_RemoveOrientacoesETornaAvulso()
+    {
+        var service = ValidService();
+        Prepare(service, "Orientação", 30);
+
+        var result = await Send(service, CommandFor(service));
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.PatientInstructions.Should().BeNull();
+        result.Value.ReturnSuggestionDays.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Handle_ComRetornoInvalido_NaoPersiste()
+    {
+        var service = ValidService();
+
+        var result = await Send(service, CommandFor(service) with { ReturnSuggestionDays = 731 });
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Code.Should().Be("Service.ReturnSuggestionInvalid");
+        await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
 }
