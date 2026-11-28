@@ -64,9 +64,9 @@ is tested at [apiClient.test.ts](../../../../apps/admin-frontend/src/shared/api/
 
 Use [e2e/helpers.ts](../../../../apps/admin-frontend/e2e/helpers.ts) for seeded login. It reads the
 identity service's development configuration instead of copying credentials. Examples live in
-[auth.spec.ts](../../../../apps/admin-frontend/e2e/auth.spec.ts),
-[clients.spec.ts](../../../../apps/admin-frontend/e2e/clients.spec.ts) and
-[tags.spec.ts](../../../../apps/admin-frontend/e2e/tags.spec.ts).
+[auth.spec.ts](../../../../apps/admin-frontend/e2e/auth.spec.ts) and
+[tenant-isolation.spec.ts](../../../../apps/admin-frontend/e2e/tenant-isolation.spec.ts). The suite
+holds only those two: a screen's flow belongs in a page test, not here.
 
 Playwright locators match accessible names and text by substring: pass `exact: true` when one name
 contains another, such as a field control or an "Editar <nome>" row link.
