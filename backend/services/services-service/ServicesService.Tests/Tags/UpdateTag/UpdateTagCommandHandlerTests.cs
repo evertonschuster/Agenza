@@ -28,7 +28,7 @@ public class UpdateTagCommandHandlerTests
         _repository.GetForUpdateAsync(tag.Id, Arg.Any<CancellationToken>()).Returns(tag);
 
         var result = await _handler.Handle(
-            new UpdateTagCommand(tag.Id, "Returning", "#ef4444", "Came back"),
+            new UpdateTagCommand(tag.Id, "Returning", TagColor.Create("#ef4444").Value, "Came back"),
             CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
@@ -45,7 +45,7 @@ public class UpdateTagCommandHandlerTests
         _repository.GetForUpdateAsync(unknownId, Arg.Any<CancellationToken>()).Returns((Tag?)null);
 
         var result = await _handler.Handle(
-            new UpdateTagCommand(unknownId, "VIP", "#0d9488", null), CancellationToken.None);
+            new UpdateTagCommand(unknownId, "VIP", TagColor.Create("#0d9488").Value, null), CancellationToken.None);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Type.Should().Be(ErrorType.NotFound);
@@ -60,7 +60,7 @@ public class UpdateTagCommandHandlerTests
         _repository.NameExistsAsync("Returning", tag.Id, Arg.Any<CancellationToken>()).Returns(true);
 
         var result = await _handler.Handle(
-            new UpdateTagCommand(tag.Id, "Returning", "#0d9488", null), CancellationToken.None);
+            new UpdateTagCommand(tag.Id, "Returning", TagColor.Create("#0d9488").Value, null), CancellationToken.None);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Type.Should().Be(ErrorType.Conflict);
@@ -73,7 +73,7 @@ public class UpdateTagCommandHandlerTests
         var tag = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
         _repository.GetForUpdateAsync(tag.Id, Arg.Any<CancellationToken>()).Returns(tag);
 
-        await _handler.Handle(new UpdateTagCommand(tag.Id, "Returning", "#0d9488", null), CancellationToken.None);
+        await _handler.Handle(new UpdateTagCommand(tag.Id, "Returning", TagColor.Create("#0d9488").Value, null), CancellationToken.None);
 
         await _repository.Received(1).GetForUpdateAsync(tag.Id, Arg.Any<CancellationToken>());
     }
@@ -88,7 +88,7 @@ public class UpdateTagCommandHandlerTests
                 new PersistenceError(PersistenceErrorKind.UniqueConstraintViolation, "IX_Tags_TenantId_NameNormalized")));
 
         var result = await _handler.Handle(
-            new UpdateTagCommand(tag.Id, "Returning", "#0d9488", null), CancellationToken.None);
+            new UpdateTagCommand(tag.Id, "Returning", TagColor.Create("#0d9488").Value, null), CancellationToken.None);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Type.Should().Be(ErrorType.Conflict);
@@ -105,7 +105,7 @@ public class UpdateTagCommandHandlerTests
                 new PersistenceError(PersistenceErrorKind.UniqueConstraintViolation, "some_other_unique_constraint")));
 
         var result = await _handler.Handle(
-            new UpdateTagCommand(tag.Id, "Returning", "#0d9488", null), CancellationToken.None);
+            new UpdateTagCommand(tag.Id, "Returning", TagColor.Create("#0d9488").Value, null), CancellationToken.None);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Type.Should().Be(ErrorType.Conflict);

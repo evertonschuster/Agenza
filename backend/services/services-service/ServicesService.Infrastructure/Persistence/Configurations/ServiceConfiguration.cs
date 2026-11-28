@@ -10,7 +10,11 @@ public class ServiceConfiguration : IEntityTypeConfiguration<Service>
         var statuses = string.Join(", ", Enum.GetNames<ServiceStatus>().Select(status => $"'{status}'"));
         builder.ToTable(
             "Services",
-            table => table.HasCheckConstraint("CK_Services_Status", $"\"Status\" IN ({statuses})"));
+            table =>
+            {
+                table.HasCheckConstraint("CK_Services_Status", $"\"Status\" IN ({statuses})");
+                table.HasCheckConstraint("CK_Services_Modality", "\"Modality_AttendsInPerson\" OR \"Modality_AttendsOnline\"");
+            });
         builder.HasKey(s => s.Id);
         builder.HasAlternateKey(s => new { s.TenantId, s.Id });
 

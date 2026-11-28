@@ -26,7 +26,7 @@ public class ServicesDataContext : DbContext
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
-        configurationBuilder.AddValueObjectConversions();
+        configurationBuilder.AddValueObjectConversions(typeof(ServiceValueObjects));
     }
 
     protected override void OnModelCreating(ModelBuilder builder)

@@ -83,9 +83,9 @@ Dependabot opens grouped PRs for npm, NuGet, pip and the workflows' actions on t
 - **Backend:** `*.Tests` measure Domain + Application at 80% lines (`Directory.Build.props` and
   `.targets`). `Admin.SharedKernel` and `Admin.Logging` have their own test projects and gates and
   are excluded from each service's number, so one cannot hide behind the other.
-  `ServicesService.PersistenceTests` cover EF tenant assignment, filtering and tag-deletion
-  relationship coverage in memory ([decisions/process.md](decisions/process.md),
-  [decisions/backend.md](decisions/backend.md)). There is no Testcontainers or
+  The persistence layer has no automated test project
+  ([decisions/process.md](decisions/process.md), [decisions/backend.md](decisions/backend.md)).
+  There is no Testcontainers or
   `WebApplicationFactory` project: the frontend API-contract job starts AppHost, applies the
   migrations and runs the real OIDC and tenant-isolation checks; its HTTP scenario needs
   `AGENZA_DISPOSABLE_TEST_DB=1` and `AGENZA_TENANT_PROVISIONING_SECRET`. AppHost passes the

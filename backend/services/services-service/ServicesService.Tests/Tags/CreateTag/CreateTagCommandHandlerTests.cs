@@ -25,7 +25,7 @@ public class CreateTagCommandHandlerTests
     public async Task Handle_WithValidCommand_PersistsAndReturnsTheTag()
     {
         var result = await _handler.Handle(
-            new CreateTagCommand("VIP", "#0d9488", "High-value client"),
+            new CreateTagCommand("VIP", TagColor.Create("#0d9488").Value, "High-value client"),
             CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
@@ -45,7 +45,7 @@ public class CreateTagCommandHandlerTests
     {
         _repository.NameExistsAsync("VIP", null, Arg.Any<CancellationToken>()).Returns(true);
 
-        var result = await _handler.Handle(new CreateTagCommand("VIP", "#0d9488", null), CancellationToken.None);
+        var result = await _handler.Handle(new CreateTagCommand("VIP", TagColor.Create("#0d9488").Value, null), CancellationToken.None);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Type.Should().Be(ErrorType.Conflict);
@@ -60,7 +60,7 @@ public class CreateTagCommandHandlerTests
             .Returns(PersistenceResult.Failure<int>(
                 new PersistenceError(PersistenceErrorKind.UniqueConstraintViolation, "IX_Tags_TenantId_NameNormalized")));
 
-        var result = await _handler.Handle(new CreateTagCommand("VIP", "#0d9488", null), CancellationToken.None);
+        var result = await _handler.Handle(new CreateTagCommand("VIP", TagColor.Create("#0d9488").Value, null), CancellationToken.None);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Type.Should().Be(ErrorType.Conflict);
@@ -74,7 +74,7 @@ public class CreateTagCommandHandlerTests
             .Returns(PersistenceResult.Failure<int>(
                 new PersistenceError(PersistenceErrorKind.UniqueConstraintViolation, "some_other_unique_constraint")));
 
-        var result = await _handler.Handle(new CreateTagCommand("VIP", "#0d9488", null), CancellationToken.None);
+        var result = await _handler.Handle(new CreateTagCommand("VIP", TagColor.Create("#0d9488").Value, null), CancellationToken.None);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Type.Should().Be(ErrorType.Conflict);

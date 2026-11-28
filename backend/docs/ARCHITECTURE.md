@@ -47,8 +47,6 @@ resources.
 <Service>.Api               → Application, Infrastructure, Admin.SharedKernel.AspNetCore, ServiceDefaults
 <Service>.Mcp               → Application, Infrastructure, Admin.Identity.Client, ServiceDefaults; optional MCP host
 <Service>.Tests             → Domain, Application
-<Service>.PersistenceTests  → Infrastructure; EF InMemory, only where EF model behaviour needs proof
-<Service>.McpTests          → Mcp; host authorization, outside the coverage gate
 ```
 
 `<Service>.Mcp` registers the context's Application and Infrastructure as the Api does. Each tool
@@ -177,6 +175,13 @@ follows the backend-slice skill's
   up in logs.
 - A date whose rules depend on the day implements `IDateValueObject<T>` (`Create(date, today)`);
   anything else stays in the service.
+- A value made of several parts implements the `IObjectValueObject<T>` marker. Its single public
+  static `Create` returning `ParseResult<T>` is the wire contract: each parameter is a part, declared
+  nullable so a missing part reaches `Create`, which answers with its own message. It may live in the
+  service's Domain: the kernel reads the marker, so the JSON converter and the OpenAPI schema apply
+  with no attribute on the member. The value object exposes each part as a property named like its
+  parameter; a part is required unless its parameter has a default. The kernel also maps it in EF as a
+  complex type, one column per part (§5). The service's contract tests scan its Domain for these.
 
 ### Errors and lifecycle
 
@@ -267,8 +272,8 @@ tenant claim. Review checklist: skill
 
 [ApplyAuditableConventions](../shared/Admin.SharedKernel.EntityFrameworkCore/ModelBuilderExtensions.cs)
 (from `OnModelCreating`) gives every `BaseEntity` a `SoftDelete` filter and every tenant-owned one a
-`Tenant` filter, plus their indexes. No repository ignores either; `IgnoreQueryFilters()` belongs to
-a persistence test that asserts a soft delete. The filter references the context's
+`Tenant` filter, plus their indexes. No repository ignores either, and `IgnoreQueryFilters()` appears
+nowhere. The filter references the context's
 `CurrentTenantId`, never a tenant Guid constant in the model EF caches (the tenant skill covers the
 trap). Composite FKs keep relationships inside a tenant; PostgreSQL roles restrict each service to
 its schema but do not isolate tenant rows (§11).
@@ -280,9 +285,13 @@ One `IEntityTypeConfiguration<T>` per entity:
 - A tenant-owned principal exposes `HasAlternateKey(e => new { e.TenantId, e.Id })`; relationships
   between tenant-owned entities use the composite FK `(TenantId, <Parent>Id) → (TenantId, Id)`. An
   `Id`-only FK between two tenant-owned entities is a finding.
-- Value objects: `HasConversion(v => v.Value, s => <Vo>.Restore(s))` for the service's own; shared
-  ones come from `AddValueObjectConversions()`. Lengths from the value object's constants, never
-  literals. No EF complex types, because the InMemory persistence tests do not support them.
+- Value objects: the shared ones and the service's own come from `AddValueObjectConversions`, which
+  scans the kernel and the Domain assembly of the `ServiceValueObjects` anchor: a string, date or
+  object value object declared there is registered with no line in any entity configuration (a
+  string one implements `IStringValueObject<T>`). Lengths from the value object's constants, never
+  literals. An object value object is the only EF complex type: its `Create` parts become columns
+  named `<Property>_<Part>` of the owner's row, and the owner's `SetValues` copies it. No test reads
+  it back: that is checked by hand on a disposable PostgreSQL (§9), recorded in the PR.
 - Enums: text, with a `CHECK` from `Enum.GetNames<T>()`. A set of options in one column is the sum
   of the members' fixed codes, with a range `CHECK` and a set-equality `ValueComparer`; a stored
   value no rule accepts today still reads back.
@@ -401,10 +410,10 @@ constraint names, codes and ids, not request input; when it must, strip control 
 
 Unit tests (`<Service>.Tests`: xUnit, AwesomeAssertions, NSubstitute, a fixed `TimeProvider`) prove
 rule, handler, validator and binding behavior through the cases asserted; mocks prove neither the
-database nor the JWT boundary. `<Service>.PersistenceTests` (EF InMemory) cover tenant assignment,
-filters, conversions and tag-deletion relationship coverage; metadata assertions do not run
-PostgreSQL constraints. The real HTTP, OIDC, migration and PostgreSQL tenant checks run in the
-API-contract job (§11). The backend test projects stay free of Testcontainers and in-process HTTP
+database nor the JWT boundary. The persistence layer has no test project: EF mapping, filters,
+conversions and constraints are proved by the API-contract job (§11) and, outside its reach, by hand
+on a disposable PostgreSQL, recorded in the PR. The real HTTP, OIDC, migration and PostgreSQL tenant
+checks run in that job. The backend test projects stay free of Testcontainers and in-process HTTP
 hosting.
 
 Line coverage (§11, [`docs/DEVELOPMENT.md`](../../docs/DEVELOPMENT.md)) is not evidence that every
@@ -457,7 +466,7 @@ Update an example when it stops demonstrating its concern.
 | Warning-free build                                          | `TreatWarningsAsErrors` in [Directory.Build.props](../Directory.Build.props)                                                                                               |
 | Unit line coverage                                          | Coverlet configuration in [Directory.Build.props](../Directory.Build.props) and [Directory.Build.targets](../Directory.Build.targets); not semantic or relational coverage |
 | Token/header correspondence                                 | JWT validation and the registered `TenantHeaderFilter`; not proof of ownership for an arbitrary attached graph                                                             |
-| Tenant query scope and empty-tenant assignment on insertion | Context filters and interceptor; [PersistenceTests](../services/services-service/ServicesService.PersistenceTests/) exercise their cases with EF InMemory                  |
+| Tenant query scope and empty-tenant assignment on insertion | Context filters and interceptor; no unit test, exercised end to end by the tenant-isolation smoke below                                                                    |
 | Tenant isolation over HTTP                                  | [Browser smoke](../../apps/admin-frontend/e2e/tenant-isolation.spec.ts) exercises GET, PUT and DELETE for another tenant's person                                          |
 | Tenant foreign keys on `ClientTags`                         | [SQL smoke](../../scripts/smoke_tenant_foreign_keys.sql) checks that PostgreSQL rejects a cross-tenant link at either end                                                  |
 | Other relationships, unique indexes, CHECKs and privileges  | Defined in configuration, migrations and init scripts. PostgreSQL verification follows §9                                                                                  |

@@ -23,7 +23,7 @@ public static class DocumentationExtensions
 
         services.AddOpenApi(options =>
         {
-            options.MapValueObjectsToStrings();
+            options.MapValueObjects();
 
             options.AddDocumentTransformer((document, _, _) =>
             {
@@ -100,7 +100,7 @@ public static class DocumentationExtensions
                             Schema = new OpenApiSchema
                             {
                                 Type = JsonSchemaType.String,
-                                Default = JsonValue.Create("01a1f94b-0a1f-7e38-8c55-295dd79fcfeb"),
+                                Default = JsonValue.Create("01a2232d-650e-72d4-a1ff-6242ac1c76c9"),
                             },
                         });
                     }
