@@ -32,6 +32,9 @@ public class Service : TenantOwnedEntity
     public Guid? CategoryId { get; private set; }
     public Category? Category { get; private set; }
 
+    // The row's version as read: saving fails when the row changed since, so a copy loaded earlier cannot overwrite it.
+    public uint Version { get; private set; }
+
     private readonly List<Tag> _tags = [];
     public IReadOnlyCollection<Tag> Tags => _tags;
 

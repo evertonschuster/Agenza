@@ -263,4 +263,21 @@ public class UpdateServiceCommandHandlerTests
         result.Error.Type.Should().Be(ErrorType.Conflict);
         result.Error.Code.Should().Be("Service.DuplicateConflict");
     }
+
+    [Fact]
+    public async Task Handle_WithServiceChangedSinceItWasLoaded_ReturnsConcurrentUpdateConflict()
+    {
+        var service = ValidService();
+        _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
+        _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>())
+            .Returns(PersistenceResult.Failure<int>(new PersistenceError(PersistenceErrorKind.ConcurrencyConflict, null)));
+
+        var result = await _handler.Handle(
+            new UpdateServiceCommand(service.Id, "Haircut", null, 30, 15, 60, 45.50m, 10m, null, null, ServiceModality.InPersonOnly),
+            CancellationToken.None);
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Type.Should().Be(ErrorType.Conflict);
+        result.Error.Code.Should().Be("Service.ConcurrentUpdate");
+    }
 }

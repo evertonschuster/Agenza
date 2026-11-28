@@ -17,7 +17,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128160926_AddServiceStatusAndModality";
+    public override string LastMigrationId => "20261128185336_AddServiceConcurrencyToken";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -421,6 +421,12 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
 
                 b.Property<Guid?>("UpdatedBy")
                     .HasColumnType("uuid");
+
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
 
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Modality", "ServicesService.Domain.Entities.Service.Modality#ServiceModality", b1 =>
                     {

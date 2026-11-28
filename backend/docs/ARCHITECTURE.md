@@ -330,6 +330,11 @@ One per aggregate root — never one for a child.
   through a stored generated `string` column (`lower("FullName")`) added by an additive migration.
 - Repositories only stage (`Add`, `UpdateAsync`, `Remove`); the handler commits through
   `IUnitOfWork`, shaped by the service's real transactional need.
+- A root that two requests can change at once carries a `Version` mapped to PostgreSQL's `xmin`
+  (`IsRowVersion()`). `UpdateAsync` reloads the row and copies the loaded copy over it, so it sets the
+  version's original value from that copy: a save built on a stale copy fails, and `UnitOfWork`
+  answers `ConcurrencyConflict`. `xmin` already exists, so the migration is empty and only records
+  the model. `Service` is the only root that has it so far.
 
 ### Migrations
 

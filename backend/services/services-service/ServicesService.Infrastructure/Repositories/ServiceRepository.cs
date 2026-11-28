@@ -59,7 +59,9 @@ public class ServiceRepository : RepositoryBase<Service>, IServiceRepository
             .Where(tag => tagIds.Contains(tag.Id))
             .ToListAsync(cancellationToken);
 
-        DbContext.Entry(persisted).CurrentValues.SetValues(service);
+        var entry = DbContext.Entry(persisted);
+        entry.CurrentValues.SetValues(service);
+        entry.Property(s => s.Version).OriginalValue = service.Version;
         persisted.SetTags(tags);
     }
 

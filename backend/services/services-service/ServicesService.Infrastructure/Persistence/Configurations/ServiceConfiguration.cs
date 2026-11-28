@@ -29,6 +29,7 @@ public class ServiceConfiguration : IEntityTypeConfiguration<Service>
         builder.Property(s => s.MaxDiscountPercentage).IsRequired().HasPrecision(5, 2);
         builder.Property(s => s.Status).IsRequired().HasConversion<string>().HasMaxLength(16);
         builder.Property(s => s.CategoryId);
+        builder.Property(s => s.Version).IsRowVersion();
         builder.HasOne(s => s.Category)
             .WithMany()
             .HasForeignKey(s => new { s.TenantId, s.CategoryId })
