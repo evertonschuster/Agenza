@@ -10,6 +10,7 @@ using OpenIddict.Abstractions;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
+builder.Services.AddIdentityForwardedHeaders();
 
 var publicIssuer = builder.Configuration["Identity:PublicIssuer"]
     ?? builder.Configuration["Identity:Authority"]
@@ -57,13 +58,16 @@ builder.Services.AddOpenIddict()
             server.ClientAuthenticationMethods.Add(OpenIddictConstants.ClientAuthenticationMethods.None);
         });
 
-        DatabaseSeeder.ConfigureScopes(options);
+        DatabaseSeeder.ConfigureScopes(options, builder.Configuration);
 
         if (builder.Environment.IsDevelopment())
         {
-            // Dev-only: production must configure real signing/encryption certs, or OpenIddict intentionally fails startup validation.
             options.AddDevelopmentEncryptionCertificate()
                    .AddDevelopmentSigningCertificate();
+        }
+        else
+        {
+            options.AddConfiguredCertificates(builder.Configuration, TimeProvider.System);
         }
 
         // Resource servers verify the JWT themselves, so it can't use OpenIddict's default encrypted token format.
@@ -95,6 +99,7 @@ builder.Services.AddOpenIddict()
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
 
 if (string.IsNullOrEmpty(publicIssuer) && !app.Environment.IsDevelopment())
