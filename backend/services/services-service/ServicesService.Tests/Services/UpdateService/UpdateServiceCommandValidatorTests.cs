@@ -8,7 +8,7 @@ public class UpdateServiceCommandValidatorTests
     private readonly Guid _serviceId = Guid.NewGuid();
 
     private UpdateServiceCommand ValidCommand() =>
-        new(_serviceId, "Haircut", "Note", ServiceDuration.Create(15, 30, 60).Value, 45.50m, 10m, null, null, ServiceModality.InPersonOnly);
+        new(_serviceId, "Haircut", "Note", ServiceDuration.Create(15, 30, 60).Value, ServicePricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly);
 
     [Fact]
     public async Task Validate_WithValidCommand_Passes()
@@ -47,30 +47,6 @@ public class UpdateServiceCommandValidatorTests
         var name = new string('x', Service.NameMaxLength + 1);
 
         (await _validator.ValidateAsync(ValidCommand() with { Name = name }, TestContext.Current.CancellationToken)).IsValid.Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task Validate_WithNegativePrice_Fails()
-    {
-        (await _validator.ValidateAsync(ValidCommand() with { Price = -0.01m }, TestContext.Current.CancellationToken)).IsValid.Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task Validate_WithPriceExceedingScale_Fails()
-    {
-        (await _validator.ValidateAsync(ValidCommand() with { Price = 45.123m }, TestContext.Current.CancellationToken)).IsValid.Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task Validate_WithMaxDiscountPercentageOutsideRange_Fails()
-    {
-        (await _validator.ValidateAsync(ValidCommand() with { MaxDiscountPercentage = 100.01m }, TestContext.Current.CancellationToken)).IsValid.Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task Validate_WithMaxDiscountPercentageExceedingScale_Fails()
-    {
-        (await _validator.ValidateAsync(ValidCommand() with { MaxDiscountPercentage = 12.345m }, TestContext.Current.CancellationToken)).IsValid.Should().BeFalse();
     }
 
     [Fact]
@@ -189,5 +165,15 @@ public class UpdateServiceCommandValidatorTests
         var command = ValidCommand() with { Duration = ServiceDuration.Create(15, 30, 1440).Value, ScheduleBuffer = null };
 
         (await _validator.ValidateAsync(command, TestContext.Current.CancellationToken)).IsValid.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Validate_SemPrecificacao_FalhaNoCampoPricing()
+    {
+        var result = await _validator.ValidateAsync(ValidCommand() with { Pricing = null! }, TestContext.Current.CancellationToken);
+
+        result.Errors.Should().ContainSingle(error => error.PropertyName == nameof(UpdateServiceCommand.Pricing)
+            && error.ErrorCode == "Service.PricingRequired"
+            && error.ErrorMessage == "O preço do serviço é obrigatório.");
     }
 }

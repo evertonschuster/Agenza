@@ -27,16 +27,10 @@ public sealed class CreateServiceCommandValidator : AbstractValidator<CreateServ
             .WithMessage(Service.BlockedTimeTooLong.Message)
             .OverridePropertyName(nameof(CreateServiceCommand.ScheduleBuffer));
 
-        RuleFor(command => command.Price)
-            .GreaterThanOrEqualTo(0).WithMessage("O preço do serviço não pode ser negativo.")
-            .PrecisionScale(10, 2, ignoreTrailingZeros: true)
-            .WithMessage("O preço deve ter no máximo 8 dígitos inteiros e 2 casas decimais.");
-
-        RuleFor(command => command.MaxDiscountPercentage)
-            .InclusiveBetween(0, 100)
-            .WithMessage("O desconto máximo do serviço deve ser entre 0 e 100.")
-            .PrecisionScale(5, 2, ignoreTrailingZeros: true)
-            .WithMessage("O desconto máximo deve ter no máximo 3 dígitos inteiros e 2 casas decimais.");
+        RuleFor(command => command.Pricing)
+            .NotNull()
+            .WithErrorCode(Service.PricingRequired.Code)
+            .WithMessage(Service.PricingRequired.Message);
 
         RuleFor(command => command.TagIds)
             .Must(tagIds => tagIds is null || tagIds.Distinct().Count() == tagIds.Count)

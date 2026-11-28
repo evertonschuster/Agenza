@@ -28,6 +28,10 @@ public class Service : TenantOwnedEntity
         "Service.DurationRequired",
         "A duração do serviço é obrigatória.");
 
+    public static readonly DomainError PricingRequired = new(
+        "Service.PricingRequired",
+        "O preço do serviço é obrigatório.");
+
     public static readonly DomainError BlockedTimeTooLong = new(
         "Service.BlockedTimeTooLong",
         $"A duração máxima somada ao tempo de preparo e ao intervalo não pode ultrapassar {ServiceDuration.MaxAllowedMinutes} minutos.");
@@ -46,8 +50,7 @@ public class Service : TenantOwnedEntity
     public string? Description { get; private set; }
     public ServiceDuration Duration { get; private set; }
     public ScheduleBuffer ScheduleBuffer { get; private set; }
-    public decimal Price { get; private set; }
-    public decimal MaxDiscountPercentage { get; private set; }
+    public ServicePricing Pricing { get; private set; }
     public ServiceModality Modality { get; private set; }
     public string? PatientInstructions { get; private set; }
     // Only a suggestion for the patient and the team; null is a standalone service.
@@ -68,6 +71,7 @@ public class Service : TenantOwnedEntity
         Modality = ServiceModality.InPersonOnly;
         ScheduleBuffer = ScheduleBuffer.None;
         Duration = null!;
+        Pricing = null!;
     }
 
     private Service(Guid id, int code, ServiceData data)
@@ -105,7 +109,7 @@ public class Service : TenantOwnedEntity
         return DomainResult.Success();
     }
 
-    [MemberNotNull(nameof(Name), nameof(Duration), nameof(ScheduleBuffer), nameof(Modality))]
+    [MemberNotNull(nameof(Name), nameof(Duration), nameof(ScheduleBuffer), nameof(Pricing), nameof(Modality))]
     private void Apply(ServiceData data)
     {
         CategoryId = data.CategoryId;
@@ -113,8 +117,7 @@ public class Service : TenantOwnedEntity
         Description = data.Description;
         Duration = data.Duration;
         ScheduleBuffer = data.ScheduleBuffer;
-        Price = data.Price;
-        MaxDiscountPercentage = data.MaxDiscountPercentage;
+        Pricing = data.Pricing;
         Modality = data.Modality;
         PatientInstructions = data.PatientInstructions;
         ReturnSuggestionDays = data.ReturnSuggestionDays;
@@ -135,6 +138,11 @@ public class Service : TenantOwnedEntity
             return DomainResult.Failure<ServiceData>(DurationRequired);
         }
 
+        if (data.Pricing is null)
+        {
+            return DomainResult.Failure<ServiceData>(PricingRequired);
+        }
+
         var nameResult = ValidateName(data.Name);
         if (nameResult.IsFailure)
         {
@@ -145,18 +153,6 @@ public class Service : TenantOwnedEntity
         if (descriptionResult.IsFailure)
         {
             return DomainResult.Failure<ServiceData>(descriptionResult.Error);
-        }
-
-        var priceResult = ValidatePrice(data.Price);
-        if (priceResult.IsFailure)
-        {
-            return DomainResult.Failure<ServiceData>(priceResult.Error);
-        }
-
-        var maxDiscountResult = ValidateMaxDiscountPercentage(data.MaxDiscountPercentage);
-        if (maxDiscountResult.IsFailure)
-        {
-            return DomainResult.Failure<ServiceData>(maxDiscountResult.Error);
         }
 
         if (!FitsInOneDay(data.Duration, data.ScheduleBuffer))
@@ -180,8 +176,6 @@ public class Service : TenantOwnedEntity
         {
             Name = nameResult.Value,
             Description = descriptionResult.Value,
-            Price = priceResult.Value,
-            MaxDiscountPercentage = maxDiscountResult.Value,
             PatientInstructions = instructionsResult.Value,
             ReturnSuggestionDays = returnResult.Value,
         });
@@ -250,27 +244,6 @@ public class Service : TenantOwnedEntity
         return DomainResult.Success<string?>(trimmed);
     }
 
-    private static DomainResult<decimal> ValidatePrice(decimal price)
-    {
-        if (price < 0)
-        {
-            return DomainResult.Failure<decimal>(
-                new DomainError("Service.Invalid", "O preço do serviço não pode ser negativo."));
-        }
-
-        return DomainResult.Success(price);
-    }
-
-    private static DomainResult<decimal> ValidateMaxDiscountPercentage(decimal maxDiscountPercentage)
-    {
-        if (maxDiscountPercentage < 0 || maxDiscountPercentage > 100)
-        {
-            return DomainResult.Failure<decimal>(
-                new DomainError("Service.Invalid", "O desconto máximo do serviço deve ser entre 0 e 100."));
-        }
-
-        return DomainResult.Success(maxDiscountPercentage);
-    }
 
     private static DomainResult<string?> ValidatePatientInstructions(string? instructions)
     {

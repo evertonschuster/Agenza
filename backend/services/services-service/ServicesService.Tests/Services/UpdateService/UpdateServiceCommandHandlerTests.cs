@@ -26,7 +26,7 @@ public class UpdateServiceCommandHandlerTests
     }
 
     private static Service ValidService() =>
-        Service.Create(Guid.NewGuid(), 1, new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, 45.50m, 10m, null, ServiceModality.InPersonOnly)).Value;
+        Service.Create(Guid.NewGuid(), 1, new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, ServicePricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly)).Value;
 
     [Fact]
     public async Task Handle_WithValidCommand_UpdatesAndPersists()
@@ -35,7 +35,7 @@ public class UpdateServiceCommandHandlerTests
         _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
 
         var result = await _handler.Handle(
-            new UpdateServiceCommand(service.Id, "Massage", "Relaxing", ServiceDuration.Create(60, 90, 120).Value, 90.00m, 25m, null, null, ServiceModality.InPersonOnly),
+            new UpdateServiceCommand(service.Id, "Massage", "Relaxing", ServiceDuration.Create(60, 90, 120).Value, ServicePricing.Create(90.00m, 25m).Value, null, null, ServiceModality.InPersonOnly),
             CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
@@ -43,7 +43,7 @@ public class UpdateServiceCommandHandlerTests
         result.Value.Duration.DefaultMinutes.Should().Be(90);
         result.Value.Duration.MinMinutes.Should().Be(60);
         result.Value.Duration.MaxMinutes.Should().Be(120);
-        result.Value.MaxDiscountPercentage.Should().Be(25m);
+        result.Value.Pricing.MaxDiscountPercentage.Should().Be(25m);
         await _serviceRepository.Received(1).UpdateAsync(service, Arg.Any<CancellationToken>());
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
@@ -56,7 +56,7 @@ public class UpdateServiceCommandHandlerTests
         var modality = ServiceModality.Create(attendsInPerson: false, attendsOnline: true).Value;
 
         var result = await _handler.Handle(
-            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, 45.50m, 10m, null, null, modality),
+            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ServicePricing.Create(45.50m, 10m).Value, null, null, modality),
             CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
@@ -77,7 +77,7 @@ public class UpdateServiceCommandHandlerTests
             .Returns(new List<Tag> { tag });
 
         var result = await _handler.Handle(
-            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, 45.50m, 10m, category.Id, [tag.Id], ServiceModality.InPersonOnly),
+            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ServicePricing.Create(45.50m, 10m).Value, category.Id, [tag.Id], ServiceModality.InPersonOnly),
             CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
@@ -98,7 +98,7 @@ public class UpdateServiceCommandHandlerTests
             .Returns(new List<Tag>());
 
         var result = await _handler.Handle(
-            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, 45.50m, 10m, null, [], ServiceModality.InPersonOnly),
+            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ServicePricing.Create(45.50m, 10m).Value, null, [], ServiceModality.InPersonOnly),
             CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
@@ -116,7 +116,7 @@ public class UpdateServiceCommandHandlerTests
         _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
 
         var result = await _handler.Handle(
-            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, 45.50m, 10m, null, null, ServiceModality.InPersonOnly),
+            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ServicePricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly),
             CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
@@ -133,7 +133,7 @@ public class UpdateServiceCommandHandlerTests
         _serviceRepository.GetByIdAsync(unknownId, Arg.Any<CancellationToken>()).Returns((Service?)null);
 
         var result = await _handler.Handle(
-            new UpdateServiceCommand(unknownId, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, 45.50m, 10m, null, null, ServiceModality.InPersonOnly),
+            new UpdateServiceCommand(unknownId, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ServicePricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly),
             CancellationToken.None);
 
         result.IsFailure.Should().BeTrue();
@@ -151,7 +151,7 @@ public class UpdateServiceCommandHandlerTests
         _serviceRepository.NameExistsAsync("Massage", service.Id, Arg.Any<CancellationToken>()).Returns(true);
 
         var result = await _handler.Handle(
-            new UpdateServiceCommand(service.Id, "Massage", null, ServiceDuration.Create(15, 30, 60).Value, 45.50m, 10m, null, null, ServiceModality.InPersonOnly),
+            new UpdateServiceCommand(service.Id, "Massage", null, ServiceDuration.Create(15, 30, 60).Value, ServicePricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly),
             CancellationToken.None);
 
         result.IsFailure.Should().BeTrue();
@@ -170,7 +170,7 @@ public class UpdateServiceCommandHandlerTests
         _categoryRepository.GetByIdAsync(categoryId, Arg.Any<CancellationToken>()).Returns((Category?)null);
 
         var result = await _handler.Handle(
-            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, 45.50m, 10m, categoryId, null, ServiceModality.InPersonOnly),
+            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ServicePricing.Create(45.50m, 10m).Value, categoryId, null, ServiceModality.InPersonOnly),
             CancellationToken.None);
 
         result.IsFailure.Should().BeTrue();
@@ -187,7 +187,7 @@ public class UpdateServiceCommandHandlerTests
         _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
 
         var result = await _handler.Handle(
-            new UpdateServiceCommand(service.Id, "  ", null, ServiceDuration.Create(15, 30, 60).Value, 45.50m, 10m, null, null, ServiceModality.InPersonOnly),
+            new UpdateServiceCommand(service.Id, "  ", null, ServiceDuration.Create(15, 30, 60).Value, ServicePricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly),
             CancellationToken.None);
 
         result.IsFailure.Should().BeTrue();
@@ -203,7 +203,7 @@ public class UpdateServiceCommandHandlerTests
         _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
 
         await _handler.Handle(
-            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, 45.50m, 10m, null, null, ServiceModality.InPersonOnly),
+            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ServicePricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly),
             CancellationToken.None);
 
         await _serviceRepository.Received(2).GetByIdAsync(service.Id, Arg.Any<CancellationToken>());
@@ -219,7 +219,7 @@ public class UpdateServiceCommandHandlerTests
                 new PersistenceError(PersistenceErrorKind.UniqueConstraintViolation, "IX_Services_TenantId_NameNormalized")));
 
         var result = await _handler.Handle(
-            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, 45.50m, 10m, null, null, ServiceModality.InPersonOnly),
+            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ServicePricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly),
             CancellationToken.None);
 
         result.IsFailure.Should().BeTrue();
@@ -237,7 +237,7 @@ public class UpdateServiceCommandHandlerTests
                 new PersistenceError(PersistenceErrorKind.UniqueConstraintViolation, "IX_Services_TenantId_Code")));
 
         var result = await _handler.Handle(
-            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, 45.50m, 10m, null, null, ServiceModality.InPersonOnly),
+            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ServicePricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly),
             CancellationToken.None);
 
         result.IsFailure.Should().BeTrue();
@@ -255,7 +255,7 @@ public class UpdateServiceCommandHandlerTests
                 new PersistenceError(PersistenceErrorKind.UniqueConstraintViolation, "some_other_unique_constraint")));
 
         var result = await _handler.Handle(
-            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, 45.50m, 10m, null, null, ServiceModality.InPersonOnly),
+            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ServicePricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly),
             CancellationToken.None);
 
         result.IsFailure.Should().BeTrue();
@@ -272,7 +272,7 @@ public class UpdateServiceCommandHandlerTests
             .Returns(PersistenceResult.Failure<int>(new PersistenceError(PersistenceErrorKind.ConcurrencyConflict, null)));
 
         var result = await _handler.Handle(
-            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, 45.50m, 10m, null, null, ServiceModality.InPersonOnly),
+            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ServicePricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly),
             CancellationToken.None);
 
         result.IsFailure.Should().BeTrue();
@@ -287,7 +287,7 @@ public class UpdateServiceCommandHandlerTests
         _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service, (Service?)null);
 
         var result = await _handler.Handle(
-            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, 45.50m, 10m, null, null, ServiceModality.InPersonOnly),
+            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ServicePricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly),
             CancellationToken.None);
 
         result.IsFailure.Should().BeTrue();
@@ -295,10 +295,10 @@ public class UpdateServiceCommandHandlerTests
     }
 
     private static UpdateServiceCommand CommandFor(Service service) =>
-        new(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, 45.50m, 10m, null, null, ServiceModality.InPersonOnly);
+        new(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ServicePricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly);
 
     private static void Prepare(Service service, string? instructions, int? returnDays) =>
-        service.Update(new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, 45.50m, 10m, null, ServiceModality.InPersonOnly, instructions, returnDays));
+        service.Update(new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, ServicePricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly, instructions, returnDays));
 
     private async Task<Result<ServiceResponse>> Send(Service service, UpdateServiceCommand command)
     {

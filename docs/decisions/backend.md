@@ -76,7 +76,7 @@ errors).
 - **A direct navigation between `Client` and `Tag`.** It would load another root inside the
   aggregate.
 
-## Service time and vocabulary
+## Service time, pricing and vocabulary
 
 ### Decision
 
@@ -85,6 +85,11 @@ errors).
   preparo" (`BeforeMinutes`) and the "intervalo" (`AfterMinutes`), which only block the
   professional's schedule. Both are object value objects, persisted as complex types, so the wire
   keeps them apart (`duration`, `scheduleBuffer`) and a patient-facing answer omits the second one.
+- **One value object for pricing.** `ServicePricing` holds the price and the largest discount the
+  owner allows ("precificação"), because what matters about them crosses both: the minimum price and
+  whether a discount is allowed. Its `Create` owns the scale (two decimals), the price ceiling and
+  the 0 to 100 range; `MinimumPrice` rounds to whole centavos, away from zero, so no consumer picks
+  its own rounding.
 - **The rule that crosses them lives in `Service`**: the maximum duration plus both buffers does not
   exceed one day, with the named error `Service.BlockedTimeTooLong`. No value object holds a rule
   about another one.
@@ -92,7 +97,8 @@ errors).
   rule and nothing ties them together.
 - **A missing optional part on an edit clears it**, as in the rest of the API: `PUT` replaces the
   record.
-- **Identifiers are English, one per concept, with no synonyms**: preparo is `BeforeMinutes`,
+- **Identifiers are English, one per concept, with no synonyms**: preço mínimo is
+  `ServicePricing.MinimumPrice`, desconto máximo is `MaxDiscountPercentage`, preparo is `BeforeMinutes`,
   intervalo is `AfterMinutes`, "indisponível para agendamento" is `ServiceStatus.Inactive`, orientações
   ao paciente is `PatientInstructions`, retorno sugerido is `ReturnSuggestionDays`.
 
@@ -105,6 +111,9 @@ errors).
   to save parameters; no rule links the two.
 - **`AgendaBuffer`.** In English "agenda" is a meeting's topic list, not a calendar: a false
   cognate. The word is `Schedule`.
+- **`Money` and `Percentage` as separate value objects.** Neither has a rule worth a type on its
+  own here, the kernel has no scalar decimal value object, and an object one would wrap a bare number
+  (`price: { amount }`).
 - **Keeping `DurationRange` as an unpersisted argument.** The entity broke it into three integers
   and lost the value; it was renamed because it is a duration, not only a range.
 

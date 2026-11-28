@@ -8,8 +8,8 @@ public sealed record CreateServiceCommand(
     string? Description,
     [property: Description("Duração do atendimento que o paciente vê: mínima, padrão e máxima, em minutos.")]
     ServiceDuration Duration,
-    decimal Price,
-    decimal MaxDiscountPercentage,
+    [property: Description("Preço do serviço e desconto máximo permitido, em reais e em porcentagem, com até 2 casas decimais. O desconto máximo ausente ou null significa sem desconto.")]
+    ServicePricing Pricing,
     Guid? CategoryId,
     IReadOnlyList<Guid>? TagIds,
     ServiceModality Modality,

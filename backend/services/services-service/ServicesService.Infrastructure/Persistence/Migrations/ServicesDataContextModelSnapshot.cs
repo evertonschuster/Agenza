@@ -17,7 +17,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128213031_AddServiceDurationAndScheduleBuffer";
+    public override string LastMigrationId => "20261128231707_AddServicePricing";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -381,10 +381,6 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(500)
                     .HasColumnType("character varying(500)");
 
-                b.Property<decimal>("MaxDiscountPercentage")
-                    .HasPrecision(5, 2)
-                    .HasColumnType("numeric(5,2)");
-
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(80)
@@ -398,10 +394,6 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                 b.Property<string>("PatientInstructions")
                     .HasMaxLength(1000)
                     .HasColumnType("character varying(1000)");
-
-                b.Property<decimal>("Price")
-                    .HasPrecision(10, 2)
-                    .HasColumnType("numeric(10,2)");
 
                 b.Property<int?>("ReturnSuggestionDays")
                     .HasColumnType("integer");
@@ -451,6 +443,19 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                             .HasColumnType("boolean");
                     });
 
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Pricing", "ServicesService.Domain.Entities.Service.Pricing#ServicePricing", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<decimal>("MaxDiscountPercentage")
+                            .HasPrecision(5, 2)
+                            .HasColumnType("numeric(5,2)");
+
+                        b1.Property<decimal>("Price")
+                            .HasPrecision(10, 2)
+                            .HasColumnType("numeric(10,2)");
+                    });
+
                 b.ComplexProperty(typeof(Dictionary<string, object>), "ScheduleBuffer", "ServicesService.Domain.Entities.Service.ScheduleBuffer#ScheduleBuffer", b1 =>
                     {
                         b1.IsRequired();
@@ -481,6 +486,8 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                 b.ToTable("Services", "services", t =>
                     {
                         t.HasCheckConstraint("CK_Services_Modality", "\"Modality_AttendsInPerson\" OR \"Modality_AttendsOnline\"");
+
+                        t.HasCheckConstraint("CK_Services_Pricing", "\"Pricing_Price\" BETWEEN 0 AND 99999999.99 AND \"Pricing_MaxDiscountPercentage\" BETWEEN 0 AND 100");
 
                         t.HasCheckConstraint("CK_Services_ReturnSuggestionDays", "\"ReturnSuggestionDays\" IS NULL OR \"ReturnSuggestionDays\" BETWEEN 1 AND 730");
 

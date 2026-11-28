@@ -15,8 +15,7 @@ public class ServiceWireContractTests
         {
           "name": "Consulta",
           "duration": { "minMinutes": 30, "defaultMinutes": 50, "maxMinutes": 60 },
-          "price": 100,
-          "maxDiscountPercentage": 0,
+          "pricing": { "price": 100, "maxDiscountPercentage": 0 },
           "modality": { "attendsInPerson": true, "attendsOnline": false }
           @EXTRA
         }
@@ -70,7 +69,7 @@ public class ServiceWireContractTests
     public void Corpo_ComDuracaoIncompleta_RecusaPedindoAsTres()
     {
         var act = () => JsonSerializer.Deserialize<CreateServiceCommand>(
-            """{ "name": "Consulta", "duration": { "minMinutes": 30 }, "price": 1, "maxDiscountPercentage": 0, "modality": { "attendsInPerson": true, "attendsOnline": false } }""",
+            """{ "name": "Consulta", "duration": { "minMinutes": 30 }, "pricing": { "price": 1 }, "modality": { "attendsInPerson": true, "attendsOnline": false } }""",
             Options);
 
         act.Should().Throw<JsonException>().WithMessage(ServiceDuration.AllRequired);
@@ -79,9 +78,7 @@ public class ServiceWireContractTests
     [Fact]
     public void Resposta_SerializaDuracaoEPreparoEIntervaloComoObjetos()
     {
-        var service = Service.Create(Guid.NewGuid(), 1, new ServiceData(
-            "Consulta", null, ServiceDuration.Create(30, 50, 60).Value, ScheduleBuffer.Create(10, 5).Value, 100m, 0m, null,
-            ServiceModality.InPersonOnly)).Value;
+        var service = Service.Create(Guid.NewGuid(), 1, new ServiceData("Consulta", null, ServiceDuration.Create(30, 50, 60).Value, ScheduleBuffer.Create(10, 5).Value, ServicePricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly)).Value;
 
         var json = JsonSerializer.SerializeToElement(ServiceResponse.FromService(service), Options);
 

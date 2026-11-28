@@ -2287,10 +2287,8 @@ export interface components {
       description: null | string;
       /** @description Duração do atendimento que o paciente vê: mínima, padrão e máxima, em minutos. */
       duration: components['schemas']['ServiceDuration'];
-      /** Format: double */
-      price: number;
-      /** Format: double */
-      maxDiscountPercentage: number;
+      /** @description Preço do serviço e desconto máximo permitido, em reais e em porcentagem, com até 2 casas decimais. O desconto máximo ausente ou null significa sem desconto. */
+      pricing: components['schemas']['ServicePricing'];
       /** Format: uuid */
       categoryId: null | string;
       tagIds: null | string[];
@@ -2397,6 +2395,12 @@ export interface components {
       attendsInPerson: boolean;
       attendsOnline: boolean;
     };
+    ServicePricing: {
+      /** Format: double */
+      price: number;
+      /** Format: double */
+      maxDiscountPercentage?: number;
+    };
     ServiceResponse: {
       /** Format: uuid */
       id: string;
@@ -2406,10 +2410,7 @@ export interface components {
       description: null | string;
       duration: components['schemas']['ServiceDuration'];
       scheduleBuffer: components['schemas']['ScheduleBuffer'];
-      /** Format: double */
-      price: number;
-      /** Format: double */
-      maxDiscountPercentage: number;
+      pricing: components['schemas']['ServicePricing'];
       /** Format: uuid */
       categoryId: null | string;
       categoryName: null | string;
@@ -2495,10 +2496,8 @@ export interface components {
       description: null | string;
       /** @description Duração do atendimento que o paciente vê: mínima, padrão e máxima, em minutos. */
       duration: components['schemas']['ServiceDuration'];
-      /** Format: double */
-      price: number;
-      /** Format: double */
-      maxDiscountPercentage: number;
+      /** @description Preço do serviço e desconto máximo permitido, em reais e em porcentagem, com até 2 casas decimais. O desconto máximo ausente ou null significa sem desconto. */
+      pricing: components['schemas']['ServicePricing'];
       /** Format: uuid */
       categoryId: null | string;
       tagIds: null | string[];
