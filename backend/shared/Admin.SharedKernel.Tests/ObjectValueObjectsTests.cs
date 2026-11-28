@@ -44,3 +44,18 @@ public class ObjectValueObjectsTests
         act.Should().Throw<InvalidOperationException>();
     }
 }
+
+public class ValueObjectsInAssemblyTests
+{
+    [Fact]
+    public void InAssembly_ListaOsObjetosDeValorDeDataDoAssembly()
+    {
+        DateValueObjects.InAssembly(typeof(BirthDate).Assembly).Should().Contain(typeof(BirthDate));
+    }
+
+    [Fact]
+    public void InAssembly_ListaOsObjetosDeValorTextuaisDoAssembly()
+    {
+        StringValueObjects.InAssembly(typeof(RequiredName).Assembly).Should().Contain(typeof(RequiredName));
+    }
+}
