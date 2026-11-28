@@ -10,7 +10,7 @@ The supported stack starts through [Aspire](../../backend/README.md#commands), w
 identity environment defined in [AppHost](../../backend/AppHost/AppHost.cs).
 
 For focused work in this service, use the Python pin in [.python-version](.python-version) and the
-uv installation pin in the [AI workflow](../../.github/workflows/ai-services-ci.yml), then run here:
+uv installation pin in the [Frontend workflow](../../.github/workflows/frontend-ci.yml), then run here:
 
 ```powershell
 uv sync --frozen --extra dev
@@ -44,5 +44,5 @@ Do not add a parallel requirements file.
 not complete token validation. `/internal/whoami` requires the inbound token/tenant boundary and
 returns its context; it is not proof of outbound delegation or business authorization.
 
-The [tests](tests/) and [CI](../../.github/workflows/ai-services-ci.yml) provide the current evidence.
-The runtime smoke checks health; token/tenant cases and coverage have their own scope.
+The [tests](tests/) provide the current evidence; the [Sonar workflow](../../.github/workflows/sonar.yml)
+runs them with coverage. Token/tenant cases and coverage have their own scope.

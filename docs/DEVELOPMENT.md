@@ -109,5 +109,5 @@ The one-time setup steps are in the header of [sonar.yml](../.github/workflows/s
 
 ### Branch protection
 
-Require on `main`: `frontend-build-and-test`, `backend-build-and-test`,
-`ai-services-build-and-test`, the CodeQL languages and, after setup, the Sonar quality gate.
+Require on `main`: `frontend-build-and-test`, `backend-build-and-test`, the CodeQL languages and,
+after setup, the Sonar quality gate.
