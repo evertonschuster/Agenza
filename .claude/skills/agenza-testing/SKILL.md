@@ -18,7 +18,8 @@ are [vitest.config.ts](../../../apps/admin-frontend/vitest.config.ts),
 - Hook lifecycle or async race: `renderHook` with only the provider it requires.
 - Page, form or route behavior: render the page with its required router/providers and assert the
   visible consequence. A page shell can still miswire an action or accessible name.
-- Real login, cross-service flow or browser accessibility: use the Playwright suite against Aspire.
+- Real login or isolation between tenants: use the Playwright suite against Aspire. A screen's flow
+  (register, search, edit, delete) is a page test, not a browser one.
 
 Test the hook directly when that isolates a lifecycle rule. Test through the page when interaction,
 rendering, navigation or form wiring is the risk. Do not add tests solely to increase coverage or

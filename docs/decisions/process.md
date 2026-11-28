@@ -127,6 +127,8 @@ single-file spec template comes back, with behavior and acceptance, without a to
   disposable PostgreSQL.
 - **The real proof runs on the Aspire stack**, in CI's contract job: migrations from scratch, OIDC,
   isolation between tenants, tenant foreign keys and drift of the generated types.
+- **The browser suite holds only real login and isolation between tenants.** A screen's flow is a
+  Vitest page test.
 - **Tests are chosen by behavior and risk**, refusal paths included.
 - A PostgreSQL property outside the smokes' reach is checked by hand on a disposable database, and
   what ran is recorded in the PR.
@@ -140,4 +142,7 @@ single-file spec template comes back, with behavior and acceptance, without a to
 - **`PersistenceTests` on EF InMemory.** Removed: the provider does not enforce foreign keys, unique
   indexes or CHECKs, and it cannot read complex types (the object value objects), so it proved the
   mapping only where it diverges from PostgreSQL.
+- **A browser test for each screen's flow** (register, search, edit, delete). Removed: none caught a
+  product defect in the weeks they ran, every failure was infrastructure, and the page tests cover
+  the same wiring without the stack.
 - **FluentAssertions 8 or later**, for licensing.
