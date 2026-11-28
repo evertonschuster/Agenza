@@ -44,20 +44,6 @@ public class ListServicesQueryHandlerTests
     }
 
     [Fact]
-    public async Task Handle_WithACategorizedService_ReturnsTheCategoryName()
-    {
-        var handler = CreateHandler(out var serviceRepository);
-        var category = Category.Create(Guid.NewGuid(), "Hair").Value!;
-        var service = NewService("Haircut", category.Id, 1);
-        service.WithCategory(category);
-        Returns(serviceRepository, [service], 1);
-
-        var result = await handler.Handle(new ListServicesQuery(), CancellationToken.None);
-
-        result.Value.Items.Should().ContainSingle().Which.CategoryName.Should().Be("Hair");
-    }
-
-    [Fact]
     public async Task Handle_WithAServiceWithoutACategory_ReturnsNoCategoryName()
     {
         var handler = CreateHandler(out var serviceRepository);

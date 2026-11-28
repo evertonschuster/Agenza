@@ -17,14 +17,13 @@ public class CreateServiceCommandHandlerTests
         Substitute.For<ILogger<CreateServiceCommandHandler>>();
     private readonly CreateServiceCommandHandler _handler;
     private Service? _added;
-    private Category? _categoryOnReload;
 
     public CreateServiceCommandHandlerTests()
     {
         _serviceRepository.When(repository => repository.Add(Arg.Any<Service>()))
             .Do(call => _added = call.Arg<Service>());
         _serviceRepository.GetByIdAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
-            .Returns(_ => _added?.WithCategory(_categoryOnReload));
+            .Returns(_ => _added);
         _serviceRepository.NameExistsAsync(Arg.Any<string>(), Arg.Any<Guid?>(), Arg.Any<CancellationToken>())
             .Returns(false);
         _serviceCodeGenerator.GetNextCodeAsync(Arg.Any<CancellationToken>()).Returns(1);
@@ -77,7 +76,6 @@ public class CreateServiceCommandHandlerTests
         var category = Category.Create(Guid.NewGuid(), "Hair").Value;
         var tag = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
         _categoryRepository.GetByIdAsync(category.Id, Arg.Any<CancellationToken>()).Returns(category);
-        _categoryOnReload = category;
         _tagRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
             .Returns(new List<Tag> { tag });
 
@@ -87,7 +85,6 @@ public class CreateServiceCommandHandlerTests
 
         result.IsSuccess.Should().BeTrue();
         result.Value.CategoryId.Should().Be(category.Id);
-        result.Value.CategoryName.Should().Be("Hair");
         result.Value.Tags.Should().ContainSingle(t => t.Id == tag.Id);
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }

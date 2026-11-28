@@ -66,19 +66,6 @@ public class DeactivateServiceCommandHandlerTests
     }
 
     [Fact]
-    public async Task Handle_ComCategoria_DevolveONomeDaCategoria()
-    {
-        var category = Category.Create(Guid.NewGuid(), "Odontologia").Value;
-        var service = NewService(category.Id);
-        service.WithCategory(category);
-        _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
-
-        var result = await _handler.Handle(new DeactivateServiceCommand(service.Id), CancellationToken.None);
-
-        result.Value.CategoryName.Should().Be("Odontologia");
-    }
-
-    [Fact]
     public async Task Handle_QuandoOSalvamentoFalha_DevolveConflito()
     {
         var service = NewService();

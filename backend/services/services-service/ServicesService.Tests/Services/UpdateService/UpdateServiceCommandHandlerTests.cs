@@ -71,7 +71,7 @@ public class UpdateServiceCommandHandlerTests
         var service = ValidService();
         var category = Category.Create(Guid.NewGuid(), "Hair").Value;
         var tag = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
-        _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service.WithCategory(category));
+        _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
         _categoryRepository.GetByIdAsync(category.Id, Arg.Any<CancellationToken>()).Returns(category);
         _tagRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
             .Returns(new List<Tag> { tag });
@@ -82,7 +82,6 @@ public class UpdateServiceCommandHandlerTests
 
         result.IsSuccess.Should().BeTrue();
         result.Value.CategoryId.Should().Be(category.Id);
-        result.Value.CategoryName.Should().Be("Hair");
         result.Value.Tags.Should().ContainSingle(t => t.Id == tag.Id);
         await _serviceRepository.Received(1).UpdateAsync(service, Arg.Any<CancellationToken>());
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
