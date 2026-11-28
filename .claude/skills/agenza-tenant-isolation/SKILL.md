@@ -12,7 +12,7 @@ value does not grant access.
 
 Open only the affected path:
 
-- .NET authentication, EF persistence, database roles or FastAPI delegation:
+- .NET authentication, EF persistence, or database roles:
   [backend.md](references/backend.md).
 - Browser session, API credentials, identity changes or client-side data:
   [frontend.md](references/frontend.md).

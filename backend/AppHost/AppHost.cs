@@ -62,24 +62,6 @@ builder.AddDotnetProject(
     .WaitFor(servicesService)
     .WithHttpHealthCheck("/health", endpointName: "https");
 
-var assistantService = builder.AddUvicornApp(
-        "assistant-service",
-        "../../ai-services/assistant-service",
-        "app.main:app")
-    .WithUv(args: ["sync", "--frozen", "--extra", "dev"])
-    .WithHttpEndpoint(port: 8001, env: "PORT")
-    .WithReference(identityService)
-    // IDENTITY_ISSUER needs the trailing slash to match OpenIddict's "iss" claim, or token validation fails with "Invalid issuer".
-    .WithEnvironment("IDENTITY_AUTHORITY", identityService.GetEndpoint("https"))
-    .WithEnvironment("IDENTITY_ISSUER", ReferenceExpression.Create($"{identityService.GetEndpoint("https")}/"))
-    .WithEnvironment("IDENTITY_AUDIENCE", "services-api")
-    .WaitFor(identityService);
-
-#pragma warning disable ASPIRECERTIFICATES001
-// Keep Uvicorn's HTTP endpoint while trusting Identity's HTTPS certificate.
-assistantService.WithoutHttpsCertificate();
-#pragma warning restore ASPIRECERTIFICATES001
-
 builder.AddViteApp("admin-frontend", "../../apps/admin-frontend")
     .WithHttpEndpoint(port: 5173)
     .WithReference(servicesService)

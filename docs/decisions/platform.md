@@ -6,7 +6,7 @@
 
 - **Services aggregated by context.** Each service is a small monolith for one business context:
   `identity-service` handles authentication, tenants and users; `services-service` is the business
-  context model with per-tenant data; `assistant-service` (Python) is the AI. A new capability that
+  context model with per-tenant data. A new capability that
   fits an existing context is a folder in that service. Splitting a context out needs a real
   divergence in scale, owner or release, and is a new decision.
 - **One PostgreSQL, one schema per service.** Each service has its own schema, its migrations history

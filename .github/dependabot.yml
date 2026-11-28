@@ -18,14 +18,6 @@ updates:
       nuget-all:
         update-types: [major, minor, patch]
 
-  - package-ecosystem: pip
-    directory: /ai-services/assistant-service
-    schedule:
-      interval: monthly
-    groups:
-      pip-all:
-        update-types: [major, minor, patch]
-
   - package-ecosystem: github-actions
     directory: /
     schedule:

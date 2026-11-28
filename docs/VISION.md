@@ -34,14 +34,3 @@ its own domain model, its own schema, its own API.
 Cross-service communication: HTTP with M2M JWTs from identity-service
 today; async events later if/when a real need appears. Never shared
 tables, never in-process calls across services.
-
-## AI services — Python/FastAPI (`ai-services/*`)
-
-| Service             | Status            | Purpose                                                           |
-| ------------------- | ----------------- | ----------------------------------------------------------------- |
-| `assistant-service` | active (skeleton) | Chatbot/receptionist AI; validates identity-service JWTs via JWKS |
-| analytics           | planned           | Analysis/reporting over business data                             |
-
-Python services are consumers of the same identity: inbound tokens
-validated against identity-service's JWKS, outbound M2M via client
-credentials. They never touch another service's database.

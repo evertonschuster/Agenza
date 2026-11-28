@@ -15,7 +15,6 @@ export const entryDocuments = [
   'apps/admin-frontend/CLAUDE.md',
   'apps/admin-frontend/README.md',
   'apps/admin-frontend/docs/ARCHITECTURE.md',
-  'ai-services/assistant-service/README.md',
   'docs/API.md',
   'docs/DEVELOPMENT.md',
   'docs/PRODUCTION.md',

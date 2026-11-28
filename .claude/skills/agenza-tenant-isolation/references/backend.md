@@ -53,31 +53,11 @@ For connection/role changes, read
 Roles restrict ownership and grants between service schemas, not between tenants within a schema.
 Check both positive grants and revocations using the actual application role, not an administrator.
 
-## FastAPI entry and delegation
-
-Trace [verify_token.py](../../../../ai-services/assistant-service/app/auth/verify_token.py) before
-[tenant_context.py](../../../../ai-services/assistant-service/app/auth/tenant_context.py).
-The validator obtains a signing key through JWKS and checks the JWT with the configured algorithm,
-issuer and audience. The context dependency then compares UUID claim/header values; routes consume
-the resulting context rather than establishing a second authority from raw request values.
-
-The context carries subject and scope; carrying scope is not an operation-level scope check.
-Health/readiness can remain tenant-free. A tenant-owned downstream call delegates the caller's
-access token with the validated header, as required by
-[decisions/platform.md](../../../../docs/decisions/platform.md).
-[ServiceTokenClient](../../../../ai-services/assistant-service/app/auth/service_token_client.py)
-only obtains/caches a client-credentials token; it does not add a tenant identity. Reserve it for
-explicitly tenant-free control-plane work. Background tenant access needs a designed job identity
-and immutable tenant context, not a process-wide current tenant.
-
 ## Choose the proof
 
 Tenant assignment, named filters and context/model-cache behavior have no persistence test project:
 prove them with the contract job's tenant-isolation checks or a recorded disposable-PostgreSQL check.
 Trusted provider doubles isolate the token mechanisms; they do not exercise JWT validation.
-The [AI-service tests](../../../../ai-services/assistant-service/tests/) exercise its token/context
-dependencies. Select existing cases that cover the changed behavior and add a regression when a
-meaningful case is missing; changing a test file is not itself the acceptance criterion.
 
 Real FK/role enforcement and concurrent uniqueness need PostgreSQL evidence on a disposable database,
 per the backend ARCHITECTURE, "9. Tests"; state which properties remain unverified.

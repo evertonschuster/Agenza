@@ -59,8 +59,6 @@ jobs:
             backend/services/identity-service/ backend/services/services-service/ \
             backend/AdminBackend.slnx backend/Directory.Build.props backend/Directory.Build.targets \
             backend/Directory.Packages.props backend/NuGet.Config backend/global.json \
-            ai-services/assistant-service/app/ ai-services/assistant-service/pyproject.toml \
-            ai-services/assistant-service/uv.lock ai-services/assistant-service/.python-version \
             infra/postgres/init/ scripts/smoke_tenant_foreign_keys.sql \
             .github/workflows/frontend-ci.yml; then
             echo "contract=false" >> "$GITHUB_OUTPUT"
@@ -163,14 +161,8 @@ jobs:
         with:
           dotnet-version: "11.0.100"
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.14.6"
-
       - name: Install dependencies
-        run: |
-          npm ci
-          pip install uv==0.11.32
+        run: npm ci
 
       - name: Build the Aspire application
         # Default (Debug) configuration: `dotnet run` hands the AppHost to the Aspire CLI,
