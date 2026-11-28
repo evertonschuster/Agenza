@@ -138,5 +138,6 @@ single-file spec template comes back, with behavior and acceptance, without a to
 - **A dedicated runtime test layer** with Testcontainers and an in-process host. It was created and
   removed: the Aspire job proves the same boundaries with the real stack.
 - **`PersistenceTests` on EF InMemory.** Removed: the provider does not enforce foreign keys, unique
-  indexes or CHECKs, so it proved the mapping only where it diverges from PostgreSQL.
+  indexes or CHECKs, and it cannot read complex types (the object value objects), so it proved the
+  mapping only where it diverges from PostgreSQL.
 - **FluentAssertions 8 or later**, for licensing.

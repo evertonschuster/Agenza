@@ -22,7 +22,7 @@ public class ServiceRepository : RepositoryBase<Service>, IServiceRepository
 
     private static IOrderedQueryable<Service> FilterAndOrder(IQueryable<Service> query, ServiceListFilter filter)
     {
-        query = query.Include(service => service.Tags);
+        query = query.Include(service => service.Tags).Include(service => service.Category);
 
         if (filter.Text is { } text)
         {
@@ -45,7 +45,7 @@ public class ServiceRepository : RepositoryBase<Service>, IServiceRepository
     }
 
     public Task<Service?> GetByIdAsync(Guid serviceId, CancellationToken cancellationToken) =>
-        Set.Include(s => s.Tags).FirstOrDefaultAsync(s => s.Id == serviceId, cancellationToken);
+        Set.Include(s => s.Tags).Include(s => s.Category).FirstOrDefaultAsync(s => s.Id == serviceId, cancellationToken);
 
     public async Task UpdateAsync(Service service, CancellationToken cancellationToken)
     {
@@ -59,7 +59,9 @@ public class ServiceRepository : RepositoryBase<Service>, IServiceRepository
             .Where(tag => tagIds.Contains(tag.Id))
             .ToListAsync(cancellationToken);
 
-        DbContext.Entry(persisted).CurrentValues.SetValues(service);
+        var entry = DbContext.Entry(persisted);
+        entry.CurrentValues.SetValues(service);
+        entry.Property(s => s.Version).OriginalValue = service.Version;
         persisted.SetTags(tags);
     }
 

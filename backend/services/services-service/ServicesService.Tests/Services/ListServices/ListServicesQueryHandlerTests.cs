@@ -7,15 +7,11 @@ namespace ServicesService.Tests.Services.ListServices;
 
 public class ListServicesQueryHandlerTests
 {
-    private static ListServicesQueryHandler CreateHandler(
-        out IServiceRepository serviceRepository, out ICategoryRepository categoryRepository)
+    private static ListServicesQueryHandler CreateHandler(out IServiceRepository serviceRepository)
     {
         serviceRepository = Substitute.For<IServiceRepository>();
-        categoryRepository = Substitute.For<ICategoryRepository>();
-        categoryRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
-            .Returns(new List<Category>());
         Returns(serviceRepository, [], 0);
-        return new ListServicesQueryHandler(serviceRepository, categoryRepository);
+        return new ListServicesQueryHandler(serviceRepository);
     }
 
     private static void Returns(IServiceRepository serviceRepository, IReadOnlyList<Service> services, int totalCount)
@@ -31,13 +27,13 @@ public class ListServicesQueryHandlerTests
 
     private static Service NewService(string name, Guid? categoryId, int code)
     {
-        return Service.Create(Guid.NewGuid(), name, null, DurationRange.Create(15, 30, 60).Value, 45.50m, 10m, categoryId, code).Value;
+        return Service.Create(Guid.NewGuid(), name, null, DurationRange.Create(15, 30, 60).Value, 45.50m, 10m, categoryId, code, ServiceModality.InPersonOnly).Value;
     }
 
     [Fact]
     public async Task Handle_ReturnsServicesFromTheRepository()
     {
-        var handler = CreateHandler(out var serviceRepository, out _);
+        var handler = CreateHandler(out var serviceRepository);
         Returns(serviceRepository, [NewService("Haircut", null, 1)], 1);
 
         var result = await handler.Handle(new ListServicesQuery(), CancellationToken.None);
@@ -48,37 +44,9 @@ public class ListServicesQueryHandlerTests
     }
 
     [Fact]
-    public async Task Handle_WithNoServices_ReturnsEmptyListAndDoesNotQueryCategories()
-    {
-        var handler = CreateHandler(out _, out var categoryRepository);
-
-        var result = await handler.Handle(new ListServicesQuery(), CancellationToken.None);
-
-        result.IsSuccess.Should().BeTrue();
-        result.Value.Items.Should().BeEmpty();
-        result.Value.TotalCount.Should().Be(0);
-        await categoryRepository.DidNotReceive()
-            .GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>());
-    }
-
-    [Fact]
-    public async Task Handle_WithACategorizedService_ResolvesTheCategoryName()
-    {
-        var handler = CreateHandler(out var serviceRepository, out var categoryRepository);
-        var category = Category.Create(Guid.NewGuid(), "Hair").Value!;
-        Returns(serviceRepository, [NewService("Haircut", category.Id, 1)], 1);
-        categoryRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
-            .Returns(new[] { category });
-
-        var result = await handler.Handle(new ListServicesQuery(), CancellationToken.None);
-
-        result.Value.Items.Should().ContainSingle().Which.CategoryName.Should().Be("Hair");
-    }
-
-    [Fact]
     public async Task Handle_WithAServiceWithoutACategory_ReturnsNoCategoryName()
     {
-        var handler = CreateHandler(out var serviceRepository, out _);
+        var handler = CreateHandler(out var serviceRepository);
         Returns(serviceRepository, [NewService("Haircut", null, 1)], 1);
 
         var result = await handler.Handle(new ListServicesQuery(), CancellationToken.None);
@@ -87,33 +55,9 @@ public class ListServicesQueryHandlerTests
     }
 
     [Fact]
-    public async Task Handle_OnlyQueriesTheDistinctCategoriesReferencedByThisPage_NotTheWholeCatalog()
-    {
-        var handler = CreateHandler(out var serviceRepository, out var categoryRepository);
-        var category = Category.Create(Guid.NewGuid(), "Hair").Value!;
-        Returns(
-            serviceRepository,
-            [
-                NewService("Haircut", category.Id, 1),
-                NewService("Trim", category.Id, 2),
-                NewService("Manicure", null, 3),
-            ],
-            3);
-        categoryRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
-            .Returns(new[] { category });
-
-        await handler.Handle(new ListServicesQuery(), CancellationToken.None);
-
-        await categoryRepository.Received(1).GetByIdsAsync(
-            Arg.Is<IReadOnlyCollection<Guid>>(
-                ids => ids != null && ids.Count == 1 && ids.Contains(category.Id)),
-            Arg.Any<CancellationToken>());
-    }
-
-    [Fact]
     public async Task Handle_WithPageSizeSmallerThanTotal_ReturnsRequestedPageAndTotalCount()
     {
-        var handler = CreateHandler(out var serviceRepository, out _);
+        var handler = CreateHandler(out var serviceRepository);
         Returns(serviceRepository, [NewService("Haircut", null, 1), NewService("Manicure", null, 2)], 3);
 
         var result = await handler.Handle(new ListServicesQuery { Page = 1, PageSize = 2 }, CancellationToken.None);
@@ -128,7 +72,7 @@ public class ListServicesQueryHandlerTests
     [Fact]
     public async Task Handle_WithAPagePastTheLast_ReturnsAnEmptyPageAndTheTotal()
     {
-        var handler = CreateHandler(out var serviceRepository, out _);
+        var handler = CreateHandler(out var serviceRepository);
         Returns(serviceRepository, [], 3);
 
         var result = await handler.Handle(new ListServicesQuery { Page = 9, PageSize = 20 }, CancellationToken.None);
@@ -142,7 +86,7 @@ public class ListServicesQueryHandlerTests
     [Fact]
     public async Task Handle_PassesTheFiltersAndThePageToTheRepositoryAsOneFilter()
     {
-        var handler = CreateHandler(out var serviceRepository, out _);
+        var handler = CreateHandler(out var serviceRepository);
         var categoryId = Guid.NewGuid();
         var tagId = Guid.NewGuid();
         var search = SearchText.Create("  Cut ").Value;
@@ -160,7 +104,7 @@ public class ListServicesQueryHandlerTests
     [Fact]
     public async Task Handle_WithoutFilters_AsksForTheFirstPageWithNoFilter()
     {
-        var handler = CreateHandler(out var serviceRepository, out _);
+        var handler = CreateHandler(out var serviceRepository);
 
         await handler.Handle(new ListServicesQuery(), CancellationToken.None);
 
@@ -172,7 +116,7 @@ public class ListServicesQueryHandlerTests
     [Fact]
     public async Task Handle_OnlyReads()
     {
-        var handler = CreateHandler(out var serviceRepository, out _);
+        var handler = CreateHandler(out var serviceRepository);
 
         await handler.Handle(new ListServicesQuery(), CancellationToken.None);
 

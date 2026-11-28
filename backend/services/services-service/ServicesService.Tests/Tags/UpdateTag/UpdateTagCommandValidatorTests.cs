@@ -10,7 +10,7 @@ public class UpdateTagCommandValidatorTests
     [Fact]
     public async Task Validate_WithValidCommand_Passes()
     {
-        var result = await _validator.ValidateAsync(new UpdateTagCommand(_tagId, "Returning", "#0d9488", null), TestContext.Current.CancellationToken);
+        var result = await _validator.ValidateAsync(new UpdateTagCommand(_tagId, "Returning", TagColor.Create("#0d9488").Value, null), TestContext.Current.CancellationToken);
 
         result.IsValid.Should().BeTrue();
     }
@@ -18,7 +18,7 @@ public class UpdateTagCommandValidatorTests
     [Fact]
     public async Task Validate_WithEmptyTagId_Fails()
     {
-        var result = await _validator.ValidateAsync(new UpdateTagCommand(Guid.Empty, "VIP", "#0d9488", null), TestContext.Current.CancellationToken);
+        var result = await _validator.ValidateAsync(new UpdateTagCommand(Guid.Empty, "VIP", TagColor.Create("#0d9488").Value, null), TestContext.Current.CancellationToken);
 
         result.IsValid.Should().BeFalse();
     }
@@ -26,16 +26,17 @@ public class UpdateTagCommandValidatorTests
     [Fact]
     public async Task Validate_WithEmptyName_Fails()
     {
-        var result = await _validator.ValidateAsync(new UpdateTagCommand(_tagId, "", "#0d9488", null), TestContext.Current.CancellationToken);
+        var result = await _validator.ValidateAsync(new UpdateTagCommand(_tagId, "", TagColor.Create("#0d9488").Value, null), TestContext.Current.CancellationToken);
 
         result.IsValid.Should().BeFalse();
     }
 
     [Fact]
-    public async Task Validate_WithColorOutsidePalette_Fails()
+    public async Task Validate_WithoutColor_Fails()
     {
-        var result = await _validator.ValidateAsync(new UpdateTagCommand(_tagId, "VIP", "#123456", null), TestContext.Current.CancellationToken);
+        var result = await _validator.ValidateAsync(new UpdateTagCommand(_tagId, "VIP", null!, null), TestContext.Current.CancellationToken);
 
         result.IsValid.Should().BeFalse();
+        result.Errors.Should().ContainSingle(error => error.PropertyName == nameof(UpdateTagCommand.Color) && error.ErrorCode == "Tag.ColorRequired");
     }
 }

@@ -11,6 +11,13 @@ public static class ServicePersistenceErrorMapper
 
     public static Error Map(PersistenceError error, string name, ILogger logger)
     {
+        if (error.Kind == PersistenceErrorKind.ConcurrencyConflict)
+        {
+            return Error.Conflict(
+                "Service.ConcurrentUpdate",
+                "O serviço foi alterado por outra operação. Recarregue e tente novamente.");
+        }
+
         switch (error.ConstraintName)
         {
             case NameConstraint:

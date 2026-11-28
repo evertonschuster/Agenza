@@ -49,5 +49,10 @@ public sealed class CreateServiceCommandValidator : AbstractValidator<CreateServ
         RuleFor(command => command.TagIds)
             .Must(tagIds => tagIds is null || tagIds.Distinct().Count() == tagIds.Count)
             .WithMessage("A lista de etiquetas não pode conter ids duplicados.");
+
+        RuleFor(command => command.Modality)
+            .NotNull()
+            .WithErrorCode(Service.ModalityRequired.Code)
+            .WithMessage(Service.ModalityRequired.Message);
     }
 }

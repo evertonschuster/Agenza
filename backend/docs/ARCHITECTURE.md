@@ -175,6 +175,13 @@ follows the backend-slice skill's
   up in logs.
 - A date whose rules depend on the day implements `IDateValueObject<T>` (`Create(date, today)`);
   anything else stays in the service.
+- A value made of several parts implements the `IObjectValueObject<T>` marker. Its single public
+  static `Create` returning `ParseResult<T>` is the wire contract: each parameter is a part, declared
+  nullable so a missing part reaches `Create`, which answers with its own message. It may live in the
+  service's Domain: the kernel reads the marker, so the JSON converter and the OpenAPI schema apply
+  with no attribute on the member. The value object exposes each part as a property named like its
+  parameter; a part is required unless its parameter has a default. The kernel also maps it in EF as a
+  complex type, one column per part (§5). The service's contract tests scan its Domain for these.
 
 ### Errors and lifecycle
 
@@ -278,9 +285,13 @@ One `IEntityTypeConfiguration<T>` per entity:
 - A tenant-owned principal exposes `HasAlternateKey(e => new { e.TenantId, e.Id })`; relationships
   between tenant-owned entities use the composite FK `(TenantId, <Parent>Id) → (TenantId, Id)`. An
   `Id`-only FK between two tenant-owned entities is a finding.
-- Value objects: `HasConversion(v => v.Value, s => <Vo>.Restore(s))` for the service's own; shared
-  ones come from `AddValueObjectConversions()`. Lengths from the value object's constants, never
-  literals.
+- Value objects: the shared ones and the service's own come from `AddValueObjectConversions`, which
+  scans the kernel and the Domain assembly of the `ServiceValueObjects` anchor: a string, date or
+  object value object declared there is registered with no line in any entity configuration (a
+  string one implements `IStringValueObject<T>`). Lengths from the value object's constants, never
+  literals. An object value object is the only EF complex type: its `Create` parts become columns
+  named `<Property>_<Part>` of the owner's row, and the owner's `SetValues` copies it. No test reads
+  it back: that is checked by hand on a disposable PostgreSQL (§9), recorded in the PR.
 - Enums: text, with a `CHECK` from `Enum.GetNames<T>()`. A set of options in one column is the sum
   of the members' fixed codes, with a range `CHECK` and a set-equality `ValueComparer`; a stored
   value no rule accepts today still reads back.
@@ -319,6 +330,11 @@ One per aggregate root — never one for a child.
   through a stored generated `string` column (`lower("FullName")`) added by an additive migration.
 - Repositories only stage (`Add`, `UpdateAsync`, `Remove`); the handler commits through
   `IUnitOfWork`, shaped by the service's real transactional need.
+- A root that two requests can change at once carries a `Version` mapped to PostgreSQL's `xmin`
+  (`IsRowVersion()`). `UpdateAsync` reloads the row and copies the loaded copy over it, so it sets the
+  version's original value from that copy: a save built on a stale copy fails, and `UnitOfWork`
+  answers `ConcurrencyConflict`. `xmin` already exists, so the migration is empty and only records
+  the model. `Service` is the only root that has it so far.
 
 ### Migrations
 

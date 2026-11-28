@@ -14,9 +14,11 @@ public sealed record ServiceResponse(
     decimal MaxDiscountPercentage,
     Guid? CategoryId,
     string? CategoryName,
-    IReadOnlyList<TagSummary> Tags)
+    IReadOnlyList<TagSummary> Tags,
+    ServiceStatus Status,
+    ServiceModality Modality)
 {
-    public static ServiceResponse FromService(Service service, string? categoryName) =>
+    public static ServiceResponse FromService(Service service) =>
         new(
             service.Id,
             service.Code,
@@ -28,6 +30,8 @@ public sealed record ServiceResponse(
             service.Price,
             service.MaxDiscountPercentage,
             service.CategoryId,
-            categoryName,
-            service.Tags.Select(TagSummary.FromTag).ToList());
+            service.Category?.Name,
+            service.Tags.Select(TagSummary.FromTag).ToList(),
+            service.Status,
+            service.Modality);
 }

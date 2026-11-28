@@ -64,6 +64,14 @@ public sealed class CreateServiceCommandHandler : ICommandHandler<CreateServiceC
                 ServicePersistenceErrorMapper.Map(saveResult.Error, command.Name, _logger));
         }
 
-        return ServiceResponse.FromService(service, relationships.Category?.Name);
+        // Reloaded so the response carries the persisted state, category and tags included.
+        var saved = await _serviceRepository.GetByIdAsync(service.Id, cancellationToken);
+        if (saved is null)
+        {
+            return Result.Failure<ServiceResponse>(
+                Error.NotFound("Service.NotFound", $"Serviço '{service.Id}' não foi encontrado."));
+        }
+
+        return ServiceResponse.FromService(saved);
     }
 }

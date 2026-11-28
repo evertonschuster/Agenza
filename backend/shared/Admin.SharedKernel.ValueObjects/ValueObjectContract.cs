@@ -1,3 +1,5 @@
+using System.Reflection;
+
 namespace Admin.SharedKernel.ValueObjects;
 
 internal static class ValueObjectContract
@@ -13,9 +15,12 @@ internal static class ValueObjectContract
             && implementedInterface.GenericTypeArguments[0] == type);
     }
 
-    public static IEnumerable<Type> InThisProject(Type contract)
+    public static IEnumerable<Type> InThisProject(Type contract) =>
+        InAssembly(typeof(ValueObjectContract).Assembly, contract);
+
+    public static IEnumerable<Type> InAssembly(Assembly assembly, Type contract)
     {
-        return typeof(ValueObjectContract).Assembly
+        return assembly
             .GetExportedTypes()
             .Where(type => Implements(type, contract));
     }
