@@ -55,7 +55,7 @@ public sealed class UpdateServiceCommandValidator : AbstractValidator<UpdateServ
 
         RuleFor(command => command.Modality)
             .NotNull()
-            .WithErrorCode("Service.ModalityRequired")
-            .WithMessage("A modalidade do serviço é obrigatória.");
+            .WithErrorCode(Service.ModalityRequired.Code)
+            .WithMessage(Service.ModalityRequired.Message);
     }
 }

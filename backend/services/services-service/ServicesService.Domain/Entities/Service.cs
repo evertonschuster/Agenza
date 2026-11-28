@@ -7,6 +7,10 @@ public class Service : TenantOwnedEntity
     public const int NameMaxLength = 80;
     public const int DescriptionMaxLength = 500;
 
+    public static readonly DomainError ModalityRequired = new(
+        "Service.ModalityRequired",
+        "A modalidade do serviço é obrigatória.");
+
     public static readonly DomainError AlreadyInactive = new(
         "Service.AlreadyInactive",
         "O serviço já está indisponível para agendamento.");

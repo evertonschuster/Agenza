@@ -16,8 +16,8 @@ public sealed class UpdateTagCommandValidator : AbstractValidator<UpdateTagComma
 
         RuleFor(command => command.Color)
             .NotNull()
-            .WithErrorCode("Tag.ColorRequired")
-            .WithMessage("A cor da etiqueta é obrigatória.");
+            .WithErrorCode(Tag.ColorRequired.Code)
+            .WithMessage(Tag.ColorRequired.Message);
 
         RuleFor(command => command.Description)
             .MaximumLength(Tag.DescriptionMaxLength)

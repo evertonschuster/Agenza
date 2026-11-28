@@ -6,6 +6,10 @@ public class Tag : TenantOwnedEntity
     public const int NameMaxLength = 40;
     public const int DescriptionMaxLength = 200;
 
+    public static readonly DomainError ColorRequired = new(
+        "Tag.ColorRequired",
+        "A cor da etiqueta é obrigatória.");
+
     public string Name { get; private set; }
     public TagColor Color { get; private set; }
     public string? Description { get; private set; }
