@@ -6,16 +6,11 @@ public static class CreateServiceCommandExtensions
     // assigns it on save.
     public static DomainResult<Service> ToModel(this CreateServiceCommand command, int code, IReadOnlyCollection<Tag> tags)
     {
-        var durationResult = DurationRange.Create(command.MinDurationMinutes, command.DurationMinutes, command.MaxDurationMinutes);
-        if (durationResult.IsFailure)
-        {
-            return DomainResult.Failure<Service>(durationResult.Error);
-        }
-
         var data = new ServiceData(
             Name: command.Name,
             Description: command.Description,
-            Duration: durationResult.Value,
+            Duration: command.Duration,
+            ScheduleBuffer: command.ScheduleBuffer ?? ScheduleBuffer.None,
             Price: command.Price,
             MaxDiscountPercentage: command.MaxDiscountPercentage,
             CategoryId: command.CategoryId,

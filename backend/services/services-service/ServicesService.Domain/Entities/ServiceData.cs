@@ -3,7 +3,8 @@ namespace ServicesService.Domain.Entities;
 public sealed record ServiceData(
     string Name,
     string? Description,
-    DurationRange Duration,
+    ServiceDuration Duration,
+    ScheduleBuffer ScheduleBuffer,
     decimal Price,
     decimal MaxDiscountPercentage,
     Guid? CategoryId,

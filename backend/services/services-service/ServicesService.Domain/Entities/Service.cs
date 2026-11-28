@@ -24,6 +24,14 @@ public class Service : TenantOwnedEntity
         "Service.ReturnSuggestionInvalid",
         $"O retorno sugerido deve ser entre {ReturnSuggestionMinDays} e {ReturnSuggestionMaxDays} dias.");
 
+    public static readonly DomainError DurationRequired = new(
+        "Service.DurationRequired",
+        "A duração do serviço é obrigatória.");
+
+    public static readonly DomainError BlockedTimeTooLong = new(
+        "Service.BlockedTimeTooLong",
+        $"A duração máxima somada ao tempo de preparo e ao intervalo não pode ultrapassar {ServiceDuration.MaxAllowedMinutes} minutos.");
+
     public static readonly DomainError AlreadyInactive = new(
         "Service.AlreadyInactive",
         "O serviço já está indisponível para agendamento.");
@@ -36,9 +44,8 @@ public class Service : TenantOwnedEntity
     public ServiceStatus Status { get; private set; }
     public string Name { get; private set; }
     public string? Description { get; private set; }
-    public int DurationMinutes { get; private set; }
-    public int MinDurationMinutes { get; private set; }
-    public int MaxDurationMinutes { get; private set; }
+    public ServiceDuration Duration { get; private set; }
+    public ScheduleBuffer ScheduleBuffer { get; private set; }
     public decimal Price { get; private set; }
     public decimal MaxDiscountPercentage { get; private set; }
     public ServiceModality Modality { get; private set; }
@@ -59,6 +66,8 @@ public class Service : TenantOwnedEntity
     {
         Name = string.Empty;
         Modality = ServiceModality.InPersonOnly;
+        ScheduleBuffer = ScheduleBuffer.None;
+        Duration = null!;
     }
 
     private Service(Guid id, int code, ServiceData data)
@@ -96,15 +105,14 @@ public class Service : TenantOwnedEntity
         return DomainResult.Success();
     }
 
-    [MemberNotNull(nameof(Name), nameof(Modality))]
+    [MemberNotNull(nameof(Name), nameof(Duration), nameof(ScheduleBuffer), nameof(Modality))]
     private void Apply(ServiceData data)
     {
         CategoryId = data.CategoryId;
         Name = data.Name;
         Description = data.Description;
-        MinDurationMinutes = data.Duration.MinDurationMinutes;
-        DurationMinutes = data.Duration.DurationMinutes;
-        MaxDurationMinutes = data.Duration.MaxDurationMinutes;
+        Duration = data.Duration;
+        ScheduleBuffer = data.ScheduleBuffer;
         Price = data.Price;
         MaxDiscountPercentage = data.MaxDiscountPercentage;
         Modality = data.Modality;
@@ -137,6 +145,11 @@ public class Service : TenantOwnedEntity
         if (maxDiscountResult.IsFailure)
         {
             return DomainResult.Failure<ServiceData>(maxDiscountResult.Error);
+        }
+
+        if (data.Duration.MaxMinutes + data.ScheduleBuffer.BeforeMinutes + data.ScheduleBuffer.AfterMinutes > ServiceDuration.MaxAllowedMinutes)
+        {
+            return DomainResult.Failure<ServiceData>(BlockedTimeTooLong);
         }
 
         var instructionsResult = ValidatePatientInstructions(data.PatientInstructions);

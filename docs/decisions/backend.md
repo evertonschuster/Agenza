@@ -76,6 +76,38 @@ errors).
 - **A direct navigation between `Client` and `Tag`.** It would load another root inside the
   aggregate.
 
+## Service time and vocabulary
+
+### Decision
+
+- **Two value objects, named after what the owner says.** `ServiceDuration` is the "duração do
+  atendimento" the patient sees (minimum, default and maximum); `ScheduleBuffer` is the "tempo de
+  preparo" (`BeforeMinutes`) and the "intervalo" (`AfterMinutes`), which only block the
+  professional's schedule. Both are object value objects, persisted as complex types, so the wire
+  keeps them apart (`duration`, `scheduleBuffer`) and a patient-facing answer omits the second one.
+- **The rule that crosses them lives in `Service`**: the maximum duration plus both buffers does not
+  exceed one day, with the named error `Service.BlockedTimeTooLong`. No value object holds a rule
+  about another one.
+- **`PatientInstructions` and `ReturnSuggestionDays` stay flat on `Service`.** Each has its own
+  rule and nothing ties them together.
+- **A missing optional part on an edit clears it**, as in the rest of the API: `PUT` replaces the
+  record.
+- **Identifiers are English, one per concept, with no synonyms**: preparo is `BeforeMinutes`,
+  intervalo is `AfterMinutes`, "indisponível para agendamento" is `ServiceStatus.Inactive`, orientações
+  ao paciente is `PatientInstructions`, retorno sugerido is `ReturnSuggestionDays`.
+
+### Rejected
+
+- **One value object with the five times (`ServiceTiming`).** It keeps the cross rule in one place,
+  but mixes what the patient sees with what only the agenda needs, so every public answer would
+  have to project it.
+- **Grouping instructions and return as "acompanhamento pós-atendimento".** It invented a concept
+  to save parameters; no rule links the two.
+- **`AgendaBuffer`.** In English "agenda" is a meeting's topic list, not a calendar: a false
+  cognate. The word is `Schedule`.
+- **Keeping `DurationRange` as an unpersisted argument.** The entity broke it into three integers
+  and lost the value; it was renamed because it is a duration, not only a range.
+
 ## Dates and time zones
 
 ### Decision

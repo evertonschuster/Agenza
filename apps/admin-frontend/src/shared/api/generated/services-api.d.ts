@@ -2285,12 +2285,8 @@ export interface components {
     CreateServiceCommand: {
       name: string;
       description: null | string;
-      /** Format: int32 */
-      durationMinutes: number;
-      /** Format: int32 */
-      minDurationMinutes: number;
-      /** Format: int32 */
-      maxDurationMinutes: number;
+      /** @description Duração do atendimento que o paciente vê: mínima, padrão e máxima, em minutos. */
+      duration: components['schemas']['ServiceDuration'];
       /** Format: double */
       price: number;
       /** Format: double */
@@ -2299,6 +2295,7 @@ export interface components {
       categoryId: null | string;
       tagIds: null | string[];
       modality: components['schemas']['ServiceModality'];
+      scheduleBuffer?: null | components['schemas']['ScheduleBuffer'];
       /** @description Orientações ao paciente sobre preparo e cuidados, em texto simples, com até 1000 caracteres. Ausente, null, vazio ou só espaços significa sem orientações. */
       patientInstructions?: null | string;
       /**
@@ -2382,6 +2379,20 @@ export interface components {
       phone: null | string;
       purposes: components['schemas']['ContactPurpose'][];
     };
+    ScheduleBuffer: {
+      /** Format: int32 */
+      beforeMinutes?: number;
+      /** Format: int32 */
+      afterMinutes?: number;
+    };
+    ServiceDuration: {
+      /** Format: int32 */
+      minMinutes: number;
+      /** Format: int32 */
+      defaultMinutes: number;
+      /** Format: int32 */
+      maxMinutes: number;
+    };
     ServiceModality: {
       attendsInPerson: boolean;
       attendsOnline: boolean;
@@ -2393,12 +2404,8 @@ export interface components {
       code: number;
       name: string;
       description: null | string;
-      /** Format: int32 */
-      durationMinutes: number;
-      /** Format: int32 */
-      minDurationMinutes: number;
-      /** Format: int32 */
-      maxDurationMinutes: number;
+      duration: components['schemas']['ServiceDuration'];
+      scheduleBuffer: components['schemas']['ScheduleBuffer'];
       /** Format: double */
       price: number;
       /** Format: double */
@@ -2486,12 +2493,8 @@ export interface components {
       serviceId: string;
       name: string;
       description: null | string;
-      /** Format: int32 */
-      durationMinutes: number;
-      /** Format: int32 */
-      minDurationMinutes: number;
-      /** Format: int32 */
-      maxDurationMinutes: number;
+      /** @description Duração do atendimento que o paciente vê: mínima, padrão e máxima, em minutos. */
+      duration: components['schemas']['ServiceDuration'];
       /** Format: double */
       price: number;
       /** Format: double */
@@ -2500,6 +2503,7 @@ export interface components {
       categoryId: null | string;
       tagIds: null | string[];
       modality: components['schemas']['ServiceModality'];
+      scheduleBuffer?: null | components['schemas']['ScheduleBuffer'];
       /** @description Orientações ao paciente sobre preparo e cuidados, em texto simples, com até 1000 caracteres. Ausente, null, vazio ou só espaços remove as orientações. */
       patientInstructions?: null | string;
       /**

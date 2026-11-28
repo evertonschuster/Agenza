@@ -17,7 +17,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128200505_AddServicePatientInstructionsAndReturn";
+    public override string LastMigrationId => "20261128213031_AddServiceDurationAndScheduleBuffer";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -381,18 +381,9 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(500)
                     .HasColumnType("character varying(500)");
 
-                b.Property<int>("DurationMinutes")
-                    .HasColumnType("integer");
-
                 b.Property<decimal>("MaxDiscountPercentage")
                     .HasPrecision(5, 2)
                     .HasColumnType("numeric(5,2)");
-
-                b.Property<int>("MaxDurationMinutes")
-                    .HasColumnType("integer");
-
-                b.Property<int>("MinDurationMinutes")
-                    .HasColumnType("integer");
 
                 b.Property<string>("Name")
                     .IsRequired()
@@ -435,6 +426,20 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                     .HasColumnType("xid")
                     .HasColumnName("xmin");
 
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Duration", "ServicesService.Domain.Entities.Service.Duration#ServiceDuration", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<int>("DefaultMinutes")
+                            .HasColumnType("integer");
+
+                        b1.Property<int>("MaxMinutes")
+                            .HasColumnType("integer");
+
+                        b1.Property<int>("MinMinutes")
+                            .HasColumnType("integer");
+                    });
+
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Modality", "ServicesService.Domain.Entities.Service.Modality#ServiceModality", b1 =>
                     {
                         b1.IsRequired();
@@ -444,6 +449,17 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
 
                         b1.Property<bool>("AttendsOnline")
                             .HasColumnType("boolean");
+                    });
+
+                b.ComplexProperty(typeof(Dictionary<string, object>), "ScheduleBuffer", "ServicesService.Domain.Entities.Service.ScheduleBuffer#ScheduleBuffer", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<int>("AfterMinutes")
+                            .HasColumnType("integer");
+
+                        b1.Property<int>("BeforeMinutes")
+                            .HasColumnType("integer");
                     });
 
                 b.HasKey("Id");
@@ -467,6 +483,8 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                         t.HasCheckConstraint("CK_Services_Modality", "\"Modality_AttendsInPerson\" OR \"Modality_AttendsOnline\"");
 
                         t.HasCheckConstraint("CK_Services_ReturnSuggestionDays", "\"ReturnSuggestionDays\" IS NULL OR \"ReturnSuggestionDays\" BETWEEN 1 AND 730");
+
+                        t.HasCheckConstraint("CK_Services_ScheduleBuffer", "\"ScheduleBuffer_BeforeMinutes\" BETWEEN 0 AND 120 AND \"ScheduleBuffer_AfterMinutes\" BETWEEN 0 AND 120 AND \"Duration_MaxMinutes\" + \"ScheduleBuffer_BeforeMinutes\" + \"ScheduleBuffer_AfterMinutes\" <= 1440");
 
                         t.HasCheckConstraint("CK_Services_Status", "\"Status\" IN ('Active', 'Inactive')");
                     });

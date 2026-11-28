@@ -4,16 +4,11 @@ public static class UpdateServiceCommandExtensions
 {
     public static DomainResult ApplyTo(this UpdateServiceCommand command, Service service)
     {
-        var durationResult = DurationRange.Create(command.MinDurationMinutes, command.DurationMinutes, command.MaxDurationMinutes);
-        if (durationResult.IsFailure)
-        {
-            return DomainResult.Failure(durationResult.Error);
-        }
-
         var data = new ServiceData(
             Name: command.Name,
             Description: command.Description,
-            Duration: durationResult.Value,
+            Duration: command.Duration,
+            ScheduleBuffer: command.ScheduleBuffer ?? ScheduleBuffer.None,
             Price: command.Price,
             MaxDiscountPercentage: command.MaxDiscountPercentage,
             CategoryId: command.CategoryId,

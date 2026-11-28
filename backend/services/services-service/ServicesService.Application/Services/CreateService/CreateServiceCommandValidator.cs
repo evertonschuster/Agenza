@@ -15,25 +15,18 @@ public sealed class CreateServiceCommandValidator : AbstractValidator<CreateServ
             .MaximumLength(Service.DescriptionMaxLength)
             .WithMessage($"A descrição do serviço deve ter no máximo {Service.DescriptionMaxLength} caracteres.");
 
-        RuleFor(command => command.MinDurationMinutes)
-            .GreaterThanOrEqualTo(DurationRange.MinAllowedMinutes)
-            .WithMessage($"A duração mínima do serviço deve ser de pelo menos {DurationRange.MinAllowedMinutes} minuto.");
-
-        RuleFor(command => command.MaxDurationMinutes)
-            .LessThanOrEqualTo(DurationRange.MaxAllowedMinutes)
-            .WithMessage(
-                $"A duração máxima do serviço não pode ultrapassar {DurationRange.MaxAllowedMinutes} minutos.");
+        RuleFor(command => command.Duration)
+            .NotNull()
+            .WithErrorCode(Service.DurationRequired.Code)
+            .WithMessage(Service.DurationRequired.Message);
 
         RuleFor(command => command)
-            .Must(command => command.MinDurationMinutes <= command.MaxDurationMinutes)
-            .WithMessage("A duração mínima do serviço não pode ser maior que a duração máxima.")
-            .OverridePropertyName(nameof(CreateServiceCommand.MaxDurationMinutes));
-
-        RuleFor(command => command)
-            .Must(command => command.DurationMinutes >= command.MinDurationMinutes
-                && command.DurationMinutes <= command.MaxDurationMinutes)
-            .WithMessage("A duração do serviço deve estar entre a duração mínima e a duração máxima.")
-            .OverridePropertyName(nameof(CreateServiceCommand.DurationMinutes));
+            .Must(command => command.Duration is null
+                || command.Duration.MaxMinutes + (command.ScheduleBuffer?.BeforeMinutes ?? 0) + (command.ScheduleBuffer?.AfterMinutes ?? 0)
+                    <= ServiceDuration.MaxAllowedMinutes)
+            .WithErrorCode(Service.BlockedTimeTooLong.Code)
+            .WithMessage(Service.BlockedTimeTooLong.Message)
+            .OverridePropertyName(nameof(CreateServiceCommand.ScheduleBuffer));
 
         RuleFor(command => command.Price)
             .GreaterThanOrEqualTo(0).WithMessage("O preço do serviço não pode ser negativo.")

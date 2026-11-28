@@ -19,7 +19,7 @@ public class DeactivateServiceCommandHandlerTests
     }
 
     private static Service NewService(Guid? categoryId = null) =>
-        Service.Create(Guid.NewGuid(), 1, new ServiceData("Limpeza", null, DurationRange.Create(15, 30, 60).Value, 120m, 10m, categoryId, ServiceModality.InPersonOnly)).Value;
+        Service.Create(Guid.NewGuid(), 1, new ServiceData("Limpeza", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, 120m, 10m, categoryId, ServiceModality.InPersonOnly)).Value;
 
     [Fact]
     public async Task Handle_ComServicoDisponivel_TornaIndisponivelEPersiste()
