@@ -39,7 +39,7 @@ dotnet ef migrations has-pending-model-changes --project ../<Service>.Infrastruc
 Build and test settings are in [Directory.Build.props](Directory.Build.props),
 [Directory.Build.targets](Directory.Build.targets) and the
 [backend workflow](../.github/workflows/backend-ci.yml). The unit-test coverage gate also applies
-locally; EF InMemory persistence tests cover selected tenant behaviors, not PostgreSQL enforcement.
+locally. The persistence layer has no automated test project.
 Use [architecture §9](docs/ARCHITECTURE.md#9-tests) to select the appropriate verification tier.
 
 For an exclusively documentary change, compare the relevant source, check links and formatting, and
