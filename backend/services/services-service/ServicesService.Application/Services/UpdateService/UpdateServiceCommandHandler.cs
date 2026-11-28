@@ -68,6 +68,8 @@ public sealed class UpdateServiceCommandHandler : ICommandHandler<UpdateServiceC
                 ServicePersistenceErrorMapper.Map(saveResult.Error, command.Name, _logger));
         }
 
-        return ServiceResponse.FromService(service, relationships.Category?.Name);
+        service.SetCategory(relationships.Category);
+
+        return ServiceResponse.FromService(service);
     }
 }

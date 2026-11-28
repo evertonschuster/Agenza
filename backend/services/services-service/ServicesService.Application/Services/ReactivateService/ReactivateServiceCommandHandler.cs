@@ -27,7 +27,7 @@ public sealed class ReactivateServiceCommandHandler : ICommandHandler<Reactivate
 
         if (service.Status == ServiceStatus.Active)
         {
-            return ServiceResponse.FromService(service, service.Category?.Name);
+            return ServiceResponse.FromService(service);
         }
 
         var transitionResult = service.Reactivate();
@@ -46,6 +46,6 @@ public sealed class ReactivateServiceCommandHandler : ICommandHandler<Reactivate
                 "Não foi possível salvar o serviço. Tente novamente."));
         }
 
-        return ServiceResponse.FromService(service, service.Category?.Name);
+        return ServiceResponse.FromService(service);
     }
 }

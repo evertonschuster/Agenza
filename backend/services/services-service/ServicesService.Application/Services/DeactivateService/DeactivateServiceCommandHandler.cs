@@ -27,7 +27,7 @@ public sealed class DeactivateServiceCommandHandler : ICommandHandler<Deactivate
 
         if (service.Status == ServiceStatus.Inactive)
         {
-            return ServiceResponse.FromService(service, service.Category?.Name);
+            return ServiceResponse.FromService(service);
         }
 
         var transitionResult = service.Inactivate();
@@ -46,6 +46,6 @@ public sealed class DeactivateServiceCommandHandler : ICommandHandler<Deactivate
                 "Não foi possível salvar o serviço. Tente novamente."));
         }
 
-        return ServiceResponse.FromService(service, service.Category?.Name);
+        return ServiceResponse.FromService(service);
     }
 }

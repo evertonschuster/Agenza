@@ -191,6 +191,13 @@ public class Service : TenantOwnedEntity
         return DomainResult.Success();
     }
 
+    // Response-only: the aggregate is never added with a category attached, which EF would try to insert.
+    public void SetCategory(Category? category)
+    {
+        CategoryId = category?.Id;
+        Category = category;
+    }
+
     public void SetTags(IEnumerable<Tag> tags)
     {
         _tags.Clear();

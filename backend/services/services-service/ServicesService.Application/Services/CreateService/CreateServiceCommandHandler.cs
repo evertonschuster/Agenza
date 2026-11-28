@@ -64,6 +64,8 @@ public sealed class CreateServiceCommandHandler : ICommandHandler<CreateServiceC
                 ServicePersistenceErrorMapper.Map(saveResult.Error, command.Name, _logger));
         }
 
-        return ServiceResponse.FromService(service, relationships.Category?.Name);
+        service.SetCategory(relationships.Category);
+
+        return ServiceResponse.FromService(service);
     }
 }

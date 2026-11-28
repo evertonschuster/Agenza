@@ -22,7 +22,7 @@ public class ServiceRepository : RepositoryBase<Service>, IServiceRepository
 
     private static IOrderedQueryable<Service> FilterAndOrder(IQueryable<Service> query, ServiceListFilter filter)
     {
-        query = query.Include(service => service.Tags);
+        query = query.Include(service => service.Tags).Include(service => service.Category);
 
         if (filter.Text is { } text)
         {

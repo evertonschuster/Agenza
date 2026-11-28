@@ -70,7 +70,7 @@ public class DeactivateServiceCommandHandlerTests
     {
         var category = Category.Create(Guid.NewGuid(), "Odontologia").Value;
         var service = NewService(category.Id);
-        typeof(Service).GetProperty(nameof(Service.Category))!.SetValue(service, category);
+        service.SetCategory(category);
         _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
 
         var result = await _handler.Handle(new DeactivateServiceCommand(service.Id), CancellationToken.None);
