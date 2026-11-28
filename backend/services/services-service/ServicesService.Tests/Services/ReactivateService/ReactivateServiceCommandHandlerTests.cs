@@ -64,4 +64,20 @@ public class ReactivateServiceCommandHandlerTests
         result.Error.Type.Should().Be(ErrorType.NotFound);
         result.Error.Code.Should().Be("Service.NotFound");
     }
+
+    [Fact]
+    public async Task Handle_QuandoOSalvamentoFalha_DevolveConflito()
+    {
+        var service = NewInactiveService();
+        _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
+        _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>())
+            .Returns(PersistenceResult.Failure<int>(
+                new PersistenceError(PersistenceErrorKind.UniqueConstraintViolation, "some_other_unique_constraint")));
+
+        var result = await _handler.Handle(new ReactivateServiceCommand(service.Id), CancellationToken.None);
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Type.Should().Be(ErrorType.Conflict);
+        result.Error.Code.Should().Be("Service.SaveFailed");
+    }
 }
