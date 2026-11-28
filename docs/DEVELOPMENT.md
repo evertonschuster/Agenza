@@ -82,7 +82,10 @@ Dependabot opens grouped PRs for npm, NuGet, pip and the workflows' actions on t
   file's responsibility changes.
 - **Backend:** `*.Tests` measure Domain + Application at 80% lines (`Directory.Build.props` and
   `.targets`). `Admin.SharedKernel` and `Admin.Logging` have their own test projects and gates and
-  are excluded from each service's number, so one cannot hide behind the other.
+  are excluded from each service's number, so one cannot hide behind the other. Sonar's
+  `sonar.coverage.exclusions` (in [sonar.yml](../.github/workflows/sonar.yml)) leaves Domain,
+  Application and those shared projects, so its new-code coverage condition does not fail on layers
+  proved by the contract job.
   The persistence layer has no automated test project
   ([decisions/process.md](decisions/process.md), [decisions/backend.md](decisions/backend.md)).
   There is no Testcontainers or
