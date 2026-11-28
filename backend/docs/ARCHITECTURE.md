@@ -182,8 +182,8 @@ follows the backend-slice skill's
   nullable so a missing part reaches `Create`, which answers with its own message. It may live in the
   service's Domain: the kernel reads the marker, so the JSON converter and the OpenAPI schema apply
   with no attribute on the member. The value object exposes each part as a property named like its
-  parameter; a part is required unless its parameter has a default. The service's contract tests scan
-  its Domain for these.
+  parameter; a part is required unless its parameter has a default. The kernel also maps it in EF as a
+  complex type, one column per part (§5). The service's contract tests scan its Domain for these.
 
 ### Errors and lifecycle
 
@@ -289,7 +289,11 @@ One `IEntityTypeConfiguration<T>` per entity:
   `Id`-only FK between two tenant-owned entities is a finding.
 - Value objects: `HasConversion(v => v.Value, s => <Vo>.Restore(s))` for the service's own; shared
   ones come from `AddValueObjectConversions()`. Lengths from the value object's constants, never
-  literals. No EF complex types, because the InMemory persistence tests do not support them.
+  literals. An object value object is the only EF complex type: `AddValueObjectConversions` receives
+  the Domain's `ServiceValueObjects` anchor, registers every object value object in that assembly, maps the parts of its `Create` as columns named `<Property>_<Part>` of the
+  owner's row, and the entity configuration writes nothing for it. Any other complex type stays out.
+  The InMemory provider cannot materialize a complex type through a constructor, so read it back on a
+  disposable PostgreSQL (§9).
 - Enums: text, with a `CHECK` from `Enum.GetNames<T>()`. A set of options in one column is the sum
   of the members' fixed codes, with a range `CHECK` and a set-equality `ValueComparer`; a stored
   value no rule accepts today still reads back.

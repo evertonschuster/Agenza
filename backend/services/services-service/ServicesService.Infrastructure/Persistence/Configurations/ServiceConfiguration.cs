@@ -28,11 +28,6 @@ public class ServiceConfiguration : IEntityTypeConfiguration<Service>
         builder.Property(s => s.Price).IsRequired().HasPrecision(10, 2);
         builder.Property(s => s.MaxDiscountPercentage).IsRequired().HasPrecision(5, 2);
         builder.Property(s => s.Status).IsRequired().HasConversion<string>().HasMaxLength(16);
-        builder.ComplexProperty(s => s.Modality, modality =>
-        {
-            modality.Property(m => m.AttendsInPerson);
-            modality.Property(m => m.AttendsOnline);
-        });
         builder.Property(s => s.CategoryId);
         builder.HasOne(s => s.Category)
             .WithMany()
