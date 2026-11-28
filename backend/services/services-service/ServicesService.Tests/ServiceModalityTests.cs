@@ -5,7 +5,7 @@ public class ServiceModalityTests
     private static readonly DurationRange Duration = DurationRange.Create(15, 30, 60).Value;
 
     private static Service NewService(ServiceModality? modality = null) =>
-        Service.Create(Guid.NewGuid(), "Consulta", null, Duration, 150m, 0m, null, 1, modality ?? ServiceModality.InPersonOnly).Value;
+        Service.Create(Guid.NewGuid(), 1, new ServiceData("Consulta", null, Duration, 150m, 0m, null, modality ?? ServiceModality.InPersonOnly)).Value;
 
     [Theory]
     [InlineData(true, false)]
@@ -55,8 +55,7 @@ public class ServiceModalityTests
     {
         var service = NewService();
 
-        var result = service.Update(
-            "Consulta", null, Duration, 150m, 0m, null, ServiceModality.Create(attendsInPerson: false, attendsOnline: true).Value, null, null);
+        var result = service.Update(new ServiceData("Consulta", null, Duration, 150m, 0m, null, ServiceModality.Create(attendsInPerson: false, attendsOnline: true).Value, null, null));
 
         result.IsSuccess.Should().BeTrue();
         service.Modality.AttendsInPerson.Should().BeFalse();
@@ -68,8 +67,7 @@ public class ServiceModalityTests
     {
         var service = NewService();
 
-        var result = service.Update(
-            "Consulta", null, Duration, -1m, 0m, null, ServiceModality.Create(attendsInPerson: false, attendsOnline: true).Value, null, null);
+        var result = service.Update(new ServiceData("Consulta", null, Duration, -1m, 0m, null, ServiceModality.Create(attendsInPerson: false, attendsOnline: true).Value, null, null));
 
         result.IsFailure.Should().BeTrue();
         service.Modality.AttendsInPerson.Should().BeTrue();

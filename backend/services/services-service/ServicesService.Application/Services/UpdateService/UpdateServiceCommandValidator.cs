@@ -18,6 +18,11 @@ public sealed class UpdateServiceCommandValidator : AbstractValidator<UpdateServ
             .MaximumLength(Service.DescriptionMaxLength)
             .WithMessage($"A descrição do serviço deve ter no máximo {Service.DescriptionMaxLength} caracteres.");
 
+        RuleFor(command => command.PatientInstructions)
+            .Must(instructions => instructions is null || instructions.Trim().Length <= Service.PatientInstructionsMaxLength)
+            .WithErrorCode(Service.PatientInstructionsTooLong.Code)
+            .WithMessage(Service.PatientInstructionsTooLong.Message);
+
         RuleFor(command => command.MinDurationMinutes)
             .GreaterThanOrEqualTo(DurationRange.MinAllowedMinutes)
             .WithMessage($"A duração mínima do serviço deve ser de pelo menos {DurationRange.MinAllowedMinutes} minuto.");
@@ -57,11 +62,6 @@ public sealed class UpdateServiceCommandValidator : AbstractValidator<UpdateServ
             .NotNull()
             .WithErrorCode(Service.ModalityRequired.Code)
             .WithMessage(Service.ModalityRequired.Message);
-
-        RuleFor(command => command.PatientInstructions)
-            .Must(instructions => instructions is null || instructions.Trim().Length <= Service.PatientInstructionsMaxLength)
-            .WithErrorCode(Service.PatientInstructionsTooLong.Code)
-            .WithMessage(Service.PatientInstructionsTooLong.Message);
 
         RuleFor(command => command.ReturnSuggestionDays)
             .InclusiveBetween(Service.ReturnSuggestionMinDays, Service.ReturnSuggestionMaxDays)

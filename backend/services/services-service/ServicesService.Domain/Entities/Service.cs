@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace ServicesService.Domain.Entities;
 
 // Name uniqueness per tenant is a cross-aggregate rule, enforced in the CreateService/UpdateService use cases via IServiceRepository, mirroring Tag.
@@ -59,162 +61,105 @@ public class Service : TenantOwnedEntity
         Modality = ServiceModality.InPersonOnly;
     }
 
-    private Service(
-        Guid id,
-        string name,
-        string? description,
-        DurationRange duration,
-        decimal price,
-        decimal maxDiscountPercentage,
-        ServiceModality modality,
-        string? patientInstructions,
-        int? returnSuggestionDays,
-        Guid? categoryId,
-        int code)
+    private Service(Guid id, int code, ServiceData data)
         : base(id)
     {
-        PatientInstructions = patientInstructions;
-        ReturnSuggestionDays = returnSuggestionDays;
         Code = code;
-        Modality = modality;
         Status = ServiceStatus.Active;
-        CategoryId = categoryId;
-        Name = name;
-        Description = description;
-        MinDurationMinutes = duration.MinDurationMinutes;
-        DurationMinutes = duration.DurationMinutes;
-        MaxDurationMinutes = duration.MaxDurationMinutes;
-        Price = price;
-        MaxDiscountPercentage = maxDiscountPercentage;
+        Apply(data);
     }
 
-    public static DomainResult<Service> Create(
-        Guid id,
-        string name,
-        string? description,
-        DurationRange duration,
-        decimal price,
-        decimal maxDiscountPercentage,
-        Guid? categoryId,
-        int code,
-        ServiceModality modality,
-        string? patientInstructions = null,
-        int? returnSuggestionDays = null)
+    public static DomainResult<Service> Create(Guid id, int code, ServiceData data)
     {
-        var nameResult = ValidateName(name);
-        if (nameResult.IsFailure)
+        var validated = Validate(data);
+        if (validated.IsFailure)
         {
-            return DomainResult.Failure<Service>(nameResult.Error);
+            return DomainResult.Failure<Service>(validated.Error);
         }
 
-        var descriptionResult = ValidateDescription(description);
-        if (descriptionResult.IsFailure)
-        {
-            return DomainResult.Failure<Service>(descriptionResult.Error);
-        }
-
-        var priceResult = ValidatePrice(price);
-        if (priceResult.IsFailure)
-        {
-            return DomainResult.Failure<Service>(priceResult.Error);
-        }
-
-        var maxDiscountResult = ValidateMaxDiscountPercentage(maxDiscountPercentage);
-        if (maxDiscountResult.IsFailure)
-        {
-            return DomainResult.Failure<Service>(maxDiscountResult.Error);
-        }
-
-        var instructionsResult = ValidatePatientInstructions(patientInstructions);
-        if (instructionsResult.IsFailure)
-        {
-            return DomainResult.Failure<Service>(instructionsResult.Error);
-        }
-
-        var returnResult = ValidateReturnSuggestionDays(returnSuggestionDays);
-        if (returnResult.IsFailure)
-        {
-            return DomainResult.Failure<Service>(returnResult.Error);
-        }
-
-        return DomainResult.Success(new Service(
-            id,
-            nameResult.Value,
-            descriptionResult.Value,
-            duration,
-            priceResult.Value,
-            maxDiscountResult.Value,
-            modality,
-            instructionsResult.Value,
-            returnResult.Value,
-            categoryId,
-            code));
+        return DomainResult.Success(new Service(id, code, validated.Value));
     }
 
-    public DomainResult Update(
-        string name,
-        string? description,
-        DurationRange duration,
-        decimal price,
-        decimal maxDiscountPercentage,
-        Guid? categoryId,
-        ServiceModality modality,
-        string? patientInstructions,
-        int? returnSuggestionDays)
+    public DomainResult Update(ServiceData data)
     {
         // Every new value is validated before anything is assigned, so a
         // later validation failure (e.g. an invalid discount) can never leave
         // the entity with some fields already overwritten and others not.
-        var nameResult = ValidateName(name);
-        if (nameResult.IsFailure)
+        var validated = Validate(data);
+        if (validated.IsFailure)
         {
-            return DomainResult.Failure(nameResult.Error);
+            return DomainResult.Failure(validated.Error);
         }
 
-        var descriptionResult = ValidateDescription(description);
-        if (descriptionResult.IsFailure)
-        {
-            return DomainResult.Failure(descriptionResult.Error);
-        }
-
-        var priceResult = ValidatePrice(price);
-        if (priceResult.IsFailure)
-        {
-            return DomainResult.Failure(priceResult.Error);
-        }
-
-        var maxDiscountResult = ValidateMaxDiscountPercentage(maxDiscountPercentage);
-        if (maxDiscountResult.IsFailure)
-        {
-            return DomainResult.Failure(maxDiscountResult.Error);
-        }
-
-        var instructionsResult = ValidatePatientInstructions(patientInstructions);
-        if (instructionsResult.IsFailure)
-        {
-            return DomainResult.Failure(instructionsResult.Error);
-        }
-
-        var returnResult = ValidateReturnSuggestionDays(returnSuggestionDays);
-        if (returnResult.IsFailure)
-        {
-            return DomainResult.Failure(returnResult.Error);
-        }
-
-        CategoryId = categoryId;
-        Name = nameResult.Value;
-        Description = descriptionResult.Value;
-        MinDurationMinutes = duration.MinDurationMinutes;
-        DurationMinutes = duration.DurationMinutes;
-        MaxDurationMinutes = duration.MaxDurationMinutes;
-        Price = priceResult.Value;
-        MaxDiscountPercentage = maxDiscountResult.Value;
-
-        Modality = modality;
-        PatientInstructions = instructionsResult.Value;
-        ReturnSuggestionDays = returnResult.Value;
+        Apply(validated.Value);
 
         return DomainResult.Success();
+    }
+
+    [MemberNotNull(nameof(Name), nameof(Modality))]
+    private void Apply(ServiceData data)
+    {
+        CategoryId = data.CategoryId;
+        Name = data.Name;
+        Description = data.Description;
+        MinDurationMinutes = data.Duration.MinDurationMinutes;
+        DurationMinutes = data.Duration.DurationMinutes;
+        MaxDurationMinutes = data.Duration.MaxDurationMinutes;
+        Price = data.Price;
+        MaxDiscountPercentage = data.MaxDiscountPercentage;
+        Modality = data.Modality;
+        PatientInstructions = data.PatientInstructions;
+        ReturnSuggestionDays = data.ReturnSuggestionDays;
+    }
+
+    // Returns the data normalized (trimmed, blank as null) so Create and Update store the same thing.
+    private static DomainResult<ServiceData> Validate(ServiceData data)
+    {
+        var nameResult = ValidateName(data.Name);
+        if (nameResult.IsFailure)
+        {
+            return DomainResult.Failure<ServiceData>(nameResult.Error);
+        }
+
+        var descriptionResult = ValidateDescription(data.Description);
+        if (descriptionResult.IsFailure)
+        {
+            return DomainResult.Failure<ServiceData>(descriptionResult.Error);
+        }
+
+        var priceResult = ValidatePrice(data.Price);
+        if (priceResult.IsFailure)
+        {
+            return DomainResult.Failure<ServiceData>(priceResult.Error);
+        }
+
+        var maxDiscountResult = ValidateMaxDiscountPercentage(data.MaxDiscountPercentage);
+        if (maxDiscountResult.IsFailure)
+        {
+            return DomainResult.Failure<ServiceData>(maxDiscountResult.Error);
+        }
+
+        var instructionsResult = ValidatePatientInstructions(data.PatientInstructions);
+        if (instructionsResult.IsFailure)
+        {
+            return DomainResult.Failure<ServiceData>(instructionsResult.Error);
+        }
+
+        var returnResult = ValidateReturnSuggestionDays(data.ReturnSuggestionDays);
+        if (returnResult.IsFailure)
+        {
+            return DomainResult.Failure<ServiceData>(returnResult.Error);
+        }
+
+        return DomainResult.Success(data with
+        {
+            Name = nameResult.Value,
+            Description = descriptionResult.Value,
+            Price = priceResult.Value,
+            MaxDiscountPercentage = maxDiscountResult.Value,
+            PatientInstructions = instructionsResult.Value,
+            ReturnSuggestionDays = returnResult.Value,
+        });
     }
 
     public DomainResult Inactivate()

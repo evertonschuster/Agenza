@@ -10,15 +10,6 @@ public static class UpdateServiceCommandExtensions
             return DomainResult.Failure(durationResult.Error);
         }
 
-        return service.Update(
-            command.Name,
-            command.Description,
-            durationResult.Value,
-            command.Price,
-            command.MaxDiscountPercentage,
-            command.CategoryId,
-            command.Modality,
-            command.PatientInstructions,
-            command.ReturnSuggestionDays);
+        return service.Update(new ServiceData(command.Name, command.Description, durationResult.Value, command.Price, command.MaxDiscountPercentage, command.CategoryId, command.Modality, command.PatientInstructions, command.ReturnSuggestionDays));
     }
 }

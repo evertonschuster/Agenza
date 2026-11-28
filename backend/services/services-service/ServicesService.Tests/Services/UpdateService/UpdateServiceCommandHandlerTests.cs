@@ -26,7 +26,7 @@ public class UpdateServiceCommandHandlerTests
     }
 
     private static Service ValidService() =>
-        Service.Create(Guid.NewGuid(), "Haircut", null, DurationRange.Create(15, 30, 60).Value, 45.50m, 10m, null, 1, ServiceModality.InPersonOnly).Value;
+        Service.Create(Guid.NewGuid(), 1, new ServiceData("Haircut", null, DurationRange.Create(15, 30, 60).Value, 45.50m, 10m, null, ServiceModality.InPersonOnly)).Value;
 
     [Fact]
     public async Task Handle_WithValidCommand_UpdatesAndPersists()
@@ -298,9 +298,7 @@ public class UpdateServiceCommandHandlerTests
         new(service.Id, "Haircut", null, 30, 15, 60, 45.50m, 10m, null, null, ServiceModality.InPersonOnly);
 
     private static void Prepare(Service service, string? instructions, int? returnDays) =>
-        service.Update(
-            "Haircut", null, DurationRange.Create(15, 30, 60).Value, 45.50m, 10m, null, ServiceModality.InPersonOnly,
-            instructions, returnDays);
+        service.Update(new ServiceData("Haircut", null, DurationRange.Create(15, 30, 60).Value, 45.50m, 10m, null, ServiceModality.InPersonOnly, instructions, returnDays));
 
     private async Task<Result<ServiceResponse>> Send(Service service, UpdateServiceCommand command)
     {
