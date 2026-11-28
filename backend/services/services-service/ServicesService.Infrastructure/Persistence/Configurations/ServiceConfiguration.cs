@@ -13,7 +13,7 @@ public class ServiceConfiguration : IEntityTypeConfiguration<Service>
             table =>
             {
                 table.HasCheckConstraint("CK_Services_Status", $"\"Status\" IN ({statuses})");
-                table.HasCheckConstraint("CK_Services_Modality", "\"AttendsInPerson\" OR \"AttendsOnline\"");
+                table.HasCheckConstraint("CK_Services_Modality", "\"Modality_AttendsInPerson\" OR \"Modality_AttendsOnline\"");
             });
         builder.HasKey(s => s.Id);
         builder.HasAlternateKey(s => new { s.TenantId, s.Id });
@@ -28,12 +28,11 @@ public class ServiceConfiguration : IEntityTypeConfiguration<Service>
         builder.Property(s => s.Price).IsRequired().HasPrecision(10, 2);
         builder.Property(s => s.MaxDiscountPercentage).IsRequired().HasPrecision(5, 2);
         builder.Property(s => s.Status).IsRequired().HasConversion<string>().HasMaxLength(16);
-        builder.OwnsOne(s => s.Modality, modality =>
+        builder.ComplexProperty(s => s.Modality, modality =>
         {
-            modality.Property(m => m.AttendsInPerson).HasColumnName("AttendsInPerson").IsRequired();
-            modality.Property(m => m.AttendsOnline).HasColumnName("AttendsOnline").IsRequired();
+            modality.Property(m => m.AttendsInPerson);
+            modality.Property(m => m.AttendsOnline);
         });
-        builder.Navigation(s => s.Modality).IsRequired();
         builder.Property(s => s.CategoryId);
         builder.HasOne(s => s.Category)
             .WithMany()

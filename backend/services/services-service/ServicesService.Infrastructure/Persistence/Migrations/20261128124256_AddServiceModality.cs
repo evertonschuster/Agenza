@@ -11,7 +11,7 @@ namespace ServicesService.Infrastructure.Persistence.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AddColumn<bool>(
-                name: "AttendsInPerson",
+                name: "Modality_AttendsInPerson",
                 schema: "services",
                 table: "Services",
                 type: "boolean",
@@ -19,7 +19,7 @@ namespace ServicesService.Infrastructure.Persistence.Migrations
                 defaultValue: true);
 
             migrationBuilder.AddColumn<bool>(
-                name: "AttendsOnline",
+                name: "Modality_AttendsOnline",
                 schema: "services",
                 table: "Services",
                 type: "boolean",
@@ -30,7 +30,7 @@ namespace ServicesService.Infrastructure.Persistence.Migrations
                 name: "CK_Services_Modality",
                 schema: "services",
                 table: "Services",
-                sql: "\"AttendsInPerson\" OR \"AttendsOnline\"");
+                sql: "\"Modality_AttendsInPerson\" OR \"Modality_AttendsOnline\"");
         }
 
         /// <inheritdoc />
@@ -42,12 +42,12 @@ namespace ServicesService.Infrastructure.Persistence.Migrations
                 table: "Services");
 
             migrationBuilder.DropColumn(
-                name: "AttendsInPerson",
+                name: "Modality_AttendsInPerson",
                 schema: "services",
                 table: "Services");
 
             migrationBuilder.DropColumn(
-                name: "AttendsOnline",
+                name: "Modality_AttendsOnline",
                 schema: "services",
                 table: "Services");
         }
