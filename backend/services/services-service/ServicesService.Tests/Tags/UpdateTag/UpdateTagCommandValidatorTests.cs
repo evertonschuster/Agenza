@@ -37,5 +37,6 @@ public class UpdateTagCommandValidatorTests
         var result = await _validator.ValidateAsync(new UpdateTagCommand(_tagId, "VIP", null!, null), TestContext.Current.CancellationToken);
 
         result.IsValid.Should().BeFalse();
+        result.Errors.Should().ContainSingle(error => error.PropertyName == nameof(UpdateTagCommand.Color) && error.ErrorCode == "Tag.ColorRequired");
     }
 }

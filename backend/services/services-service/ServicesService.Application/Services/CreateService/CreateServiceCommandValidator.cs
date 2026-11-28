@@ -51,6 +51,8 @@ public sealed class CreateServiceCommandValidator : AbstractValidator<CreateServ
             .WithMessage("A lista de etiquetas não pode conter ids duplicados.");
 
         RuleFor(command => command.Modality)
-            .NotNull().WithMessage("A modalidade do serviço é obrigatória.");
+            .NotNull()
+            .WithErrorCode("Service.ModalityRequired")
+            .WithMessage("A modalidade do serviço é obrigatória.");
     }
 }

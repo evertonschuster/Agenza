@@ -22,6 +22,7 @@ public class CreateServiceCommandValidatorTests
 
         result.IsValid.Should().BeFalse();
         result.Errors.Should().ContainSingle(error => error.PropertyName == nameof(CreateServiceCommand.Modality)
+            && error.ErrorCode == "Service.ModalityRequired"
             && error.ErrorMessage == "A modalidade do serviço é obrigatória.");
     }
 

@@ -25,7 +25,8 @@ public class UpdateServiceCommandValidatorTests
 
         result.IsValid.Should().BeFalse();
         result.Errors.Should().ContainSingle(error => error.PropertyName == nameof(UpdateServiceCommand.Modality))
-            .Which.ErrorMessage.Should().Be("A modalidade do serviço é obrigatória.");
+            .Which.Should().Match<FluentValidation.Results.ValidationFailure>(error =>
+                error.ErrorCode == "Service.ModalityRequired" && error.ErrorMessage == "A modalidade do serviço é obrigatória.");
     }
 
     [Fact]

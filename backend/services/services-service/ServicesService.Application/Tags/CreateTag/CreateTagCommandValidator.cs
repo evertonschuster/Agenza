@@ -12,7 +12,9 @@ public sealed class CreateTagCommandValidator : AbstractValidator<CreateTagComma
             .WithMessage($"O nome da etiqueta deve ter no máximo {Tag.NameMaxLength} caracteres.");
 
         RuleFor(command => command.Color)
-            .NotNull().WithMessage("A cor da etiqueta é obrigatória.");
+            .NotNull()
+            .WithErrorCode("Tag.ColorRequired")
+            .WithMessage("A cor da etiqueta é obrigatória.");
 
         RuleFor(command => command.Description)
             .MaximumLength(Tag.DescriptionMaxLength)

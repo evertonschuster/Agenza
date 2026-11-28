@@ -20,7 +20,6 @@ internal sealed class ObjectValueObjectJsonConverter<T> : JsonConverter<T>
     public ObjectValueObjectJsonConverter(JsonSerializerOptions options)
     {
         _parts = _create.GetParameters().Select(parameter => Part.For(typeof(T), parameter, options)).ToArray();
-        Console.WriteLine($"[ObjectVO<{typeof(T).Name}>] converter criado: partes = {string.Join(", ", _parts.Select(part => part.Name))}");
         _indexByName = new(options.PropertyNameCaseInsensitive ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
 
         for (var index = 0; index < _parts.Length; index++)
@@ -36,7 +35,6 @@ internal sealed class ObjectValueObjectJsonConverter<T> : JsonConverter<T>
             throw new JsonException(NotAnObject);
         }
 
-        Console.WriteLine($"[ObjectVO<{typeof(T).Name}>] Read");
         var arguments = new object?[_parts.Length];
         var seen = new bool[_parts.Length];
 
@@ -62,12 +60,10 @@ internal sealed class ObjectValueObjectJsonConverter<T> : JsonConverter<T>
             {
                 seen[index] = true;
                 arguments[index] = _parts[index].Read(ref reader, options);
-                Console.WriteLine($"[ObjectVO<{typeof(T).Name}>] parte '{_parts[index].Name}' lida");
             }
         }
 
         // DoNotWrapExceptions: whatever Create throws reaches the caller as itself, not as a TargetInvocationException.
-        Console.WriteLine($"[ObjectVO<{typeof(T).Name}>] chamando Create com {arguments.Length} argumento(s)");
         var result = (ParseResult<T>)_create.Invoke(null, BindingFlags.DoNotWrapExceptions, null, arguments, null)!;
 
         return result.IsSuccess ? result.Value : throw new JsonException(result.Error);
@@ -75,7 +71,6 @@ internal sealed class ObjectValueObjectJsonConverter<T> : JsonConverter<T>
 
     public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options)
     {
-        Console.WriteLine($"[ObjectVO<{typeof(T).Name}>] Write");
         writer.WriteStartObject();
 
         foreach (var part in _parts)
@@ -121,7 +116,6 @@ internal sealed class ObjectValueObjectJsonConverter<T> : JsonConverter<T>
         {
             _get = property.GetMethod!.CreateDelegate<Func<T, TProperty>>();
             Absent = parameter.HasDefaultValue ? parameter.DefaultValue : default(TParameter);
-            Console.WriteLine($"[ObjectVO<{typeof(T).Name}>] parte '{name}': le {typeof(TParameter).Name}, escreve {typeof(TProperty).Name}");
         }
 
         public override object? Absent { get; }

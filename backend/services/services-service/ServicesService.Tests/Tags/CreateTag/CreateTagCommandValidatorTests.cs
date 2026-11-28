@@ -38,6 +38,7 @@ public class CreateTagCommandValidatorTests
         var result = await _validator.ValidateAsync(new CreateTagCommand("VIP", null!, null), TestContext.Current.CancellationToken);
 
         result.IsValid.Should().BeFalse();
+        result.Errors.Should().ContainSingle(error => error.PropertyName == nameof(CreateTagCommand.Color) && error.ErrorCode == "Tag.ColorRequired");
     }
 
     [Fact]
