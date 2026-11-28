@@ -12,7 +12,18 @@ public static class CreateServiceCommandExtensions
             return DomainResult.Failure<Service>(durationResult.Error);
         }
 
-        var serviceResult = Service.Create(Guid.CreateVersion7(), code, new ServiceData(command.Name, command.Description, durationResult.Value, command.Price, command.MaxDiscountPercentage, command.CategoryId, command.Modality, command.PatientInstructions, command.ReturnSuggestionDays));
+        var data = new ServiceData(
+            Name: command.Name,
+            Description: command.Description,
+            Duration: durationResult.Value,
+            Price: command.Price,
+            MaxDiscountPercentage: command.MaxDiscountPercentage,
+            CategoryId: command.CategoryId,
+            Modality: command.Modality,
+            PatientInstructions: command.PatientInstructions,
+            ReturnSuggestionDays: command.ReturnSuggestionDays);
+
+        var serviceResult = Service.Create(Guid.CreateVersion7(), code, data);
 
         if (serviceResult.IsFailure)
         {
