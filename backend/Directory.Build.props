@@ -5,7 +5,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 
-  <!-- xUnit v3 test projects (*.Tests, *.PersistenceTests) are executables. -->
+  <!-- xUnit v3 test projects (every project whose name ends in Tests) are executables. -->
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('Tests'))">
     <OutputType>Exe</OutputType>
   </PropertyGroup>

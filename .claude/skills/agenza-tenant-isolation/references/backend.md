@@ -30,9 +30,7 @@ for header/claim comparison.
 
 For a query-filter or context change, read
 [ModelBuilderExtensions](../../../../backend/shared/Admin.SharedKernel.EntityFrameworkCore/ModelBuilderExtensions.cs),
-[ServicesDataContext](../../../../backend/services/services-service/ServicesService.Infrastructure/Persistence/ServicesDataContext.cs)
-and the
-[tenant-scoping tests](../../../../backend/services/services-service/ServicesService.PersistenceTests/ServicesDataContextTenantScopingTests.cs).
+and [ServicesDataContext](../../../../backend/services/services-service/ServicesService.Infrastructure/Persistence/ServicesDataContext.cs).
 
 The tenant predicate must remain tied to the context instance used for the query: a captured GUID
 constant can be reused through EF's cached model. Check two tenants against the same model.
@@ -42,14 +40,13 @@ scope; unqualified `IgnoreQueryFilters()` disables both.
 
 For writes, trace
 [AuditableEntitySaveChangesInterceptor](../../../../backend/services/services-service/ServicesService.Infrastructure/Persistence/Interceptors/AuditableEntitySaveChangesInterceptor.cs)
-and its [tests](../../../../backend/services/services-service/ServicesService.PersistenceTests/AuditableEntitySaveChangesInterceptorTests.cs).
 Do not treat the interceptor as blanket write authorization:
 trace how the entity entered the context and prevent a business caller from supplying its tenant.
 
 Inspect aggregate children, alternate keys and composite tenant FKs in the relevant configuration;
 [ClientConfiguration](../../../../backend/services/services-service/ServicesService.Infrastructure/Persistence/Configurations/ClientConfiguration.cs)
 is a live example. An Id-only relationship can bypass tenant ownership even when both rows were
-loaded correctly. Model metadata and EF InMemory evidence do not prove that PostgreSQL rejects it.
+loaded correctly. Model metadata does not prove that PostgreSQL rejects it.
 
 For connection/role changes, read
 [001-service-roles.sh](../../../../infra/postgres/init/001-service-roles.sh) and the AppHost wiring.
@@ -75,8 +72,9 @@ and immutable tenant context, not a process-wide current tenant.
 
 ## Choose the proof
 
-Use existing persistence tests for tenant assignment, named filters and context/model-cache behavior.
-Trusted provider doubles isolate those mechanisms; they do not exercise JWT validation.
+Tenant assignment, named filters and context/model-cache behavior have no persistence test project:
+prove them with the contract job's tenant-isolation checks or a recorded disposable-PostgreSQL check.
+Trusted provider doubles isolate the token mechanisms; they do not exercise JWT validation.
 The [AI-service tests](../../../../ai-services/assistant-service/tests/) exercise its token/context
 dependencies. Select existing cases that cover the changed behavior and add a regression when a
 meaningful case is missing; changing a test file is not itself the acceptance criterion.

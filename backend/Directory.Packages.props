@@ -49,9 +49,5 @@
     <PackageVersion Include="Scalar.AspNetCore" Version="3.0.2" />
     <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
-    <!-- ServicesService.PersistenceTests only - EF Core
-         InMemory, no Postgres/Docker, deliberately outside the *.Tests
-         Domain+Application-only boundary and its coverage gate -->
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="11.0.0" />
   </ItemGroup>
 </Project>
