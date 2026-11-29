@@ -1,14 +1,13 @@
 ---
 name: agenza-testing
-description: Selects, writes and fixes admin-frontend tests with Vitest, Testing Library or the real-stack Playwright suite. Use first, before investigating, when a frontend test fails, coverage drops below the threshold, or tests must be added or chosen (teste do frontend, teste falhando, cobertura caiu, limite de cobertura, e2e). Not for backend tests (agenza-backend-slice).
+description: Selects, writes and fixes admin-frontend tests with Vitest and Testing Library. Use first, before investigating, when a frontend test fails, coverage drops below the threshold, or tests must be added or chosen (teste do frontend, teste falhando, cobertura caiu, limite de cobertura, e2e). Not for backend tests (agenza-backend-slice).
 ---
 
 # Test the admin frontend
 
 Choose a test that would fail for the behavior or risk being changed. Read
 [references/patterns.md](references/patterns.md) only for the relevant seam. The executable sources
-are [vitest.config.ts](../../../apps/admin-frontend/vitest.config.ts),
-[playwright.config.ts](../../../apps/admin-frontend/playwright.config.ts) and
+are [vitest.config.ts](../../../apps/admin-frontend/vitest.config.ts) and
 [package.json](../../../apps/admin-frontend/package.json).
 
 ## Select the boundary
@@ -18,8 +17,8 @@ are [vitest.config.ts](../../../apps/admin-frontend/vitest.config.ts),
 - Hook lifecycle or async race: `renderHook` with only the provider it requires.
 - Page, form or route behavior: render the page with its required router/providers and assert the
   visible consequence. A page shell can still miswire an action or accessible name.
-- Real login or isolation between tenants: use the Playwright suite against Aspire. A screen's flow
-  (register, search, edit, delete) is a page test, not a browser one.
+- A screen's flow (register, search, edit, delete) is a page test. There is no browser suite: real
+  login and isolation between tenants are checked by hand on the Aspire stack.
 
 Test the hook directly when that isolates a lifecycle rule. Test through the page when interaction,
 rendering, navigation or form wiring is the risk. Do not add tests solely to increase coverage or
@@ -53,7 +52,5 @@ observable effect, not class snapshots or render-only checks.
 ## Run the checks
 
 From `apps/admin-frontend/`: run the failing or affected test first (`npx vitest run <file>`), fix and
-repeat, then `npm run test:coverage`. Playwright (`npm run test:e2e`) needs the Aspire stack from the
-[README](../../../apps/admin-frontend/README.md); its server and workers are owned by
-`playwright.config.ts`, so do not start a competing frontend server. Real-stack rules:
-[patterns.md](references/patterns.md#real-stack-flows). Report the checks actually run.
+repeat, then `npm run test:coverage`. Database-backed checks:
+[patterns.md](references/patterns.md#real-stack-checks). Report the checks actually run.

@@ -18,7 +18,7 @@
 - **Our own OIDC provider.** `identity-service` is the authority, with OpenIddict and ASP.NET Identity:
   Authorization Code + PKCE for the SPA and client credentials with per-audience scopes for M2M. The
   access token is a signed, unencrypted JWT, so any stack can validate it through JWKS.
-- **Aspire is the only orchestrator**, locally and in CI's contract job. There is no Docker in the
+- **Aspire is the only orchestrator**, locally. There is no Docker in the
   frontend and no second orchestration graph.
 
 Shape details: [backend/docs/ARCHITECTURE.md](../../backend/docs/ARCHITECTURE.md) §1.

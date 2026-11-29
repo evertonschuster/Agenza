@@ -416,10 +416,9 @@ constraint names, codes and ids, not request input; when it must, strip control 
 Unit tests (`<Service>.Tests`: xUnit, AwesomeAssertions, NSubstitute, a fixed `TimeProvider`) prove
 rule, handler, validator and binding behavior through the cases asserted; mocks prove neither the
 database nor the JWT boundary. The persistence layer has no test project: EF mapping, filters,
-conversions and constraints are proved by the API-contract job (§11) and, outside its reach, by hand
-on a disposable PostgreSQL, recorded in the PR. The real HTTP, OIDC, migration and PostgreSQL tenant
-checks run in that job. The backend test projects stay free of Testcontainers and in-process HTTP
-hosting.
+conversions and constraints are proved by hand on a disposable PostgreSQL, recorded in the PR.
+CI starts no stack: the real HTTP, OIDC, migration and PostgreSQL tenant checks are by hand too. The
+backend test projects stay free of Testcontainers and in-process HTTP hosting.
 
 Line coverage (§11, [`docs/DEVELOPMENT.md`](../../docs/DEVELOPMENT.md)) is not evidence that every
 rule or branch is tested. Assert rejection paths, including that a rejected command saved nothing;
@@ -467,11 +466,11 @@ Update an example when it stops demonstrating its concern.
 | Warning-free build                                          | `TreatWarningsAsErrors` in [Directory.Build.props](../Directory.Build.props)                                                                                               |
 | Unit line coverage                                          | Coverlet configuration in [Directory.Build.props](../Directory.Build.props) and [Directory.Build.targets](../Directory.Build.targets); not semantic or relational coverage |
 | Token/header correspondence                                 | JWT validation and the registered `TenantHeaderFilter`; not proof of ownership for an arbitrary attached graph                                                             |
-| Tenant query scope and empty-tenant assignment on insertion | Context filters and interceptor; no unit test, exercised end to end by the tenant-isolation smoke below                                                                    |
-| Tenant isolation over HTTP                                  | [Browser smoke](../../apps/admin-frontend/e2e/tenant-isolation.spec.ts) exercises GET, PUT and DELETE for another tenant's person                                          |
-| Tenant foreign keys on `ClientTags`                         | [SQL smoke](../../scripts/smoke_tenant_foreign_keys.sql) checks that PostgreSQL rejects a cross-tenant link at either end                                                  |
+| Tenant query scope and empty-tenant assignment on insertion | Context filters and interceptor; no unit test and no automated proof; check it by hand on the running stack                                                                |
+| Tenant isolation over HTTP                                  | No automated proof; check GET, PUT and DELETE for another tenant's person by hand                                                                                          |
+| Tenant foreign keys on `ClientTags`                         | Composite foreign keys in the migration; no automated proof that PostgreSQL rejects a cross-tenant link                                                                    |
 | Other relationships, unique indexes, CHECKs and privileges  | Defined in configuration, migrations and init scripts. PostgreSQL verification follows §9                                                                                  |
-| Frontend type contract                                      | `generate:api-types:check` in [frontend CI](../../.github/workflows/frontend-ci.yml); no proof of all HTTP behavior                                                        |
-| Fresh migration chain and selected OIDC flow                | The API-contract job, whose browser logins go through the real OIDC flow                                                                                                   |
-| Anonymous request to tenant provisioning                    | [Browser smoke](../../apps/admin-frontend/e2e/tenant-isolation.spec.ts) expects 401 `Authorization.Unauthorized`                                                           |
+| Frontend type contract                                      | `generate:api-types:check`, run locally; not in CI and no proof of all HTTP behavior                                                                                       |
+| Fresh migration chain and selected OIDC flow                | No automated proof; by hand on the running stack                                                                                                                           |
+| Anonymous request to tenant provisioning                    | No automated proof; expect 401 `Authorization.Unauthorized` by hand                                                                                                        |
 | Remaining conventions                                       | Review of the affected rule and its observable consequence; no general architecture guard                                                                                  |

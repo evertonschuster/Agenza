@@ -57,7 +57,6 @@ Run them in this app's folder; [package.json](package.json) is the executable li
 | `npm run format` / `format:check`  | Prettier                                        |
 | `npm run test`                     | Vitest                                          |
 | `npm run test:coverage`            | Vitest with the coverage gates                  |
-| `npm run test:e2e`                 | Playwright against the real stack               |
 | `npm run generate:api-types`       | OpenAPI types from the running services-service |
 | `npm run generate:api-types:check` | Temporary regeneration and comparison of types  |
 
@@ -70,7 +69,7 @@ npm run build
 npm run test:coverage
 ```
 
-Playwright and the type check need the Aspire stack. The
+Type generation and its check need the Aspire stack. The
 [workflow](../../.github/workflows/frontend-ci.yml) defines what CI runs, and
 [DEVELOPMENT](../../docs/DEVELOPMENT.md) explains what each gate covers.
 

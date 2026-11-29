@@ -56,7 +56,7 @@ Check both positive grants and revocations using the actual application role, no
 ## Choose the proof
 
 Tenant assignment, named filters and context/model-cache behavior have no persistence test project:
-prove them with the contract job's tenant-isolation checks or a recorded disposable-PostgreSQL check.
+prove them with a recorded disposable-PostgreSQL check.
 Trusted provider doubles isolate the token mechanisms; they do not exercise JWT validation.
 
 Real FK/role enforcement and concurrent uniqueness need PostgreSQL evidence on a disposable database,

@@ -22,7 +22,7 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/vitest-setup.ts'],
     // Nested agent worktrees live under .claude/ and carry their own copy of every test.
-    exclude: ['e2e/**', 'node_modules/**', '.claude/**'],
+    exclude: ['node_modules/**', '.claude/**'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],

@@ -84,19 +84,18 @@ Dependabot opens grouped PRs for npm, NuGet and the workflows' actions on the sc
   are excluded from each service's number, so one cannot hide behind the other. Sonar's
   `sonar.coverage.exclusions` (in [sonar.yml](../.github/workflows/sonar.yml)) leaves Domain,
   Application and those shared projects, so its new-code coverage condition does not fail on layers
-  proved by the contract job.
+  with no automated test.
   The persistence layer has no automated test project
   ([decisions/process.md](decisions/process.md), [decisions/backend.md](decisions/backend.md)).
   There is no Testcontainers or
-  `WebApplicationFactory` project: the frontend API-contract job starts AppHost, applies the
-  migrations and runs the real OIDC and tenant-isolation checks; its HTTP scenario needs
-  `AGENZA_DISPOSABLE_TEST_DB=1` and `AGENZA_TENANT_PROVISIONING_SECRET`. AppHost passes the
+  `WebApplicationFactory` project and CI starts no stack: migrations, OIDC and tenant checks run by
+  hand on the Aspire stack or a disposable PostgreSQL. AppHost passes the
   development password to the identity service as `IdentityClients:TenantProvisioning:Secret`, which
   registers the `tenant-provisioning-cli` client (`client_credentials`, scope `identity-admin`); the
   variable is the same `postgres` value. Removing the secret later does not remove a registered
   client: disable it explicitly.
 
-Line coverage, type drift, runtime smokes and PostgreSQL checks prove different properties; the
+Line coverage and PostgreSQL checks done by hand prove different properties; the
 backend's [guarantee matrix](../backend/docs/ARCHITECTURE.md#11-what-enforces-what) lists each one
 and its limits.
 

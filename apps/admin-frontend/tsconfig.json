@@ -29,6 +29,6 @@
 
     "types": ["node", "vite/client", "vitest/globals", "@testing-library/jest-dom"]
   },
-  "include": ["src", "e2e"],
+  "include": ["src"],
   "exclude": ["src/shared/api/generated"]
 }
