@@ -33,7 +33,7 @@ public sealed class ProvisionTenantCommandHandler : ICommandHandler<ProvisionTen
                     Error.Conflict("Tenant.DuplicateName", $"Já existe um tenant chamado '{command.TenantName}'."));
             }
 
-            var tenantResult = Tenant.Create(Guid.CreateVersion7(), command.TenantName);
+            var tenantResult = Tenant.Create(command.TenantId ?? Guid.CreateVersion7(), command.TenantName);
 
             if (tenantResult.IsFailure)
             {

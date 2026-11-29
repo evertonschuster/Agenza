@@ -7,6 +7,9 @@ public sealed class ProvisionTenantCommandValidator : AbstractValidator<Provisio
     public ProvisionTenantCommandValidator()
     {
         RuleFor(command => command.TenantName).NotEmpty().WithMessage("O nome do tenant é obrigatório.");
+        RuleFor(command => command.TenantId!.Value)
+            .NotEqual(Guid.Empty).WithMessage("O identificador do tenant não pode ser vazio.")
+            .When(command => command.TenantId.HasValue);
         RuleFor(command => command.OwnerEmail)
             .NotEmpty().WithMessage("O e-mail do proprietário é obrigatório.")
             .EmailAddress().WithMessage("O e-mail do proprietário deve ser um endereço válido.");
