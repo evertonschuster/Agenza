@@ -291,8 +291,10 @@ One `IEntityTypeConfiguration<T>` per entity:
   object value object declared there is registered with no line in any entity configuration (a
   string one implements `IStringValueObject<T>`). Lengths from the value object's constants, never
   literals. An object value object is the only EF complex type: its `Create` parts become columns
-  named `<Property>_<Part>` of the owner's row, and the owner's `SetValues` copies it. No test reads
-  it back: that is checked by hand on a disposable PostgreSQL (§9), recorded in the PR.
+  named `<Property>_<Part>` of the owner's row, and the owner's `SetValues` copies it. A part's
+  length or precision is an `IObjectValueObjectMapping<T>` in the service's Infrastructure (the
+  kernel's own, as `PricingMapping`): every entity that declares the value object gets it with no
+  line of its own, and the Domain names no column. No test reads it back: that is checked by hand on a disposable PostgreSQL (§9), recorded in the PR.
 - Enums: text, with a `CHECK` from `Enum.GetNames<T>()`. A set of options in one column is the sum
   of the members' fixed codes, with a range `CHECK` and a set-equality `ValueComparer`; a stored
   value no rule accepts today still reads back.

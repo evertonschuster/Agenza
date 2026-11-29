@@ -100,6 +100,9 @@ errors).
   each part, so the rule exists once. An absent guidance is `PatientGuidance.None`.
 - **`ReturnSuggestionDays` stays flat on `Service`.** It is a number with its own range and,
   later, its own use (a reminder); it does not belong to the text guidance.
+- **A part's column facets live in an `IObjectValueObjectMapping<T>`, in Infrastructure.** The
+  kernel's convention applies it wherever the value object is declared, so a new entity cannot
+  forget it and the Domain stays free of persistence attributes.
 - **A missing optional part on an edit clears it**, as in the rest of the API: `PUT` replaces the
   record.
 - **Identifiers are English, one per concept, with no synonyms**: preço mínimo is
@@ -117,6 +120,9 @@ errors).
   to save parameters; no rule links the two.
 - **Two loose text fields (`PreProcedureInstructions`, `PostProcedureInstructions`).** The same
   trim, blank and length rule would repeat in the entity and in both validators.
+- **`[MaxLength]` or a precision attribute on the parts.** It puts a column detail in the Domain.
+- **A mapping method each entity must call.** Nothing fails when an entity forgets it; the column
+  silently loses its limit.
 - **A structured list of recommendations (fasting, rest, and so on).** No consumer exists yet, and
   there is no scheduling to use the items.
 - **`AgendaBuffer`.** In English "agenda" is a meeting's topic list, not a calendar: a false
