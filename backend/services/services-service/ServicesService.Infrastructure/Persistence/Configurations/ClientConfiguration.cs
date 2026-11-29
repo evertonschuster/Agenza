@@ -15,13 +15,7 @@ public class ClientConfiguration : IEntityTypeConfiguration<Client>
         builder.HasAlternateKey(c => new { c.TenantId, c.Id });
 
         builder.Property(c => c.TenantId).IsRequired();
-        builder.Property(c => c.FullName)
-            .IsRequired()
-            .HasMaxLength(FullName.MaxLength);
-        builder.Property(c => c.Phone).HasMaxLength(PhoneNumber.MaxLength);
-        builder.Property(c => c.Email).HasMaxLength(EmailAddress.MaxLength);
-        builder.Property(c => c.Cpf).HasMaxLength(CpfNumber.Length);
-        builder.Property(c => c.AdministrativeNotes).HasMaxLength(AdministrativeNotes.MaxLength);
+        builder.Property(c => c.FullName).IsRequired();
         builder.Property(c => c.Status).IsRequired().HasConversion<string>().HasMaxLength(16);
 
         // A query cannot read a value-object column as text, so the listing searches and sorts these generated

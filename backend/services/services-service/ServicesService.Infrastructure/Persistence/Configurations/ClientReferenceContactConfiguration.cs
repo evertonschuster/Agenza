@@ -18,7 +18,6 @@ public class ClientReferenceContactConfiguration : IEntityTypeConfiguration<Clie
         builder.Property(r => r.ClientId).IsRequired();
         builder.Property(r => r.Name).IsRequired().HasMaxLength(ClientContact.NameMaxLength);
         builder.Property(r => r.Relationship).IsRequired().HasMaxLength(ClientContact.RelationshipMaxLength);
-        builder.Property(r => r.Phone).HasMaxLength(PhoneNumber.MaxLength);
         builder.Property(r => r.Purposes)
             .HasConversion(
                 purposes => ToStored(purposes),

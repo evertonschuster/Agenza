@@ -100,9 +100,10 @@ errors).
   each part, so the rule exists once. An absent guidance is `PatientGuidance.None`.
 - **`ReturnSuggestionDays` stays flat on `Service`.** It is a number with its own range and,
   later, its own use (a reminder); it does not belong to the text guidance.
-- **A part's column facets live in an `IObjectValueObjectMapping<T>`, in Infrastructure.** The
-  kernel's convention applies it wherever the value object is declared, so a new entity cannot
-  forget it and the Domain stays free of persistence attributes.
+- **A value object's column facets live in a mapping, in Infrastructure.** An object value
+  object's parts are in an `IObjectValueObjectMapping<T>` (length, precision) and a string one's
+  length is an `IStringValueObjectMapping<T>`. The kernel applies it wherever the value object is
+  declared, so a new entity cannot forget it and the Domain stays free of persistence attributes.
 - **A missing optional part on an edit clears it**, as in the rest of the API: `PUT` replaces the
   record.
 - **Identifiers are English, one per concept, with no synonyms**: preço mínimo is

@@ -170,8 +170,10 @@ follows the backend-slice skill's
 
 - `IStringValueObject<T>`, whose `Create(raw)` returns `ParseResult<T>` — no `DomainResult`, no
   `DomainError`, no `Parse`. A blank string is not a value.
-- The kernel registers the JSON, OpenAPI and column conversions: only `HasMaxLength` is written in
-  the entity configuration, and a command member needs no validator rule and no call in `ToModel`.
+- The kernel registers the JSON, OpenAPI and column conversions, and the column length comes from an
+  `IStringValueObjectMapping<T>` in Infrastructure (the kernel's own for the shared ones): nothing is
+  written in the entity configuration, and a command member needs no validator rule and no call in
+  `ToModel`.
 - Read from a query or route only by opt-in (`SearchText`); personal data never, because a URL ends
   up in logs.
 - A date whose rules depend on the day implements `IDateValueObject<T>` (`Create(date, today)`);
@@ -289,8 +291,8 @@ One `IEntityTypeConfiguration<T>` per entity:
 - Value objects: the shared ones and the service's own come from `AddValueObjectConversions`, which
   scans the kernel and the Domain assembly of the `ServiceValueObjects` anchor: a string, date or
   object value object declared there is registered with no line in any entity configuration (a
-  string one implements `IStringValueObject<T>`). Lengths from the value object's constants, never
-  literals. An object value object is the only EF complex type: its `Create` parts become columns
+  string one implements `IStringValueObject<T>`). Lengths come from the value object's constants
+  through its mapping, never literals. An object value object is the only EF complex type: its `Create` parts become columns
   named `<Property>_<Part>` of the owner's row, and the owner's `SetValues` copies it. A part's
   length or precision is an `IObjectValueObjectMapping<T>` in the service's Infrastructure (the
   kernel's own, as `PricingMapping`): every entity that declares the value object gets it with no

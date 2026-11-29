@@ -16,10 +16,20 @@ public static class ModelConfigurationBuilderExtensions
             ? [typeof(StringValueObjects).Assembly]
             : [typeof(StringValueObjects).Assembly, valueObjectsAnchor.Assembly];
 
+        Assembly[] mappingAssemblies = mappingsAnchor is null
+            ? [typeof(ObjectValueObjectMappings).Assembly]
+            : [typeof(ObjectValueObjectMappings).Assembly, mappingsAnchor.Assembly];
+        var lengths = StringValueObjectMappings.InAssemblies(mappingAssemblies);
+
         foreach (var valueObject in assemblies.SelectMany(StringValueObjects.InAssembly))
         {
-            configurationBuilder.Properties(valueObject)
+            var property = configurationBuilder.Properties(valueObject)
                 .HaveConversion(typeof(StringValueObjectConverter<>).MakeGenericType(valueObject));
+
+            if (lengths.TryGetValue(valueObject, out var maxLength))
+            {
+                property.HaveMaxLength(maxLength);
+            }
         }
 
         foreach (var valueObject in assemblies.SelectMany(DateValueObjects.InAssembly))
@@ -33,10 +43,7 @@ public static class ModelConfigurationBuilderExtensions
             configurationBuilder.ComplexProperties(valueObject);
         }
 
-        var mappings = ObjectValueObjectMappings.InAssemblies(
-            mappingsAnchor is null
-                ? [typeof(ObjectValueObjectMappings).Assembly]
-                : [typeof(ObjectValueObjectMappings).Assembly, mappingsAnchor.Assembly]);
+        var mappings = ObjectValueObjectMappings.InAssemblies(mappingAssemblies);
 
         configurationBuilder.Conventions.Add(_ => new ObjectValueObjectConvention(mappings));
 

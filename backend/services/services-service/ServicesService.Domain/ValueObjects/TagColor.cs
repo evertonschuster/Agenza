@@ -5,6 +5,8 @@ namespace ServicesService.Domain.ValueObjects;
 // (cheap, data-only shape rule) - this is defense-in-depth for a genuine domain invariant.
 public sealed record TagColor : IStringValueObject<TagColor>
 {
+    public const int Length = 7;
+
     public static readonly IReadOnlyList<string> Palette =
     [
         "#0d9488", // teal
