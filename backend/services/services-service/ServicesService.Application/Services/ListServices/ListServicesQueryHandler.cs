@@ -58,7 +58,7 @@ public sealed class ListServicesQueryHandler : IQueryHandler<ListServicesQuery, 
         return tags.ToDictionary(tag => tag.Id);
     }
 
-    private static ServiceResponse ToResponse(Service service, Dictionary<Guid, Category> categoriesById, Dictionary<Guid, Tag> tagsById)
+    private static ServiceResponse ToResponse(Service service, IReadOnlyDictionary<Guid, Category> categoriesById, IReadOnlyDictionary<Guid, Tag> tagsById)
     {
         Category? category = null;
         if (service.CategoryId is { } categoryId)

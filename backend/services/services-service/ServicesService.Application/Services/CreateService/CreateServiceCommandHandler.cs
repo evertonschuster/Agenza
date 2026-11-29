@@ -31,13 +31,13 @@ public sealed class CreateServiceCommandHandler : ICommandHandler<CreateServiceC
                 Error.Conflict("Service.DuplicateName", $"Já existe um serviço chamado '{command.Name}'."));
         }
 
-        var categoryResult = await _categoryRepository.FindOptionalAsync(command.CategoryId, cancellationToken);
+        var categoryResult = await FindCategoryAsync(command.CategoryId, cancellationToken);
         if (categoryResult.IsFailure)
         {
             return Result.Failure<ServiceResponse>(categoryResult.Error);
         }
 
-        var tagsResult = await _tagRepository.FindAllAsync(command.TagIds ?? [], cancellationToken);
+        var tagsResult = await FindTagsAsync(command.TagIds, cancellationToken);
         if (tagsResult.IsFailure)
         {
             return Result.Failure<ServiceResponse>(tagsResult.Error);
@@ -60,6 +60,38 @@ public sealed class CreateServiceCommandHandler : ICommandHandler<CreateServiceC
         }
 
         return ServiceResponse.FromService(service, categoryResult.Value, tagsResult.Value);
+    }
+
+    private async Task<Result<Category?>> FindCategoryAsync(Guid? categoryId, CancellationToken cancellationToken)
+    {
+        if (categoryId is not { } id)
+        {
+            return Result.Success<Category?>(null);
+        }
+
+        var category = await _categoryRepository.GetByIdAsync(id, cancellationToken);
+        if (category is null)
+        {
+            return Result.Failure<Category?>(
+                Error.NotFound("Category.NotFound", $"Categoria '{id}' não foi encontrada."));
+        }
+
+        return category;
+    }
+
+    private async Task<Result<IReadOnlyList<Tag>>> FindTagsAsync(IReadOnlyList<Guid>? requestedTagIds, CancellationToken cancellationToken)
+    {
+        var requested = requestedTagIds ?? [];
+        var tagIds = requested.Distinct().ToList();
+
+        var tags = await _tagRepository.GetByIdsAsync(tagIds, cancellationToken);
+        if (tags.Count != tagIds.Count)
+        {
+            return Result.Failure<IReadOnlyList<Tag>>(
+                Error.NotFound("Tag.NotFound", "Uma ou mais etiquetas informadas não foram encontradas."));
+        }
+
+        return Result.Success(tags);
     }
 
     private async Task<Result<Service>> CreateServiceAsync(CreateServiceCommand command, CancellationToken cancellationToken)
