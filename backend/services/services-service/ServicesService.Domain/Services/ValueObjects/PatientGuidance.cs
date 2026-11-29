@@ -1,4 +1,4 @@
-namespace ServicesService.Domain.ValueObjects;
+namespace ServicesService.Domain.Services;
 
 // "Orientações ao paciente": what to do before the procedure (before) and after it (after), in plain text.
 public sealed record PatientGuidance : IObjectValueObject<PatientGuidance>

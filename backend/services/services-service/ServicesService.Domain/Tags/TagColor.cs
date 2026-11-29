@@ -1,4 +1,4 @@
-namespace ServicesService.Domain.ValueObjects;
+namespace ServicesService.Domain.Tags;
 
 // Fixed 8-color palette shared with the frontend - not a free-form hex value.
 // Palette membership is also checked in CreateTagCommandValidator/UpdateTagCommandValidator

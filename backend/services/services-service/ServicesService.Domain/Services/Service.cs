@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace ServicesService.Domain.Entities;
+namespace ServicesService.Domain.Services;
 
 public class Service : TenantOwnedEntity
 {

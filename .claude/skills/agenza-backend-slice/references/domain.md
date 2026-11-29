@@ -13,12 +13,12 @@ errors and aggregate invariants. This procedure helps choose the affected bounda
   shared type when its semantics match; use [value-objects.md](value-objects.md) for shared formats.
   A primitive or enum remains appropriate when its owner can express the rule directly.
 
-Compare [Client](../../../../backend/services/services-service/ServicesService.Domain/Entities/Client.cs),
-its [ClientData](../../../../backend/services/services-service/ServicesService.Domain/Entities/ClientData.cs)
-and [ClientGuardian](../../../../backend/services/services-service/ServicesService.Domain/Entities/ClientGuardian.cs)
+Compare [Client](../../../../backend/services/services-service/ServicesService.Domain/Clients/Client.cs),
+its [ClientData](../../../../backend/services/services-service/ServicesService.Domain/Clients/ClientData.cs)
+and [ClientGuardian](../../../../backend/services/services-service/ServicesService.Domain/Clients/Contacts/ClientGuardian.cs)
 for an aggregate described by data records and children created by their root.
 For a service-local value, inspect the relevant type under
-[ValueObjects](../../../../backend/services/services-service/ServicesService.Domain/ValueObjects/).
+[Services/ValueObjects](../../../../backend/services/services-service/ServicesService.Domain/Services/ValueObjects/).
 
 ## Change behavior
 

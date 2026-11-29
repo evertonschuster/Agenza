@@ -1,4 +1,4 @@
-namespace ServicesService.Domain.Entities;
+namespace ServicesService.Domain.Clients;
 
 public sealed record ReferenceContactData(
     FullName Name,

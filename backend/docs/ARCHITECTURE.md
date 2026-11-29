@@ -75,8 +75,10 @@ Vertical slices organise the Application layer; they do not replace the layers.
 ```
 <Service>.Domain/
   Common/
-  Entities/                                aggregate roots, their children, their enums
-  ValueObjects/
+  <Context>/                               one folder per aggregate context (`Clients`, `Services`, `Tags`)
+                                           root, <Entity>Data, children, enums; one namespace per context
+    <Group>/                               only for a cohesive subset (`Clients/Contacts`, `Services/ValueObjects`)
+  ServiceValueObjects.cs                   anchor of the value-object scan
 <Service>.Application/
   Abstractions/                            ports
   <Feature>/
@@ -95,6 +97,8 @@ Vertical slices organise the Application layer; they do not replace the layers.
 <Service>.Tests/<Feature>/                 tests of the feature's entities and value objects
 <Service>.Tests/<Feature>/<Operation>/     handler, validator and binding tests
 ```
+
+**Domain layout.** `services-service` is the template: the Domain is split by aggregate context, never by technical type (no `Entities/` or `ValueObjects/` at the root; `identity-service` has a single entity and keeps `Entities/`). A subfolder inside a context groups a cohesive concept (`Contacts`) or a sizeable set of context-specific value objects, not a lone enum or record. A subfolder adds no namespace level: every type in `Clients/**` is in `ServicesService.Domain.Clients`, and Application, Infrastructure and Tests import the contexts as global usings in their `.csproj`. Test namespaces, in contrast, follow their folder. Contexts reference each other by id only, never by type. The why: [decisions/backend.md](../../docs/decisions/backend.md).
 
 - Handlers and validators are registered by assembly scan, never by hand. Repositories and adapters are registered in Infrastructure's `DependencyInjection.cs`.
 - A type is born in its operation folder and moves to the feature root when a second operation needs
@@ -450,9 +454,9 @@ investigation and does not expand the task into migrating unrelated code.
 | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Handler orchestration, field conflicts, save failure | [CreateClientCommandHandler](../services/services-service/ServicesService.Application/Clients/CreateClient/CreateClientCommandHandler.cs)                                                                                                                                                                        |
 | Input validation with stable codes                   | [CreateClientCommandValidator](../services/services-service/ServicesService.Application/Clients/CreateClient/CreateClientCommandValidator.cs), [UpdateClientCommandValidator](../services/services-service/ServicesService.Application/Clients/UpdateClient/UpdateClientCommandValidator.cs)                     |
-| Aggregate invariants, children, named errors         | [Client](../services/services-service/ServicesService.Domain/Entities/Client.cs), [ClientConfiguration](../services/services-service/ServicesService.Infrastructure/Persistence/Configurations/ClientConfiguration.cs)                                                                                           |
-| Many-to-many kept by id, tenant-composite FKs        | [ClientTag](../services/services-service/ServicesService.Domain/Entities/ClientTag.cs), [ClientTagConfiguration](../services/services-service/ServicesService.Infrastructure/Persistence/Configurations/ClientTagConfiguration.cs)                                                                               |
-| Shared and context-specific value objects            | [CpfNumber](../shared/Admin.SharedKernel.ValueObjects/CpfNumber.cs), [the service's ValueObjects](../services/services-service/ServicesService.Domain/ValueObjects/)                                                                                                                                             |
+| Aggregate invariants, children, named errors         | [Client](../services/services-service/ServicesService.Domain/Clients/Client.cs), [ClientConfiguration](../services/services-service/ServicesService.Infrastructure/Persistence/Configurations/ClientConfiguration.cs)                                                                                            |
+| Many-to-many kept by id, tenant-composite FKs        | [ClientTag](../services/services-service/ServicesService.Domain/Clients/ClientTag.cs), [ClientTagConfiguration](../services/services-service/ServicesService.Infrastructure/Persistence/Configurations/ClientTagConfiguration.cs)                                                                                |
+| Shared and context-specific value objects            | [CpfNumber](../shared/Admin.SharedKernel.ValueObjects/CpfNumber.cs), [the service's ValueObjects](../services/services-service/ServicesService.Domain/Services/ValueObjects/)                                                                                                                                    |
 | Composition update                                   | [UpdateClientCommandHandler](../services/services-service/ServicesService.Application/Clients/UpdateClient/UpdateClientCommandHandler.cs), [ClientRepository](../services/services-service/ServicesService.Infrastructure/Repositories/ClientRepository.cs)                                                      |
 | Read by id and state transitions                     | [GetClientById](../services/services-service/ServicesService.Application/Clients/GetClientById/), [DeactivateClient](../services/services-service/ServicesService.Application/Clients/DeactivateClient/), [ReactivateClient](../services/services-service/ServicesService.Application/Clients/ReactivateClient/) |
 | Paging and search                                    | [ListClients](../services/services-service/ServicesService.Application/Clients/ListClients/), [ListTags](../services/services-service/ServicesService.Application/Tags/ListTags/)                                                                                                                                |

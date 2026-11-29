@@ -22,8 +22,10 @@
     <Using Include="NSubstitute" />
     <Using Include="Admin.SharedKernel.ValueObjects" />
     <Using Include="ServicesService.Domain.Common" />
-    <Using Include="ServicesService.Domain.ValueObjects" />
-    <Using Include="ServicesService.Domain.Entities" />
+    <Using Include="ServicesService.Domain.Tags" />
+    <Using Include="ServicesService.Domain.Categories" />
+    <Using Include="ServicesService.Domain.Services" />
+    <Using Include="ServicesService.Domain.Clients" />
   </ItemGroup>
 
   <ItemGroup>
