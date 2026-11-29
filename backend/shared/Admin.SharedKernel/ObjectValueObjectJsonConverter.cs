@@ -125,7 +125,30 @@ internal sealed class ObjectValueObjectJsonConverter<T> : JsonConverter<T>
         {
             _readInfo ??= options.GetTypeInfo<TParameter>();
 
-            return JsonSerializer.Deserialize(ref reader, _readInfo);
+            try
+            {
+                return JsonSerializer.Deserialize(ref reader, _readInfo);
+            }
+            catch (JsonException exception)
+            {
+                // The nested read restarts its path at "$"; a new exception lets the serializer prefix the owner's path.
+                throw new JsonException(Explain(exception), exception);
+            }
+        }
+
+        private static string Explain(JsonException exception)
+        {
+            var kind = Nullable.GetUnderlyingType(typeof(TParameter)) ?? typeof(TParameter);
+
+            return Type.GetTypeCode(kind) switch
+            {
+                TypeCode.Byte or TypeCode.SByte or TypeCode.Int16 or TypeCode.UInt16
+                    or TypeCode.Int32 or TypeCode.UInt32 or TypeCode.Int64 or TypeCode.UInt64 => "Informe um número inteiro.",
+                TypeCode.Decimal or TypeCode.Double or TypeCode.Single => "Informe um número.",
+                TypeCode.String => "Informe um texto.",
+                TypeCode.Boolean => "Informe verdadeiro ou falso.",
+                _ => exception.Message,
+            };
         }
 
         public override void Write(Utf8JsonWriter writer, T owner, JsonSerializerOptions options)

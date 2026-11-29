@@ -14,12 +14,7 @@ public sealed class DeleteTagCommandHandler : ICommandHandler<DeleteTagCommand>
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<DeleteTagCommandHandler> _logger;
 
-    public DeleteTagCommandHandler(
-        ITagRepository tagRepository,
-        IServiceRepository serviceRepository,
-        IClientRepository clientRepository,
-        IUnitOfWork unitOfWork,
-        ILogger<DeleteTagCommandHandler> logger)
+    public DeleteTagCommandHandler(ITagRepository tagRepository, IServiceRepository serviceRepository, IClientRepository clientRepository, IUnitOfWork unitOfWork, ILogger<DeleteTagCommandHandler> logger)
     {
         _tagRepository = tagRepository;
         _serviceRepository = serviceRepository;
@@ -30,7 +25,7 @@ public sealed class DeleteTagCommandHandler : ICommandHandler<DeleteTagCommand>
 
     public async Task<Result> Handle(DeleteTagCommand command, CancellationToken cancellationToken)
     {
-        var tag = await _tagRepository.GetForUpdateAsync(command.TagId, cancellationToken);
+        var tag = await _tagRepository.GetByIdAsync(command.TagId, cancellationToken);
         if (tag is null)
         {
             return Result.Failure(

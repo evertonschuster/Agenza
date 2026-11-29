@@ -26,7 +26,7 @@ public class ServiceTests
         service.Pricing.Price.Should().Be(45.50m);
         service.Pricing.MaxDiscountPercentage.Should().Be(10m);
         service.CategoryId.Should().Be(categoryId);
-        service.Tags.Should().BeEmpty();
+        service.TagIds.Should().BeEmpty();
     }
 
     [Fact]
@@ -142,10 +142,6 @@ public class ServiceTests
         var originalPrice = service.Pricing.Price;
         var originalMaxDiscountPercentage = service.Pricing.MaxDiscountPercentage;
 
-        // ReturnSuggestionDays is the last field validated by Update - if the
-        // entity were mutated field-by-field instead of atomically, every
-        // field validated before it (name, description, duration, pricing)
-        // would already be overwritten by the time this fails.
         var result = service.Update(new ServiceData("Deep Tissue Massage", null, ServiceDuration.Create(60, 90, 120).Value, ScheduleBuffer.None, Pricing.Create(90.00m, 10m).Value, Guid.NewGuid(), ServiceModality.InPersonOnly, null, 731));
 
         result.IsFailure.Should().BeTrue();
@@ -159,28 +155,65 @@ public class ServiceTests
         service.Pricing.MaxDiscountPercentage.Should().Be(originalMaxDiscountPercentage);
     }
 
+    private static ServiceData DataWith(params Guid[] tagIds) =>
+        new("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly, TagIds: tagIds);
+
     [Fact]
-    public void SetTags_ReplacesTheTagCollection()
+    public void Create_ComEtiquetas_GuardaUmVinculoPorEtiqueta()
     {
-        var service = CreateValidService();
-        var tag = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
+        var first = Guid.NewGuid();
+        var second = Guid.NewGuid();
 
-        service.SetTags([tag]);
+        var service = Service.Create(Guid.NewGuid(), 1, DataWith(first, second)).Value;
 
-        service.Tags.Should().ContainSingle().Which.Should().Be(tag);
+        service.TagIds.Should().BeEquivalentTo([first, second]);
     }
 
     [Fact]
-    public void SetTags_CalledAgain_ReplacesThePreviousTags()
+    public void Create_ComEtiquetaRepetida_GuardaUmVinculoSo()
     {
-        var service = CreateValidService();
-        var firstTag = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
-        var secondTag = Tag.Create(Guid.NewGuid(), "Returning", TagColor.Create("#ef4444").Value, null).Value;
-        service.SetTags([firstTag]);
+        var tagId = Guid.NewGuid();
 
-        service.SetTags([secondTag]);
+        var service = Service.Create(Guid.NewGuid(), 1, DataWith(tagId, tagId)).Value;
 
-        service.Tags.Should().ContainSingle().Which.Should().Be(secondTag);
+        service.TagIds.Should().ContainSingle().Which.Should().Be(tagId);
+    }
+
+    [Fact]
+    public void Update_TrocandoEtiquetas_MantemAsQueFicaramEAdicionaAsNovas()
+    {
+        var kept = Guid.NewGuid();
+        var removed = Guid.NewGuid();
+        var added = Guid.NewGuid();
+        var service = Service.Create(Guid.NewGuid(), 1, DataWith(kept, removed)).Value;
+
+        var result = service.Update(DataWith(kept, added));
+
+        result.IsSuccess.Should().BeTrue();
+        service.TagIds.Should().BeEquivalentTo([kept, added]);
+    }
+
+    [Fact]
+    public void Update_SemEtiquetas_RemoveTodosOsVinculos()
+    {
+        var service = Service.Create(Guid.NewGuid(), 1, DataWith(Guid.NewGuid())).Value;
+
+        var result = service.Update(DataWith());
+
+        result.IsSuccess.Should().BeTrue();
+        service.TagIds.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Update_RecusadoPorOutroCampo_NaoAlteraAsEtiquetas()
+    {
+        var kept = Guid.NewGuid();
+        var service = Service.Create(Guid.NewGuid(), 1, DataWith(kept)).Value;
+
+        var result = service.Update(DataWith(Guid.NewGuid()) with { Name = "  " });
+
+        result.IsFailure.Should().BeTrue();
+        service.TagIds.Should().ContainSingle().Which.Should().Be(kept);
     }
 
     [Fact]

@@ -18,9 +18,6 @@ public abstract class RepositoryBase<TEntity>
     protected Task<TEntity?> FindAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken) =>
         Set.AsNoTracking().FirstOrDefaultAsync(predicate, cancellationToken);
 
-    protected Task<TEntity?> FindForUpdateAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken) =>
-        Set.AsTracking().FirstOrDefaultAsync(predicate, cancellationToken);
-
     protected async Task<IReadOnlyList<TEntity>> ListAsync(
         Func<IQueryable<TEntity>, IQueryable<TEntity>>? order,
         CancellationToken cancellationToken)

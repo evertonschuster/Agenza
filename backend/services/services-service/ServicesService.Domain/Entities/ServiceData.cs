@@ -9,4 +9,5 @@ public sealed record ServiceData(
     Guid? CategoryId,
     ServiceModality Modality,
     PatientGuidance? PatientGuidance = null,
-    int? ReturnSuggestionDays = null);
+    int? ReturnSuggestionDays = null,
+    IReadOnlyCollection<Guid>? TagIds = null);

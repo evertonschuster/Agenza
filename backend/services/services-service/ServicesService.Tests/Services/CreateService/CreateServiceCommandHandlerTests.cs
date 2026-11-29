@@ -22,15 +22,12 @@ public class CreateServiceCommandHandlerTests
     {
         _serviceRepository.When(repository => repository.Add(Arg.Any<Service>()))
             .Do(call => _added = call.Arg<Service>());
-        _serviceRepository.GetByIdAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
-            .Returns(_ => _added);
         _serviceRepository.NameExistsAsync(Arg.Any<string>(), Arg.Any<Guid?>(), Arg.Any<CancellationToken>())
             .Returns(false);
         _serviceCodeGenerator.GetNextCodeAsync(Arg.Any<CancellationToken>()).Returns(1);
-        var loader = new ServiceRelationshipLoader(_categoryRepository, _tagRepository);
         _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>()).Returns(PersistenceResult.Success(1));
         _handler = new CreateServiceCommandHandler(
-            _serviceRepository, loader, _serviceCodeGenerator, _unitOfWork, _logger);
+            _serviceRepository, _categoryRepository, _tagRepository, _serviceCodeGenerator, _unitOfWork, _logger);
     }
 
     private static CreateServiceCommand ValidCommand() =>
@@ -88,8 +85,29 @@ public class CreateServiceCommandHandlerTests
 
         result.IsSuccess.Should().BeTrue();
         result.Value.CategoryId.Should().Be(category.Id);
+        result.Value.CategoryName.Should().Be("Hair");
         result.Value.Tags.Should().ContainSingle(t => t.Id == tag.Id);
+        _serviceRepository.Received(1).Add(
+            Arg.Is<Service>(service => service.TagIds.SequenceEqual(new[] { tag.Id })));
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_ComEtiquetaRepetida_GuardaEBuscaUmaSo()
+    {
+        var tag = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
+        _tagRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(new List<Tag> { tag });
+
+        var result = await _handler.Handle(
+            ValidCommand() with { TagIds = [tag.Id, tag.Id] },
+            CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Tags.Should().ContainSingle();
+        await _tagRepository.Received(1).GetByIdsAsync(
+            Arg.Is<IReadOnlyCollection<Guid>>(ids => ids.Count == 1),
+            Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -137,6 +155,8 @@ public class CreateServiceCommandHandlerTests
         result.IsFailure.Should().BeTrue();
         result.Error.Type.Should().Be(ErrorType.NotFound);
         result.Error.Code.Should().Be("Tag.NotFound");
+        await _serviceCodeGenerator.DidNotReceive().GetNextCodeAsync(Arg.Any<CancellationToken>());
+        _serviceRepository.DidNotReceive().Add(Arg.Any<Service>());
     }
 
     [Fact]
@@ -187,9 +207,6 @@ public class CreateServiceCommandHandlerTests
     [Fact]
     public async Task Handle_WhenDomainRejectsAfterCodeGeneration_RollsBackTheAmbientTransactionAndDoesNotSave()
     {
-        // Empty name only reaches Domain by bypassing CreateServiceCommandValidator, same trick as
-        // ProvisionTenantCommandHandlerTests.Handle_WithBlankTenantName_ReturnsFailure - unit tests call
-        // the handler directly and never run FluentValidation.
         var result = await _handler.Handle(
             new CreateServiceCommand("", null, ServiceDuration.Create(15, 30, 60).Value, Pricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly),
             CancellationToken.None);
@@ -216,19 +233,6 @@ public class CreateServiceCommandHandlerTests
         result.IsFailure.Should().BeTrue();
         result.Error.Type.Should().Be(ErrorType.Conflict);
         result.Error.Code.Should().Be("Service.DuplicateConflict");
-    }
-
-    [Fact]
-    public async Task Handle_QuandoOServicoSomeDepoisDeSalvar_DevolveNaoEncontrado()
-    {
-        _serviceRepository.GetByIdAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns((Service?)null);
-
-        var result = await _handler.Handle(
-            new CreateServiceCommand("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, Pricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly),
-            CancellationToken.None);
-
-        result.IsFailure.Should().BeTrue();
-        result.Error.Code.Should().Be("Service.NotFound");
     }
 
     [Fact]

@@ -2,8 +2,6 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace ServicesService.Domain.Entities;
 
-// Name uniqueness per tenant is a cross-aggregate rule, enforced in the CreateService/UpdateService use cases via IServiceRepository, mirroring Tag.
-// Category/Tag existence are likewise cross-aggregate rules enforced by the use cases, not here.
 public class Service : TenantOwnedEntity
 {
     public const int NameMaxLength = 80;
@@ -51,15 +49,12 @@ public class Service : TenantOwnedEntity
     // Only a suggestion for the patient and the team; null is a standalone service.
     public int? ReturnSuggestionDays { get; private set; }
     public Guid? CategoryId { get; private set; }
-    public Category? Category { get; private set; }
 
     // The row's version as read: saving fails when the row changed since, so a copy loaded earlier cannot overwrite it.
     public uint Version { get; private set; }
 
-    private readonly List<Tag> _tags = [];
-    public IReadOnlyCollection<Tag> Tags => _tags;
+    public IReadOnlyCollection<Guid> TagIds { get; private set; } = [];
 
-    // EF Core materialization only.
     private Service()
     {
         Name = string.Empty;
@@ -91,9 +86,6 @@ public class Service : TenantOwnedEntity
 
     public DomainResult Update(ServiceData data)
     {
-        // Every new value is validated before anything is assigned, so a
-        // later validation failure (e.g. an invalid discount) can never leave
-        // the entity with some fields already overwritten and others not.
         var validated = Validate(data);
         if (validated.IsFailure)
         {
@@ -117,6 +109,7 @@ public class Service : TenantOwnedEntity
         Modality = data.Modality;
         PatientGuidance = data.PatientGuidance ?? PatientGuidance.None;
         ReturnSuggestionDays = data.ReturnSuggestionDays;
+        TagIds = (data.TagIds ?? []).ToList();
     }
 
     // "Tempo bloqueado": what a booking takes from the professional's schedule, preparation and interval included.
@@ -126,7 +119,6 @@ public class Service : TenantOwnedEntity
     public static bool FitsInOneDay(ServiceDuration duration, ScheduleBuffer buffer) =>
         BlockedMinutes(duration.MaxMinutes, buffer) <= ServiceDuration.MaxAllowedMinutes;
 
-    // Returns the data normalized (trimmed, blank as null) so Create and Update store the same thing.
     private static DomainResult<ServiceData> Validate(ServiceData data)
     {
         if (data.Duration is null)
@@ -162,12 +154,15 @@ public class Service : TenantOwnedEntity
             return DomainResult.Failure<ServiceData>(returnResult.Error);
         }
 
+        var tagIds = (data.TagIds ?? []).Distinct().ToList();
+
         return DomainResult.Success(data with
         {
             Name = nameResult.Value,
             Description = descriptionResult.Value,
             PatientGuidance = data.PatientGuidance ?? PatientGuidance.None,
             ReturnSuggestionDays = returnResult.Value,
+            TagIds = tagIds,
         });
     }
 
@@ -193,12 +188,6 @@ public class Service : TenantOwnedEntity
         Status = ServiceStatus.Active;
 
         return DomainResult.Success();
-    }
-
-    public void SetTags(IEnumerable<Tag> tags)
-    {
-        _tags.Clear();
-        _tags.AddRange(tags);
     }
 
     private static DomainResult<string> ValidateName(string name)

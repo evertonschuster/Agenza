@@ -98,12 +98,20 @@ properties, malformed JSON, wrong types or values refused in binding never reach
 validator/handler.
 
 The [mapper](../backend/shared/Admin.SharedKernel.AspNetCore/ModelStateErrorMapper.cs) keeps the
-ModelState messages. Framework messages may be in English and contain internal names or the parser's
-position. Shared value objects and the query/route enum binder provide their own pt-BR messages.
+messages of the shared value objects and the query/route enum binder, which are pt-BR, and replaces
+the ones the framework wrote itself, recognized by the parser position it appends: a conversion
+failure becomes "Valor inválido." on its field, a syntax error or an empty body becomes a fixed text
+on the empty key, and neither the type name nor the position leaves the server. A part of an object
+value object with the wrong type is reported by the
+[converter](../backend/shared/Admin.SharedKernel/ObjectValueObjectJsonConverter.cs) as what it
+expects, without naming the part ("Informe um número inteiro."), under the key of the value object. The
+query and missing-body messages are set in `AddWireFormat`.
 
-A body read failure may add the action parameter's key, such as command, besides the failed path or
-the empty key. The backend does not remove that entry. The JSON parser may stop at the first invalid
-value; do not expect the same error collection the validator produces.
+When the body fails to bind, MVC also reports the action's body parameter, such as command, as
+required. The mapper drops that entry when another error explains the failure, and turns it into
+"O corpo da requisição é obrigatório." on the empty key when it is the only one, as with a `null`
+body. The JSON parser may stop at the first invalid value; do not expect the same error collection
+the validator produces.
 
 Body and query/route use different mechanisms: the
 [JSON format](../backend/shared/Admin.SharedKernel/JsonSerializerOptionsExtensions.cs) rejects

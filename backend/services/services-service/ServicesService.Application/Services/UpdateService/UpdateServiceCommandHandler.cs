@@ -7,18 +7,16 @@ namespace ServicesService.Application.Services.UpdateService;
 public sealed class UpdateServiceCommandHandler : ICommandHandler<UpdateServiceCommand, ServiceResponse>
 {
     private readonly IServiceRepository _serviceRepository;
-    private readonly ServiceRelationshipLoader _relationshipLoader;
+    private readonly ICategoryRepository _categoryRepository;
+    private readonly ITagRepository _tagRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<UpdateServiceCommandHandler> _logger;
 
-    public UpdateServiceCommandHandler(
-        IServiceRepository serviceRepository,
-        ServiceRelationshipLoader relationshipLoader,
-        IUnitOfWork unitOfWork,
-        ILogger<UpdateServiceCommandHandler> logger)
+    public UpdateServiceCommandHandler(IServiceRepository serviceRepository, ICategoryRepository categoryRepository, ITagRepository tagRepository, IUnitOfWork unitOfWork, ILogger<UpdateServiceCommandHandler> logger)
     {
         _serviceRepository = serviceRepository;
-        _relationshipLoader = relationshipLoader;
+        _categoryRepository = categoryRepository;
+        _tagRepository = tagRepository;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
@@ -38,25 +36,26 @@ public sealed class UpdateServiceCommandHandler : ICommandHandler<UpdateServiceC
                 Error.Conflict("Service.DuplicateName", $"Já existe um serviço chamado '{command.Name}'."));
         }
 
-        // TagIds is not null (not Count: > 0) so an explicitly empty array clears a
-        // service's tags while null leaves them untouched.
-        var relationshipsResult = await _relationshipLoader.LoadAsync(
-            command.CategoryId, command.TagIds, cancellationToken);
-        if (relationshipsResult.IsFailure)
+        var categoryResult = await FindCategoryAsync(command.CategoryId, cancellationToken);
+        if (categoryResult.IsFailure)
         {
-            return Result.Failure<ServiceResponse>(relationshipsResult.Error);
+            return Result.Failure<ServiceResponse>(categoryResult.Error);
         }
 
-        var relationships = relationshipsResult.Value;
-        if (command.TagIds is not null)
+        var tagsResult = await FindTagsAsync(service, command.TagIds, cancellationToken);
+        if (tagsResult.IsFailure)
         {
-            service.SetTags(relationships.Tags);
+            return Result.Failure<ServiceResponse>(tagsResult.Error);
         }
 
-        var applyResult = command.ApplyTo(service);
-        if (applyResult.IsFailure)
+        var tagIds = tagsResult.Value
+            .Select(tag => tag.Id)
+            .ToList();
+        var data = command.ToData(tagIds);
+        var updateResult = service.Update(data);
+        if (updateResult.IsFailure)
         {
-            return Result.Failure<ServiceResponse>(applyResult.Error.ToApplicationError());
+            return Result.Failure<ServiceResponse>(updateResult.Error.ToApplicationError());
         }
 
         await _serviceRepository.UpdateAsync(service, cancellationToken);
@@ -68,14 +67,38 @@ public sealed class UpdateServiceCommandHandler : ICommandHandler<UpdateServiceC
                 ServicePersistenceErrorMapper.Map(saveResult.Error, command.Name, _logger));
         }
 
-        // Reloaded so the response carries the persisted state, category and tags included.
-        var saved = await _serviceRepository.GetByIdAsync(service.Id, cancellationToken);
-        if (saved is null)
+        return ServiceResponse.FromService(service, categoryResult.Value, tagsResult.Value);
+    }
+
+    private async Task<Result<Category?>> FindCategoryAsync(Guid? categoryId, CancellationToken cancellationToken)
+    {
+        if (categoryId is not { } id)
         {
-            return Result.Failure<ServiceResponse>(
-                Error.NotFound("Service.NotFound", $"Serviço '{service.Id}' não foi encontrado."));
+            return Result.Success<Category?>(null);
         }
 
-        return ServiceResponse.FromService(saved);
+        var category = await _categoryRepository.GetByIdAsync(id, cancellationToken);
+        if (category is null)
+        {
+            return Result.Failure<Category?>(
+                Error.NotFound("Category.NotFound", $"Categoria '{id}' não foi encontrada."));
+        }
+
+        return category;
+    }
+
+    private async Task<Result<IReadOnlyList<Tag>>> FindTagsAsync(Service service, IReadOnlyList<Guid>? requestedTagIds, CancellationToken cancellationToken)
+    {
+        var requested = requestedTagIds ?? service.TagIds;
+        var tagIds = requested.Distinct().ToList();
+
+        var tags = await _tagRepository.GetByIdsAsync(tagIds, cancellationToken);
+        if (tags.Count != tagIds.Count)
+        {
+            return Result.Failure<IReadOnlyList<Tag>>(
+                Error.NotFound("Tag.NotFound", "Uma ou mais etiquetas informadas não foram encontradas."));
+        }
+
+        return Result.Success(tags);
     }
 }

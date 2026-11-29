@@ -28,7 +28,7 @@ public class DeleteTagCommandHandlerTests
     public async Task Handle_WithExistingUnusedTag_RemovesItAndCommits()
     {
         var tag = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
-        _tagRepository.GetForUpdateAsync(tag.Id, Arg.Any<CancellationToken>()).Returns(tag);
+        _tagRepository.GetByIdAsync(tag.Id, Arg.Any<CancellationToken>()).Returns(tag);
 
         var result = await _handler.Handle(new DeleteTagCommand(tag.Id), CancellationToken.None);
 
@@ -41,7 +41,7 @@ public class DeleteTagCommandHandlerTests
     public async Task Handle_WithUnknownTagId_ReturnsNotFound()
     {
         var unknownId = Guid.NewGuid();
-        _tagRepository.GetForUpdateAsync(unknownId, Arg.Any<CancellationToken>()).Returns((Tag?)null);
+        _tagRepository.GetByIdAsync(unknownId, Arg.Any<CancellationToken>()).Returns((Tag?)null);
 
         var result = await _handler.Handle(new DeleteTagCommand(unknownId), CancellationToken.None);
 
@@ -57,7 +57,7 @@ public class DeleteTagCommandHandlerTests
     public async Task Handle_WithTagInUse_ReturnsConflictAndDoesNotRemove(int serviceCount, int clientCount, string expectedMessage)
     {
         var tag = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
-        _tagRepository.GetForUpdateAsync(tag.Id, Arg.Any<CancellationToken>()).Returns(tag);
+        _tagRepository.GetByIdAsync(tag.Id, Arg.Any<CancellationToken>()).Returns(tag);
         _serviceRepository.CountByTagIdAsync(tag.Id, Arg.Any<CancellationToken>()).Returns(serviceCount);
         _clientRepository.CountByTagIdAsync(tag.Id, Arg.Any<CancellationToken>()).Returns(clientCount);
 
@@ -75,7 +75,7 @@ public class DeleteTagCommandHandlerTests
     public async Task Handle_WithConcurrentConflictAtSaveTime_ReturnsConflict()
     {
         var tag = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
-        _tagRepository.GetForUpdateAsync(tag.Id, Arg.Any<CancellationToken>()).Returns(tag);
+        _tagRepository.GetByIdAsync(tag.Id, Arg.Any<CancellationToken>()).Returns(tag);
         _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>())
             .Returns(PersistenceResult.Failure<int>(
                 new PersistenceError(PersistenceErrorKind.UniqueConstraintViolation, "some_other_unique_constraint")));
@@ -93,7 +93,7 @@ public class DeleteTagCommandHandlerTests
         var haircut = new TagUsage(Guid.NewGuid(), "Corte");
         var ana = new TagUsage(Guid.NewGuid(), "Ana Lima");
         var bia = new TagUsage(Guid.NewGuid(), "Bia Souza");
-        _tagRepository.GetForUpdateAsync(tag.Id, Arg.Any<CancellationToken>()).Returns(tag);
+        _tagRepository.GetByIdAsync(tag.Id, Arg.Any<CancellationToken>()).Returns(tag);
         _serviceRepository.CountByTagIdAsync(tag.Id, Arg.Any<CancellationToken>()).Returns(1);
         _clientRepository.CountByTagIdAsync(tag.Id, Arg.Any<CancellationToken>()).Returns(12);
         _serviceRepository.ListByTagIdAsync(tag.Id, 10, Arg.Any<CancellationToken>()).Returns([haircut]);
@@ -116,7 +116,7 @@ public class DeleteTagCommandHandlerTests
     public async Task Handle_WithTagUsedOnlyByServices_DoesNotReadNorListClients()
     {
         var tag = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
-        _tagRepository.GetForUpdateAsync(tag.Id, Arg.Any<CancellationToken>()).Returns(tag);
+        _tagRepository.GetByIdAsync(tag.Id, Arg.Any<CancellationToken>()).Returns(tag);
         _serviceRepository.CountByTagIdAsync(tag.Id, Arg.Any<CancellationToken>()).Returns(2);
         _serviceRepository.ListByTagIdAsync(tag.Id, 10, Arg.Any<CancellationToken>())
             .Returns([new TagUsage(Guid.NewGuid(), "Corte"), new TagUsage(Guid.NewGuid(), "Barba")]);

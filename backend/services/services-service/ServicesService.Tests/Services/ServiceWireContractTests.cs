@@ -114,7 +114,7 @@ public class ServiceWireContractTests
     {
         var service = Service.Create(Guid.NewGuid(), 1, new ServiceData("Consulta", null, ServiceDuration.Create(30, 50, 60).Value, ScheduleBuffer.Create(10, 5).Value, Pricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly)).Value;
 
-        var json = JsonSerializer.SerializeToElement(ServiceResponse.FromService(service), Options);
+        var json = JsonSerializer.SerializeToElement(ServiceResponse.FromService(service, null, []), Options);
 
         json.GetProperty("duration").GetProperty("defaultMinutes").GetInt32().Should().Be(50);
         json.GetProperty("scheduleBuffer").GetProperty("beforeMinutes").GetInt32().Should().Be(10);
@@ -128,7 +128,7 @@ public class ServiceWireContractTests
         var data = new ServiceData("Consulta", null, ServiceDuration.Create(30, 50, 60).Value, ScheduleBuffer.None, Pricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly, PatientGuidance.Create("Jejum.", null).Value);
         var service = Service.Create(Guid.NewGuid(), 1, data).Value;
 
-        var json = JsonSerializer.SerializeToElement(ServiceResponse.FromService(service), Options);
+        var json = JsonSerializer.SerializeToElement(ServiceResponse.FromService(service, null, []), Options);
 
         json.GetProperty("patientGuidance").GetProperty("before").GetString().Should().Be("Jejum.");
         json.GetProperty("patientGuidance").GetProperty("after").ValueKind.Should().Be(JsonValueKind.Null);

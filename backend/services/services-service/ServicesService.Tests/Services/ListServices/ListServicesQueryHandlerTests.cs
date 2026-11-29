@@ -7,11 +7,18 @@ namespace ServicesService.Tests.Services.ListServices;
 
 public class ListServicesQueryHandlerTests
 {
-    private static ListServicesQueryHandler CreateHandler(out IServiceRepository serviceRepository)
+    private readonly ICategoryRepository _categoryRepository = Substitute.For<ICategoryRepository>();
+    private readonly ITagRepository _tagRepository = Substitute.For<ITagRepository>();
+
+    private ListServicesQueryHandler CreateHandler(out IServiceRepository serviceRepository)
     {
         serviceRepository = Substitute.For<IServiceRepository>();
         Returns(serviceRepository, [], 0);
-        return new ListServicesQueryHandler(serviceRepository);
+        _categoryRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(new List<Category>());
+        _tagRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(new List<Tag>());
+        return new ListServicesQueryHandler(serviceRepository, _categoryRepository, _tagRepository);
     }
 
     private static void Returns(IServiceRepository serviceRepository, IReadOnlyList<Service> services, int totalCount)
@@ -25,9 +32,9 @@ public class ListServicesQueryHandlerTests
             });
     }
 
-    private static Service NewService(string name, Guid? categoryId, int code)
+    private static Service NewService(string name, Guid? categoryId, int code, params Guid[] tagIds)
     {
-        return Service.Create(Guid.NewGuid(), code, new ServiceData(name, null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, categoryId, ServiceModality.InPersonOnly)).Value;
+        return Service.Create(Guid.NewGuid(), code, new ServiceData(name, null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, categoryId, ServiceModality.InPersonOnly, TagIds: tagIds)).Value;
     }
 
     [Fact]
@@ -52,6 +59,71 @@ public class ListServicesQueryHandlerTests
         var result = await handler.Handle(new ListServicesQuery(), CancellationToken.None);
 
         result.Value.Items.Should().ContainSingle().Which.CategoryName.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Handle_ComCategoriaQueNaoExisteMais_DevolveOServicoSemCategoria()
+    {
+        var handler = CreateHandler(out var serviceRepository);
+        var service = NewService("Haircut", Guid.NewGuid(), 1);
+        Returns(serviceRepository, [service], 1);
+        _categoryRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(new List<Category>());
+
+        var result = await handler.Handle(new ListServicesQuery(), CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Items.Single().CategoryName.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Handle_ComEtiquetaQueNaoExisteMais_DevolveOServicoSemEla()
+    {
+        var handler = CreateHandler(out var serviceRepository);
+        var vip = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
+        var deletedTagId = Guid.NewGuid();
+        var service = NewService("Haircut", null, 1, vip.Id, deletedTagId);
+        Returns(serviceRepository, [service], 1);
+        _tagRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(new List<Tag> { vip });
+
+        var result = await handler.Handle(new ListServicesQuery(), CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Items.Single().Tags.Select(tag => tag.Name).Should().Equal("VIP");
+    }
+
+    [Fact]
+    public async Task Handle_ComCategoriaEEtiquetasRepetidas_BuscaCadaGrupoUmaVezEOrganizaPorServico()
+    {
+        var handler = CreateHandler(out var serviceRepository);
+        var category = Category.Create(Guid.NewGuid(), "Hair").Value;
+        var vip = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
+        var returning = Tag.Create(Guid.NewGuid(), "Returning", TagColor.Create("#ef4444").Value, null).Value;
+        var first = NewService("Haircut", category.Id, 1, vip.Id, returning.Id);
+        var second = NewService("Coloring", category.Id, 2, vip.Id);
+        var third = NewService("Walk-in", null, 3);
+        Returns(serviceRepository, [first, second, third], 3);
+        _categoryRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(new List<Category> { category });
+        _tagRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(new List<Tag> { vip, returning });
+
+        var result = await handler.Handle(new ListServicesQuery(), CancellationToken.None);
+
+        var items = result.Value.Items;
+        items[0].CategoryName.Should().Be("Hair");
+        items[0].Tags.Select(tag => tag.Name).Should().Equal("Returning", "VIP");
+        items[1].CategoryName.Should().Be("Hair");
+        items[1].Tags.Select(tag => tag.Name).Should().Equal("VIP");
+        items[2].CategoryName.Should().BeNull();
+        items[2].Tags.Should().BeEmpty();
+        await _categoryRepository.Received(1).GetByIdsAsync(
+            Arg.Is<IReadOnlyCollection<Guid>>(ids => ids.Count == 1),
+            Arg.Any<CancellationToken>());
+        await _tagRepository.Received(1).GetByIdsAsync(
+            Arg.Is<IReadOnlyCollection<Guid>>(ids => ids.Count == 2),
+            Arg.Any<CancellationToken>());
     }
 
     [Fact]

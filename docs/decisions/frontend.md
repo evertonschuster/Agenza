@@ -54,8 +54,8 @@ Current shape and conventions:
   no delete button.
 - **Interaction only by click and the primitives' native keyboard.** There are no custom keyboard
   shortcuts.
-- **Application and domain error messages are curated pt-BR text** and are shown as they come. Model
-  binding messages may come in English from the framework ([API.md](../API.md), §4.3).
+- **Application, domain and model binding error messages are curated pt-BR text** and are shown as
+  they come ([API.md](../API.md), §4.3).
 
 ### Rejected
 

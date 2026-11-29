@@ -10,10 +10,7 @@ public sealed class UpdateTagCommandHandler : ICommandHandler<UpdateTagCommand, 
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<UpdateTagCommandHandler> _logger;
 
-    public UpdateTagCommandHandler(
-        ITagRepository tagRepository,
-        IUnitOfWork unitOfWork,
-        ILogger<UpdateTagCommandHandler> logger)
+    public UpdateTagCommandHandler(ITagRepository tagRepository, IUnitOfWork unitOfWork, ILogger<UpdateTagCommandHandler> logger)
     {
         _tagRepository = tagRepository;
         _unitOfWork = unitOfWork;
@@ -22,7 +19,7 @@ public sealed class UpdateTagCommandHandler : ICommandHandler<UpdateTagCommand, 
 
     public async Task<Result<TagResponse>> Handle(UpdateTagCommand command, CancellationToken cancellationToken)
     {
-        var tag = await _tagRepository.GetForUpdateAsync(command.TagId, cancellationToken);
+        var tag = await _tagRepository.GetByIdAsync(command.TagId, cancellationToken);
         if (tag is null)
         {
             return Result.Failure<TagResponse>(
@@ -40,6 +37,8 @@ public sealed class UpdateTagCommandHandler : ICommandHandler<UpdateTagCommand, 
         {
             return Result.Failure<TagResponse>(applyResult.Error.ToApplicationError());
         }
+
+        await _tagRepository.UpdateAsync(tag, cancellationToken);
 
         var saveResult = await _unitOfWork.SaveChangesAsync(cancellationToken);
         if (saveResult.IsFailure)

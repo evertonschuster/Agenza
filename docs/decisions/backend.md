@@ -29,7 +29,7 @@ errors).
   needed fits in our own dispatcher.
 - **Validators with a repository for cross-aggregate rules**, with an anemic domain. It was tried and
   reverted: it hid I/O in validation and took the invariants out of the domain.
-- **A loader shared between handlers** (`ServiceRelationshipLoader`). It becomes an orchestration
+- **A loader shared between handlers.** It becomes an orchestration
   layer each feature tends to fatten; the repository already is that boundary.
 - **Business exceptions and monadic helpers over `Result`.**
 - **Messages derived from the database constraint's name.** The specific answer comes from the
@@ -73,8 +73,9 @@ errors).
 - **`409` for a repeated action.** A second click would turn the state the user wanted into an error.
 - **Tags as `uuid[]` in the people table.** PostgreSQL has no foreign key on an array element, and
   tenant ownership would live only in the application.
-- **A direct navigation between `Client` and `Tag`.** It would load another root inside the
-  aggregate.
+- **A direct navigation between `Client` or `Service` and `Tag` or `Category`.** It would load
+  another root inside the aggregate. The listing loads the categories and the tags of the whole
+  page in one query each and hands every service its own to the response.
 
 ## Service time, pricing and vocabulary
 

@@ -99,6 +99,44 @@ public class ObjectValueObjectJsonConverterTests
         exception.Message.Should().Be(Window.Backwards);
     }
 
+    [Fact]
+    public void Read_ComParteInteiraDoTipoErrado_MantemOCaminhoDoDono()
+    {
+        var act = () => Read("""{ "window": { "from": 1.5, "to": 5 } }""");
+
+        var exception = act.Should().Throw<JsonException>().Which;
+        exception.Path.Should().Be("$.window");
+        exception.Message.Should().Be("Informe um número inteiro.");
+    }
+
+    [Fact]
+    public void Read_ComParteDeTextoDoTipoErrado_MantemOCaminhoDoDono()
+    {
+        var act = () => Read("""{ "label": { "text": 5 } }""");
+
+        var exception = act.Should().Throw<JsonException>().Which;
+        exception.Path.Should().Be("$.label");
+        exception.Message.Should().Be("Informe um texto.");
+    }
+
+    [Fact]
+    public void Read_ComParteErradaEmItemDeLista_ApontaOItem()
+    {
+        var act = () => Read("""{ "windows": [ { "from": 1, "to": 2 }, { "from": "x", "to": 2 } ] }""");
+
+        act.Should().Throw<JsonException>().Which.Path.Should().Be("$.windows[1]");
+    }
+
+    [Fact]
+    public void Read_ComParteQueEUmValorRecusado_MantemAMensagemDoValorEOCaminhoDoDono()
+    {
+        var act = () => Read("""{ "label": { "text": "a", "author": "   " } }""");
+
+        var exception = act.Should().Throw<JsonException>().Which;
+        exception.Path.Should().Be("$.label");
+        exception.Message.Should().Be(FullName.Create("   ").Error);
+    }
+
     [Theory]
     [InlineData("""{ "window": { "from": 1 } }""")]
     [InlineData("""{ "window": {} }""")]
