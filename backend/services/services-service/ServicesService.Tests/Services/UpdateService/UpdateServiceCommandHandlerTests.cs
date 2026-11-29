@@ -202,6 +202,7 @@ public class UpdateServiceCommandHandlerTests
         result.Error.Code.Should().Be("Tag.NotFound");
         service.TagIds.Should().Equal(kept);
         await _serviceRepository.DidNotReceive().UpdateAsync(Arg.Any<Service>(), Arg.Any<CancellationToken>());
+        await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -220,6 +221,8 @@ public class UpdateServiceCommandHandlerTests
 
         result.IsFailure.Should().BeTrue();
         service.TagIds.Should().Equal(kept);
+        await _serviceRepository.DidNotReceive().UpdateAsync(Arg.Any<Service>(), Arg.Any<CancellationToken>());
+        await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]

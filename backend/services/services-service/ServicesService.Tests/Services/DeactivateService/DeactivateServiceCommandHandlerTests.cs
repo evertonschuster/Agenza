@@ -22,8 +22,8 @@ public class DeactivateServiceCommandHandlerTests
             _unitOfWork);
     }
 
-    private static Service NewService(Guid? categoryId = null) =>
-        Service.Create(Guid.NewGuid(), 1, new ServiceData("Limpeza", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(120m, 10m).Value, categoryId, ServiceModality.InPersonOnly)).Value;
+    private static Service NewService(Guid? categoryId = null, params Guid[] tagIds) =>
+        Service.Create(Guid.NewGuid(), 1, new ServiceData("Limpeza", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(120m, 10m).Value, categoryId, ServiceModality.InPersonOnly, TagIds: tagIds)).Value;
 
     [Fact]
     public async Task Handle_ComServicoDisponivel_TornaIndisponivelEPersiste()
@@ -60,10 +60,10 @@ public class DeactivateServiceCommandHandlerTests
     {
         var category = Category.Create(Guid.NewGuid(), "Hair").Value;
         var tag = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
-        var service = NewService(category.Id);
+        var service = NewService(category.Id, tag.Id);
         _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
         _categoryRepository.GetByIdAsync(category.Id, Arg.Any<CancellationToken>()).Returns(category);
-        _tagRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+        _tagRepository.GetByIdsAsync(Arg.Is<IReadOnlyCollection<Guid>>(ids => ids.SequenceEqual(new[] { tag.Id })), Arg.Any<CancellationToken>())
             .Returns(new List<Tag> { tag });
 
         var result = await _handler.Handle(new DeactivateServiceCommand(service.Id), CancellationToken.None);
