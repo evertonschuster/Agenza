@@ -20,6 +20,10 @@ public static class DocumentationExtensions
         var identityAuthority = configuration["Identity:Authority"]
             ?? throw new InvalidOperationException("Missing 'Identity:Authority' configuration.");
         var identityBaseUrl = identityAuthority.TrimEnd('/');
+        var demoTenantId = configuration["DemoTenant:Id"] is { Length: > 0 } rawDemoTenantId
+            && Guid.TryParse(rawDemoTenantId, out var parsedDemoTenantId)
+                ? JsonValue.Create(parsedDemoTenantId.ToString())
+                : null;
 
         services.AddOpenApi(options =>
         {
@@ -100,7 +104,7 @@ public static class DocumentationExtensions
                             Schema = new OpenApiSchema
                             {
                                 Type = JsonSchemaType.String,
-                                Default = JsonValue.Create("01a2232d-650e-72d4-a1ff-6242ac1c76c9"),
+                                Default = demoTenantId?.DeepClone(),
                             },
                         });
                     }
