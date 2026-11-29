@@ -36,7 +36,11 @@ public class ServiceConfiguration : IEntityTypeConfiguration<Service>
             pricing.Property(p => p.Price).HasPrecision(10, 2);
             pricing.Property(p => p.MaxDiscountPercentage).HasPrecision(5, 2);
         });
-        builder.Property(s => s.PatientInstructions).HasMaxLength(Service.PatientInstructionsMaxLength);
+        builder.ComplexProperty(s => s.PatientGuidance, guidance =>
+        {
+            guidance.Property(g => g.Before).HasMaxLength(PatientGuidance.MaxLength);
+            guidance.Property(g => g.After).HasMaxLength(PatientGuidance.MaxLength);
+        });
         builder.Property(s => s.ReturnSuggestionDays);
         builder.Property(s => s.Status).IsRequired().HasConversion<string>().HasMaxLength(16);
         builder.Property(s => s.CategoryId);

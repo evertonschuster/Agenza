@@ -8,5 +8,5 @@ public sealed record ServiceData(
     Pricing Pricing,
     Guid? CategoryId,
     ServiceModality Modality,
-    string? PatientInstructions = null,
+    PatientGuidance? PatientGuidance = null,
     int? ReturnSuggestionDays = null);

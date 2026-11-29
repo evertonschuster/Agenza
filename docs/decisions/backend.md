@@ -94,14 +94,19 @@ errors).
 - **The rule that crosses them lives in `Service`**: the maximum duration plus both buffers does not
   exceed one day, with the named error `Service.BlockedTimeTooLong`. No value object holds a rule
   about another one.
-- **`PatientInstructions` and `ReturnSuggestionDays` stay flat on `Service`.** Each has its own
-  rule and nothing ties them together.
+- **`PatientGuidance` groups what the patient does before and after the procedure.** It is an
+  object value object with two optional plain-text parts, `Before` and `After`, mirroring
+  `ScheduleBuffer`; its `Create` owns the trim, the blank-as-null and the 1000-character limit of
+  each part, so the rule exists once. An absent guidance is `PatientGuidance.None`.
+- **`ReturnSuggestionDays` stays flat on `Service`.** It is a number with its own range and,
+  later, its own use (a reminder); it does not belong to the text guidance.
 - **A missing optional part on an edit clears it**, as in the rest of the API: `PUT` replaces the
   record.
 - **Identifiers are English, one per concept, with no synonyms**: preço mínimo is
   `Pricing.MinimumPrice`, desconto máximo is `MaxDiscountPercentage`, preparo is `BeforeMinutes`,
   intervalo is `AfterMinutes`, "indisponível para agendamento" is `ServiceStatus.Inactive`, orientações
-  ao paciente is `PatientInstructions`, retorno sugerido is `ReturnSuggestionDays`.
+  ao paciente is `PatientGuidance`, with `Before` (antes do procedimento) and `After` (depois), retorno
+  sugerido is `ReturnSuggestionDays`.
 
 ### Rejected
 
@@ -110,6 +115,10 @@ errors).
   have to project it.
 - **Grouping instructions and return as "acompanhamento pós-atendimento".** It invented a concept
   to save parameters; no rule links the two.
+- **Two loose text fields (`PreProcedureInstructions`, `PostProcedureInstructions`).** The same
+  trim, blank and length rule would repeat in the entity and in both validators.
+- **A structured list of recommendations (fasting, rest, and so on).** No consumer exists yet, and
+  there is no scheduling to use the items.
 - **`AgendaBuffer`.** In English "agenda" is a meeting's topic list, not a calendar: a false
   cognate. The word is `Schedule`.
 - **`Money` and `Percentage` as separate value objects.** Neither has a rule worth a type on its

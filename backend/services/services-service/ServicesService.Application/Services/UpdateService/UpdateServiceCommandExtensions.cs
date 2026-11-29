@@ -12,7 +12,7 @@ public static class UpdateServiceCommandExtensions
             Pricing: command.Pricing,
             CategoryId: command.CategoryId,
             Modality: command.Modality,
-            PatientInstructions: command.PatientInstructions,
+            PatientGuidance: command.PatientGuidance ?? PatientGuidance.None,
             ReturnSuggestionDays: command.ReturnSuggestionDays);
 
         return service.Update(data);

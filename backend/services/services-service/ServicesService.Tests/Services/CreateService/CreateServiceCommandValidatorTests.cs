@@ -76,26 +76,6 @@ public class CreateServiceCommandValidatorTests
             .IsValid.Should().BeFalse();
     }
 
-    [Fact]
-    public async Task Validate_ComOrientacoesNoLimite_Passa()
-    {
-        var command = ValidCommand() with { PatientInstructions = new string('x', Service.PatientInstructionsMaxLength) };
-
-        (await _validator.ValidateAsync(command, TestContext.Current.CancellationToken)).IsValid.Should().BeTrue();
-    }
-
-    [Fact]
-    public async Task Validate_ComOrientacoesAcimaDoLimite_FalhaNoCampo()
-    {
-        var command = ValidCommand() with { PatientInstructions = new string('x', Service.PatientInstructionsMaxLength + 1) };
-
-        var result = await _validator.ValidateAsync(command, TestContext.Current.CancellationToken);
-
-        result.Errors.Should().ContainSingle(error => error.PropertyName == nameof(CreateServiceCommand.PatientInstructions)
-            && error.ErrorCode == "Service.PatientInstructionsTooLong"
-            && error.ErrorMessage == "As orientações ao paciente devem ter no máximo 1000 caracteres.");
-    }
-
     [Theory]
     [InlineData(1)]
     [InlineData(730)]

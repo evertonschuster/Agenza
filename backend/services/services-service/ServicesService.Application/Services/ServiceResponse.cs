@@ -15,7 +15,7 @@ public sealed record ServiceResponse(
     IReadOnlyList<TagSummary> Tags,
     ServiceStatus Status,
     ServiceModality Modality,
-    string? PatientInstructions,
+    PatientGuidance PatientGuidance,
     int? ReturnSuggestionDays)
 {
     public static ServiceResponse FromService(Service service) =>
@@ -32,6 +32,6 @@ public sealed record ServiceResponse(
             service.Tags.Select(TagSummary.FromTag).ToList(),
             service.Status,
             service.Modality,
-            service.PatientInstructions,
+            service.PatientGuidance,
             service.ReturnSuggestionDays);
 }

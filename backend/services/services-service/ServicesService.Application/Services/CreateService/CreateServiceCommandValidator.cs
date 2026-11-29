@@ -41,11 +41,6 @@ public sealed class CreateServiceCommandValidator : AbstractValidator<CreateServ
             .WithErrorCode(Service.ModalityRequired.Code)
             .WithMessage(Service.ModalityRequired.Message);
 
-        RuleFor(command => command.PatientInstructions)
-            .Must(instructions => instructions is null || instructions.Trim().Length <= Service.PatientInstructionsMaxLength)
-            .WithErrorCode(Service.PatientInstructionsTooLong.Code)
-            .WithMessage(Service.PatientInstructionsTooLong.Message);
-
         RuleFor(command => command.ReturnSuggestionDays)
             .InclusiveBetween(Service.ReturnSuggestionMinDays, Service.ReturnSuggestionMaxDays)
             .When(command => command.ReturnSuggestionDays is not null)

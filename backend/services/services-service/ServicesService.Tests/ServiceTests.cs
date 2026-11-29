@@ -212,51 +212,29 @@ public class ServiceTests
         service.IsDeleted.Should().BeTrue();
     }
 
-    private static DomainResult<Service> CreateWith(string? instructions = null, int? returnDays = null) =>
-        Service.Create(Guid.NewGuid(), 1, new ServiceData("Consulta", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly, instructions, returnDays));
+    private static DomainResult<Service> CreateWith(PatientGuidance? guidance = null, int? returnDays = null) =>
+        Service.Create(Guid.NewGuid(), 1, new ServiceData("Consulta", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly, guidance, returnDays));
 
-    private static DomainResult Update(Service service, string? instructions, int? returnDays) =>
-        service.Update(new ServiceData("Consulta", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly, instructions, returnDays));
+    private static DomainResult Update(Service service, PatientGuidance? guidance, int? returnDays) =>
+        service.Update(new ServiceData("Consulta", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly, guidance, returnDays));
 
     [Fact]
     public void Create_SemOrientacoesNemRetorno_FicaSemOrientacoesEAvulso()
     {
         var service = CreateWith().Value;
 
-        service.PatientInstructions.Should().BeNull();
+        service.PatientGuidance.Should().Be(PatientGuidance.None);
         service.ReturnSuggestionDays.Should().BeNull();
     }
 
     [Fact]
-    public void Create_ComOrientacoesERetorno_GuardaOsValoresComTrim()
+    public void Create_ComOrientacoesERetorno_GuardaOsValores()
     {
-        var service = CreateWith("  Venha em jejum de 8 horas.  ", 30).Value;
+        var service = CreateWith(PatientGuidance.Create("Venha em jejum.", "Evite sol.").Value, 30).Value;
 
-        service.PatientInstructions.Should().Be("Venha em jejum de 8 horas.");
+        service.PatientGuidance.Before.Should().Be("Venha em jejum.");
+        service.PatientGuidance.After.Should().Be("Evite sol.");
         service.ReturnSuggestionDays.Should().Be(30);
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    public void Create_ComOrientacoesEmBranco_GuardaNulo(string instructions)
-    {
-        CreateWith(instructions).Value.PatientInstructions.Should().BeNull();
-    }
-
-    [Fact]
-    public void Create_ComOrientacoesNoLimite_Passa()
-    {
-        CreateWith(new string('x', Service.PatientInstructionsMaxLength)).IsSuccess.Should().BeTrue();
-    }
-
-    [Fact]
-    public void Create_ComOrientacoesAcimaDoLimite_Falha()
-    {
-        var result = CreateWith(new string('x', Service.PatientInstructionsMaxLength + 1));
-
-        result.IsFailure.Should().BeTrue();
-        result.Error.Should().Be(Service.PatientInstructionsTooLong);
     }
 
     [Theory]
@@ -282,35 +260,26 @@ public class ServiceTests
     [Fact]
     public void Update_ComNulos_RemoveOrientacoesETornaAvulso()
     {
-        var service = CreateWith("Orientação", 30).Value;
+        var service = CreateWith(PatientGuidance.Create("Antes", "Depois").Value, 30).Value;
 
         Update(service, null, null).IsSuccess.Should().BeTrue();
 
-        service.PatientInstructions.Should().BeNull();
+        service.PatientGuidance.Should().Be(PatientGuidance.None);
         service.ReturnSuggestionDays.Should().BeNull();
-    }
-
-    [Fact]
-    public void Update_ComOrientacoesEmBranco_RemoveAsOrientacoes()
-    {
-        var service = CreateWith("Orientação").Value;
-
-        Update(service, "   ", null).IsSuccess.Should().BeTrue();
-
-        service.PatientInstructions.Should().BeNull();
     }
 
     [Fact]
     public void Update_ComRetornoInvalido_NaoAlteraNada()
     {
-        var service = CreateWith("Orientação", 30).Value;
+        var service = CreateWith(PatientGuidance.Create("Antes", "Depois").Value, 30).Value;
 
-        var result = service.Update(new ServiceData("Outro nome", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly, "Nova", 731));
+        var result = service.Update(new ServiceData("Outro nome", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly, PatientGuidance.Create("Nova", null).Value, 731));
 
         result.IsFailure.Should().BeTrue();
         result.Error.Should().Be(Service.ReturnSuggestionInvalid);
         service.Name.Should().Be("Consulta");
-        service.PatientInstructions.Should().Be("Orientação");
+        service.PatientGuidance.Before.Should().Be("Antes");
+        service.PatientGuidance.After.Should().Be("Depois");
         service.ReturnSuggestionDays.Should().Be(30);
     }
 

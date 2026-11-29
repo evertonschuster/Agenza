@@ -8,17 +8,12 @@ public class Service : TenantOwnedEntity
 {
     public const int NameMaxLength = 80;
     public const int DescriptionMaxLength = 500;
-    public const int PatientInstructionsMaxLength = 1000;
     public const int ReturnSuggestionMinDays = 1;
     public const int ReturnSuggestionMaxDays = 730;
 
     public static readonly DomainError ModalityRequired = new(
         "Service.ModalityRequired",
         "A modalidade do serviço é obrigatória.");
-
-    public static readonly DomainError PatientInstructionsTooLong = new(
-        "Service.PatientInstructionsTooLong",
-        $"As orientações ao paciente devem ter no máximo {PatientInstructionsMaxLength} caracteres.");
 
     public static readonly DomainError ReturnSuggestionInvalid = new(
         "Service.ReturnSuggestionInvalid",
@@ -52,7 +47,7 @@ public class Service : TenantOwnedEntity
     public ScheduleBuffer ScheduleBuffer { get; private set; }
     public Pricing Pricing { get; private set; }
     public ServiceModality Modality { get; private set; }
-    public string? PatientInstructions { get; private set; }
+    public PatientGuidance PatientGuidance { get; private set; }
     // Only a suggestion for the patient and the team; null is a standalone service.
     public int? ReturnSuggestionDays { get; private set; }
     public Guid? CategoryId { get; private set; }
@@ -72,6 +67,7 @@ public class Service : TenantOwnedEntity
         ScheduleBuffer = ScheduleBuffer.None;
         Duration = null!;
         Pricing = null!;
+        PatientGuidance = PatientGuidance.None;
     }
 
     private Service(Guid id, int code, ServiceData data)
@@ -109,7 +105,7 @@ public class Service : TenantOwnedEntity
         return DomainResult.Success();
     }
 
-    [MemberNotNull(nameof(Name), nameof(Duration), nameof(ScheduleBuffer), nameof(Pricing), nameof(Modality))]
+    [MemberNotNull(nameof(Name), nameof(Duration), nameof(ScheduleBuffer), nameof(Pricing), nameof(Modality), nameof(PatientGuidance))]
     private void Apply(ServiceData data)
     {
         CategoryId = data.CategoryId;
@@ -119,7 +115,7 @@ public class Service : TenantOwnedEntity
         ScheduleBuffer = data.ScheduleBuffer;
         Pricing = data.Pricing;
         Modality = data.Modality;
-        PatientInstructions = data.PatientInstructions;
+        PatientGuidance = data.PatientGuidance ?? PatientGuidance.None;
         ReturnSuggestionDays = data.ReturnSuggestionDays;
     }
 
@@ -160,12 +156,6 @@ public class Service : TenantOwnedEntity
             return DomainResult.Failure<ServiceData>(BlockedTimeTooLong);
         }
 
-        var instructionsResult = ValidatePatientInstructions(data.PatientInstructions);
-        if (instructionsResult.IsFailure)
-        {
-            return DomainResult.Failure<ServiceData>(instructionsResult.Error);
-        }
-
         var returnResult = ValidateReturnSuggestionDays(data.ReturnSuggestionDays);
         if (returnResult.IsFailure)
         {
@@ -176,7 +166,7 @@ public class Service : TenantOwnedEntity
         {
             Name = nameResult.Value,
             Description = descriptionResult.Value,
-            PatientInstructions = instructionsResult.Value,
+            PatientGuidance = data.PatientGuidance ?? PatientGuidance.None,
             ReturnSuggestionDays = returnResult.Value,
         });
     }
@@ -244,23 +234,6 @@ public class Service : TenantOwnedEntity
         return DomainResult.Success<string?>(trimmed);
     }
 
-
-    private static DomainResult<string?> ValidatePatientInstructions(string? instructions)
-    {
-        var trimmed = instructions?.Trim();
-
-        if (string.IsNullOrEmpty(trimmed))
-        {
-            return DomainResult.Success<string?>(null);
-        }
-
-        if (trimmed.Length > PatientInstructionsMaxLength)
-        {
-            return DomainResult.Failure<string?>(PatientInstructionsTooLong);
-        }
-
-        return DomainResult.Success<string?>(trimmed);
-    }
 
     private static DomainResult<int?> ValidateReturnSuggestionDays(int? days)
     {

@@ -14,7 +14,7 @@ public static class CreateServiceCommandExtensions
             Pricing: command.Pricing,
             CategoryId: command.CategoryId,
             Modality: command.Modality,
-            PatientInstructions: command.PatientInstructions,
+            PatientGuidance: command.PatientGuidance ?? PatientGuidance.None,
             ReturnSuggestionDays: command.ReturnSuggestionDays);
 
         var serviceResult = Service.Create(Guid.CreateVersion7(), code, data);

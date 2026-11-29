@@ -297,8 +297,8 @@ public class UpdateServiceCommandHandlerTests
     private static UpdateServiceCommand CommandFor(Service service) =>
         new(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, Pricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly);
 
-    private static void Prepare(Service service, string? instructions, int? returnDays) =>
-        service.Update(new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly, instructions, returnDays));
+    private static void Prepare(Service service, PatientGuidance? guidance, int? returnDays) =>
+        service.Update(new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly, guidance, returnDays));
 
     private async Task<Result<ServiceResponse>> Send(Service service, UpdateServiceCommand command)
     {
@@ -311,12 +311,13 @@ public class UpdateServiceCommandHandlerTests
     public async Task Handle_InformandoOrientacoesERetorno_SubstituiOsAtuais()
     {
         var service = ValidService();
-        Prepare(service, "Orientação", 30);
+        Prepare(service, PatientGuidance.Create("Antes", "Depois").Value, 30);
 
-        var result = await Send(service, CommandFor(service) with { PatientInstructions = "Evite anti-inflamatório.", ReturnSuggestionDays = 15 });
+        var result = await Send(service, CommandFor(service) with { PatientGuidance = PatientGuidance.Create("Jejum.", "Evite anti-inflamatório.").Value, ReturnSuggestionDays = 15 });
 
         result.IsSuccess.Should().BeTrue();
-        result.Value.PatientInstructions.Should().Be("Evite anti-inflamatório.");
+        result.Value.PatientGuidance.Before.Should().Be("Jejum.");
+        result.Value.PatientGuidance.After.Should().Be("Evite anti-inflamatório.");
         result.Value.ReturnSuggestionDays.Should().Be(15);
     }
 
@@ -324,12 +325,12 @@ public class UpdateServiceCommandHandlerTests
     public async Task Handle_SemInformarOrientacoesNemRetorno_RemoveOrientacoesETornaAvulso()
     {
         var service = ValidService();
-        Prepare(service, "Orientação", 30);
+        Prepare(service, PatientGuidance.Create("Antes", "Depois").Value, 30);
 
         var result = await Send(service, CommandFor(service));
 
         result.IsSuccess.Should().BeTrue();
-        result.Value.PatientInstructions.Should().BeNull();
+        result.Value.PatientGuidance.Should().Be(PatientGuidance.None);
         result.Value.ReturnSuggestionDays.Should().BeNull();
     }
 

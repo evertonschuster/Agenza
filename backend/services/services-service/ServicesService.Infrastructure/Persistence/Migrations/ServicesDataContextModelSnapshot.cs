@@ -17,7 +17,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128231707_AddServicePricing";
+    public override string LastMigrationId => "20261129011524_ReplacePatientInstructionsWithGuidance";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -391,10 +391,6 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                     .HasColumnType("text")
                     .HasComputedColumnSql("lower(\"Name\")", true);
 
-                b.Property<string>("PatientInstructions")
-                    .HasMaxLength(1000)
-                    .HasColumnType("character varying(1000)");
-
                 b.Property<int?>("ReturnSuggestionDays")
                     .HasColumnType("integer");
 
@@ -441,6 +437,19 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
 
                         b1.Property<bool>("AttendsOnline")
                             .HasColumnType("boolean");
+                    });
+
+                b.ComplexProperty(typeof(Dictionary<string, object>), "PatientGuidance", "ServicesService.Domain.Entities.Service.PatientGuidance#PatientGuidance", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<string>("After")
+                            .HasMaxLength(1000)
+                            .HasColumnType("character varying(1000)");
+
+                        b1.Property<string>("Before")
+                            .HasMaxLength(1000)
+                            .HasColumnType("character varying(1000)");
                     });
 
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Pricing", "ServicesService.Domain.Entities.Service.Pricing#Pricing", b1 =>

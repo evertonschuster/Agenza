@@ -18,11 +18,6 @@ public sealed class UpdateServiceCommandValidator : AbstractValidator<UpdateServ
             .MaximumLength(Service.DescriptionMaxLength)
             .WithMessage($"A descrição do serviço deve ter no máximo {Service.DescriptionMaxLength} caracteres.");
 
-        RuleFor(command => command.PatientInstructions)
-            .Must(instructions => instructions is null || instructions.Trim().Length <= Service.PatientInstructionsMaxLength)
-            .WithErrorCode(Service.PatientInstructionsTooLong.Code)
-            .WithMessage(Service.PatientInstructionsTooLong.Message);
-
         RuleFor(command => command.Duration)
             .NotNull()
             .WithErrorCode(Service.DurationRequired.Code)

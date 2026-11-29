@@ -66,6 +66,40 @@ public class ServiceWireContractTests
     }
 
     [Fact]
+    public void Corpo_SemOrientacoes_NaoTrazPatientGuidance()
+    {
+        Read().PatientGuidance.Should().BeNull();
+    }
+
+    [Fact]
+    public void Corpo_ComOrientacoesAntesEDepois_LeAsDuas()
+    {
+        var command = Read(""","patientGuidance": { "before": "Venha em jejum.", "after": "Evite sol." }""");
+
+        command.PatientGuidance!.Before.Should().Be("Venha em jejum.");
+        command.PatientGuidance.After.Should().Be("Evite sol.");
+    }
+
+    [Fact]
+    public void Corpo_ComApenasOrientacaoDeDepois_DeixaAntesNulo()
+    {
+        var command = Read(""","patientGuidance": { "after": "Evite sol." }""");
+
+        command.PatientGuidance!.Before.Should().BeNull();
+        command.PatientGuidance.After.Should().Be("Evite sol.");
+    }
+
+    [Fact]
+    public void Corpo_ComOrientacaoAcimaDoLimite_RecusaComAMensagemDoLimite()
+    {
+        var act = () => Read($$"""
+            ,"patientGuidance": { "before": "{{new string('x', PatientGuidance.MaxLength + 1)}}" }
+            """);
+
+        act.Should().Throw<JsonException>().WithMessage(PatientGuidance.BeforeTooLong);
+    }
+
+    [Fact]
     public void Corpo_ComDuracaoIncompleta_RecusaPedindoAsTres()
     {
         var act = () => JsonSerializer.Deserialize<CreateServiceCommand>(
@@ -86,5 +120,18 @@ public class ServiceWireContractTests
         json.GetProperty("scheduleBuffer").GetProperty("beforeMinutes").GetInt32().Should().Be(10);
         json.GetProperty("scheduleBuffer").GetProperty("afterMinutes").GetInt32().Should().Be(5);
         json.TryGetProperty("durationMinutes", out _).Should().BeFalse();
+    }
+
+    [Fact]
+    public void Resposta_SerializaAsOrientacoesComoObjetoComAntesEDepois()
+    {
+        var data = new ServiceData("Consulta", null, ServiceDuration.Create(30, 50, 60).Value, ScheduleBuffer.None, Pricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly, PatientGuidance.Create("Jejum.", null).Value);
+        var service = Service.Create(Guid.NewGuid(), 1, data).Value;
+
+        var json = JsonSerializer.SerializeToElement(ServiceResponse.FromService(service), Options);
+
+        json.GetProperty("patientGuidance").GetProperty("before").GetString().Should().Be("Jejum.");
+        json.GetProperty("patientGuidance").GetProperty("after").ValueKind.Should().Be(JsonValueKind.Null);
+        json.TryGetProperty("patientInstructions", out _).Should().BeFalse();
     }
 }
