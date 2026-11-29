@@ -62,6 +62,23 @@ public class ListServicesQueryHandlerTests
     }
 
     [Fact]
+    public async Task Handle_ComEtiquetaQueNaoExisteMais_DevolveOServicoSemEla()
+    {
+        var handler = CreateHandler(out var serviceRepository);
+        var vip = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
+        var deletedTagId = Guid.NewGuid();
+        var service = NewService("Haircut", null, 1, vip.Id, deletedTagId);
+        Returns(serviceRepository, [service], 1);
+        _tagRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(new List<Tag> { vip });
+
+        var result = await handler.Handle(new ListServicesQuery(), CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Items.Single().Tags.Select(tag => tag.Name).Should().Equal("VIP");
+    }
+
+    [Fact]
     public async Task Handle_ComCategoriaEEtiquetasRepetidas_BuscaCadaGrupoUmaVezEOrganizaPorServico()
     {
         var handler = CreateHandler(out var serviceRepository);

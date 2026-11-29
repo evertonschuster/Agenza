@@ -66,9 +66,14 @@ public sealed class ListServicesQueryHandler : IQueryHandler<ListServicesQuery, 
             category = categoriesById[categoryId];
         }
 
-        var tags = service.TagIds
-            .Select(tagId => tagsById[tagId])
-            .ToList();
+        var tags = new List<Tag>();
+        foreach (var tagId in service.TagIds)
+        {
+            if (tagsById.TryGetValue(tagId, out var tag))
+            {
+                tags.Add(tag);
+            }
+        }
 
         return ServiceResponse.FromService(service, category, tags);
     }
