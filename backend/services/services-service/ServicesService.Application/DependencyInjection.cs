@@ -14,7 +14,6 @@ public static class DependencyInjection
 
         services.AddValidatorsFromAssembly(assembly);
         services.AddHandlersFromAssembly(assembly);
-        services.AddScoped<ServiceRelationshipLoader>();
 
         return services;
     }

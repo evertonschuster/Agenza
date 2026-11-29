@@ -7,6 +7,8 @@ namespace ServicesService.Tests.Services.DeactivateService;
 public class DeactivateServiceCommandHandlerTests
 {
     private readonly IServiceRepository _serviceRepository = Substitute.For<IServiceRepository>();
+    private readonly ICategoryRepository _categoryRepository = Substitute.For<ICategoryRepository>();
+    private readonly ITagRepository _tagRepository = Substitute.For<ITagRepository>();
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly DeactivateServiceCommandHandler _handler;
 
@@ -15,6 +17,8 @@ public class DeactivateServiceCommandHandlerTests
         _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>()).Returns(PersistenceResult.Success(1));
         _handler = new DeactivateServiceCommandHandler(
             _serviceRepository,
+            _categoryRepository,
+            _tagRepository,
             _unitOfWork);
     }
 
@@ -49,6 +53,24 @@ public class DeactivateServiceCommandHandlerTests
         result.Value.Status.Should().Be(ServiceStatus.Inactive);
         await _serviceRepository.DidNotReceive().UpdateAsync(Arg.Any<Service>(), Arg.Any<CancellationToken>());
         await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_ComCategoriaEEtiquetas_DevolveOsNomesNaResposta()
+    {
+        var category = Category.Create(Guid.NewGuid(), "Hair").Value;
+        var tag = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
+        var service = NewService(category.Id);
+        _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
+        _categoryRepository.GetByIdAsync(category.Id, Arg.Any<CancellationToken>()).Returns(category);
+        _tagRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(new List<Tag> { tag });
+
+        var result = await _handler.Handle(new DeactivateServiceCommand(service.Id), CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.CategoryName.Should().Be("Hair");
+        result.Value.Tags.Should().ContainSingle().Which.Name.Should().Be("VIP");
     }
 
     [Fact]

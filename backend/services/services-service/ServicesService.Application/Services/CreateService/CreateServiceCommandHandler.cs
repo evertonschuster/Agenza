@@ -7,20 +7,17 @@ namespace ServicesService.Application.Services.CreateService;
 public sealed class CreateServiceCommandHandler : ICommandHandler<CreateServiceCommand, ServiceResponse>
 {
     private readonly IServiceRepository _serviceRepository;
-    private readonly ServiceRelationshipLoader _relationshipLoader;
+    private readonly ICategoryRepository _categoryRepository;
+    private readonly ITagRepository _tagRepository;
     private readonly IServiceCodeGenerator _serviceCodeGenerator;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<CreateServiceCommandHandler> _logger;
 
-    public CreateServiceCommandHandler(
-        IServiceRepository serviceRepository,
-        ServiceRelationshipLoader relationshipLoader,
-        IServiceCodeGenerator serviceCodeGenerator,
-        IUnitOfWork unitOfWork,
-        ILogger<CreateServiceCommandHandler> logger)
+    public CreateServiceCommandHandler(IServiceRepository serviceRepository, ICategoryRepository categoryRepository, ITagRepository tagRepository, IServiceCodeGenerator serviceCodeGenerator, IUnitOfWork unitOfWork, ILogger<CreateServiceCommandHandler> logger)
     {
         _serviceRepository = serviceRepository;
-        _relationshipLoader = relationshipLoader;
+        _categoryRepository = categoryRepository;
+        _tagRepository = tagRepository;
         _serviceCodeGenerator = serviceCodeGenerator;
         _unitOfWork = unitOfWork;
         _logger = logger;
@@ -34,24 +31,22 @@ public sealed class CreateServiceCommandHandler : ICommandHandler<CreateServiceC
                 Error.Conflict("Service.DuplicateName", $"Já existe um serviço chamado '{command.Name}'."));
         }
 
-        var relationshipsResult = await _relationshipLoader.LoadAsync(
-            command.CategoryId, command.TagIds, cancellationToken);
-        if (relationshipsResult.IsFailure)
+        var categoryResult = await FindCategoryAsync(command.CategoryId, cancellationToken);
+        if (categoryResult.IsFailure)
         {
-            return Result.Failure<ServiceResponse>(relationshipsResult.Error);
+            return Result.Failure<ServiceResponse>(categoryResult.Error);
         }
 
-        var relationships = relationshipsResult.Value;
+        var tagsResult = await FindTagsAsync(command.TagIds, cancellationToken);
+        if (tagsResult.IsFailure)
+        {
+            return Result.Failure<ServiceResponse>(tagsResult.Error);
+        }
 
-        // Requested only once existence/duplicate checks passed, so a rejected
-        // create doesn't burn a code from the tenant's sequence.
-        var code = await _serviceCodeGenerator.GetNextCodeAsync(cancellationToken);
-        var serviceResult = command.ToModel(code, relationships.Tags);
+        var serviceResult = await CreateServiceAsync(command, cancellationToken);
         if (serviceResult.IsFailure)
         {
-            // GetNextCodeAsync may have already opened an ambient transaction - close it since SaveChangesAsync never runs on this branch.
-            await _unitOfWork.RollbackAsync(cancellationToken);
-            return Result.Failure<ServiceResponse>(serviceResult.Error.ToApplicationError());
+            return Result.Failure<ServiceResponse>(serviceResult.Error);
         }
 
         var service = serviceResult.Value;
@@ -64,14 +59,52 @@ public sealed class CreateServiceCommandHandler : ICommandHandler<CreateServiceC
                 ServicePersistenceErrorMapper.Map(saveResult.Error, command.Name, _logger));
         }
 
-        // Reloaded so the response carries the persisted state, category and tags included.
-        var saved = await _serviceRepository.GetByIdAsync(service.Id, cancellationToken);
-        if (saved is null)
+        return ServiceResponse.FromService(service, categoryResult.Value, tagsResult.Value);
+    }
+
+    private async Task<Result<Category?>> FindCategoryAsync(Guid? categoryId, CancellationToken cancellationToken)
+    {
+        if (categoryId is not { } id)
         {
-            return Result.Failure<ServiceResponse>(
-                Error.NotFound("Service.NotFound", $"Serviço '{service.Id}' não foi encontrado."));
+            return Result.Success<Category?>(null);
         }
 
-        return ServiceResponse.FromService(saved);
+        var category = await _categoryRepository.GetByIdAsync(id, cancellationToken);
+        if (category is null)
+        {
+            return Result.Failure<Category?>(
+                Error.NotFound("Category.NotFound", $"Categoria '{id}' não foi encontrada."));
+        }
+
+        return category;
+    }
+
+    private async Task<Result<IReadOnlyList<Tag>>> FindTagsAsync(IReadOnlyList<Guid>? requestedTagIds, CancellationToken cancellationToken)
+    {
+        var requested = requestedTagIds ?? [];
+        var tagIds = requested.Distinct().ToList();
+
+        var tags = await _tagRepository.GetByIdsAsync(tagIds, cancellationToken);
+        if (tags.Count != tagIds.Count)
+        {
+            return Result.Failure<IReadOnlyList<Tag>>(
+                Error.NotFound("Tag.NotFound", "Uma ou mais etiquetas informadas não foram encontradas."));
+        }
+
+        return Result.Success(tags);
+    }
+
+    private async Task<Result<Service>> CreateServiceAsync(CreateServiceCommand command, CancellationToken cancellationToken)
+    {
+        // Requested after the checks, so a rejected create does not burn a code.
+        var code = await _serviceCodeGenerator.GetNextCodeAsync(cancellationToken);
+        var serviceResult = command.ToModel(code);
+        if (serviceResult.IsFailure)
+        {
+            await _unitOfWork.RollbackAsync(cancellationToken);
+            return Result.Failure<Service>(serviceResult.Error.ToApplicationError());
+        }
+
+        return serviceResult.Value;
     }
 }

@@ -36,8 +36,11 @@ public class TagRepository : RepositoryBase<Tag>, ITagRepository
     public Task<Tag?> GetByIdAsync(Guid tagId, CancellationToken cancellationToken) =>
         FindAsync(t => t.Id == tagId, cancellationToken);
 
-    public Task<Tag?> GetForUpdateAsync(Guid tagId, CancellationToken cancellationToken) =>
-        FindForUpdateAsync(t => t.Id == tagId, cancellationToken);
+    public Task UpdateAsync(Tag tag, CancellationToken cancellationToken)
+    {
+        DbContext.Entry(tag).State = EntityState.Modified;
+        return Task.CompletedTask;
+    }
 
     public Task<bool> NameExistsAsync(string name, Guid? excludeTagId, CancellationToken cancellationToken)
     {

@@ -6,13 +6,15 @@ namespace ServicesService.Application.Services.ReactivateService;
 public sealed class ReactivateServiceCommandHandler : ICommandHandler<ReactivateServiceCommand, ServiceResponse>
 {
     private readonly IServiceRepository _serviceRepository;
+    private readonly ICategoryRepository _categoryRepository;
+    private readonly ITagRepository _tagRepository;
     private readonly IUnitOfWork _unitOfWork;
 
-    public ReactivateServiceCommandHandler(
-        IServiceRepository serviceRepository,
-        IUnitOfWork unitOfWork)
+    public ReactivateServiceCommandHandler(IServiceRepository serviceRepository, ICategoryRepository categoryRepository, ITagRepository tagRepository, IUnitOfWork unitOfWork)
     {
         _serviceRepository = serviceRepository;
+        _categoryRepository = categoryRepository;
+        _tagRepository = tagRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -27,7 +29,7 @@ public sealed class ReactivateServiceCommandHandler : ICommandHandler<Reactivate
 
         if (service.Status == ServiceStatus.Active)
         {
-            return ServiceResponse.FromService(service);
+            return await ToResponseAsync(service, cancellationToken);
         }
 
         var transitionResult = service.Reactivate();
@@ -46,6 +48,29 @@ public sealed class ReactivateServiceCommandHandler : ICommandHandler<Reactivate
                 "Não foi possível salvar o serviço. Tente novamente."));
         }
 
-        return ServiceResponse.FromService(service);
+        return await ToResponseAsync(service, cancellationToken);
+    }
+
+    private async Task<ServiceResponse> ToResponseAsync(Service service, CancellationToken cancellationToken)
+    {
+        var category = await FindCategoryAsync(service.CategoryId, cancellationToken);
+        var tags = await FindTagsAsync(service, cancellationToken);
+
+        return ServiceResponse.FromService(service, category, tags);
+    }
+
+    private async Task<Category?> FindCategoryAsync(Guid? categoryId, CancellationToken cancellationToken)
+    {
+        if (categoryId is not { } id)
+        {
+            return null;
+        }
+
+        return await _categoryRepository.GetByIdAsync(id, cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<Tag>> FindTagsAsync(Service service, CancellationToken cancellationToken)
+    {
+        return await _tagRepository.GetByIdsAsync(service.TagIds, cancellationToken);
     }
 }

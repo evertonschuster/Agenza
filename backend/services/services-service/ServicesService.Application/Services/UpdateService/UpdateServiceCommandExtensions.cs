@@ -2,9 +2,9 @@ namespace ServicesService.Application.Services.UpdateService;
 
 public static class UpdateServiceCommandExtensions
 {
-    public static DomainResult ApplyTo(this UpdateServiceCommand command, Service service)
+    public static ServiceData ToData(this UpdateServiceCommand command, IReadOnlyCollection<Guid> tagIds)
     {
-        var data = new ServiceData(
+        return new ServiceData(
             Name: command.Name,
             Description: command.Description,
             Duration: command.Duration,
@@ -13,8 +13,7 @@ public static class UpdateServiceCommandExtensions
             CategoryId: command.CategoryId,
             Modality: command.Modality,
             PatientGuidance: command.PatientGuidance ?? PatientGuidance.None,
-            ReturnSuggestionDays: command.ReturnSuggestionDays);
-
-        return service.Update(data);
+            ReturnSuggestionDays: command.ReturnSuggestionDays,
+            TagIds: tagIds);
     }
 }

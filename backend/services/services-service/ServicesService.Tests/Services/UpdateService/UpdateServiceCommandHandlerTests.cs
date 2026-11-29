@@ -20,13 +20,15 @@ public class UpdateServiceCommandHandlerTests
     {
         _serviceRepository.NameExistsAsync(Arg.Any<string>(), Arg.Any<Guid?>(), Arg.Any<CancellationToken>())
             .Returns(false);
-        var loader = new ServiceRelationshipLoader(_categoryRepository, _tagRepository);
         _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>()).Returns(PersistenceResult.Success(1));
-        _handler = new UpdateServiceCommandHandler(_serviceRepository, loader, _unitOfWork, _logger);
+        _handler = new UpdateServiceCommandHandler(_serviceRepository, _categoryRepository, _tagRepository, _unitOfWork, _logger);
     }
 
     private static Service ValidService() =>
         Service.Create(Guid.NewGuid(), 1, new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly)).Value;
+
+    private static Service ServiceWithTags(params Guid[] tagIds) =>
+        Service.Create(Guid.NewGuid(), 1, new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly, TagIds: tagIds)).Value;
 
     [Fact]
     public async Task Handle_WithValidCommand_UpdatesAndPersists()
@@ -82,7 +84,9 @@ public class UpdateServiceCommandHandlerTests
 
         result.IsSuccess.Should().BeTrue();
         result.Value.CategoryId.Should().Be(category.Id);
+        result.Value.CategoryName.Should().Be("Hair");
         result.Value.Tags.Should().ContainSingle(t => t.Id == tag.Id);
+        service.TagIds.Should().Equal(tag.Id);
         await _serviceRepository.Received(1).UpdateAsync(service, Arg.Any<CancellationToken>());
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
@@ -90,9 +94,8 @@ public class UpdateServiceCommandHandlerTests
     [Fact]
     public async Task Handle_WithEmptyTagIds_ClearsExistingTags()
     {
-        var service = ValidService();
         var tag = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
-        service.SetTags([tag]);
+        var service = ServiceWithTags(tag.Id);
         _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
         _tagRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
             .Returns(new List<Tag>());
@@ -103,6 +106,7 @@ public class UpdateServiceCommandHandlerTests
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Tags.Should().BeEmpty();
+        service.TagIds.Should().BeEmpty();
         await _serviceRepository.Received(1).UpdateAsync(service, Arg.Any<CancellationToken>());
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
@@ -110,10 +114,11 @@ public class UpdateServiceCommandHandlerTests
     [Fact]
     public async Task Handle_WithNullTagIds_LeavesExistingTagsUntouched()
     {
-        var service = ValidService();
         var tag = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
-        service.SetTags([tag]);
+        var service = ServiceWithTags(tag.Id);
         _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
+        _tagRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(new List<Tag> { tag });
 
         var result = await _handler.Handle(
             new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, Pricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly),
@@ -121,7 +126,7 @@ public class UpdateServiceCommandHandlerTests
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Tags.Should().ContainSingle(t => t.Id == tag.Id);
-        await _tagRepository.DidNotReceive().GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>());
+        service.TagIds.Should().ContainSingle().Which.Should().Be(tag.Id);
         await _serviceRepository.Received(1).UpdateAsync(service, Arg.Any<CancellationToken>());
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
@@ -181,6 +186,43 @@ public class UpdateServiceCommandHandlerTests
     }
 
     [Fact]
+    public async Task Handle_ComEtiquetaInexistente_RecusaSemAlterarAsEtiquetasDoServico()
+    {
+        var kept = Guid.NewGuid();
+        var service = ServiceWithTags(kept);
+        _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
+        _tagRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(new List<Tag>());
+
+        var result = await _handler.Handle(
+            CommandFor(service) with { TagIds = [Guid.NewGuid()] },
+            CancellationToken.None);
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Code.Should().Be("Tag.NotFound");
+        service.TagIds.Should().Equal(kept);
+        await _serviceRepository.DidNotReceive().UpdateAsync(Arg.Any<Service>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_ComNomeInvalidoEEtiquetasNovas_NaoAlteraAsEtiquetasDoServico()
+    {
+        var kept = Guid.NewGuid();
+        var other = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
+        var service = ServiceWithTags(kept);
+        _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
+        _tagRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(new List<Tag> { other });
+
+        var result = await _handler.Handle(
+            CommandFor(service) with { Name = "  ", TagIds = [other.Id] },
+            CancellationToken.None);
+
+        result.IsFailure.Should().BeTrue();
+        service.TagIds.Should().Equal(kept);
+    }
+
+    [Fact]
     public async Task Handle_WithAnInvalidName_ReturnsTheDomainErrorAndPersistsNothing()
     {
         var service = ValidService();
@@ -194,19 +236,6 @@ public class UpdateServiceCommandHandlerTests
         service.Name.Should().Be("Haircut");
         await _serviceRepository.DidNotReceive().UpdateAsync(Arg.Any<Service>(), Arg.Any<CancellationToken>());
         await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
-    }
-
-    [Fact]
-    public async Task Handle_LoadsTheServiceToEditAndReloadsItAfterSaving()
-    {
-        var service = ValidService();
-        _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
-
-        await _handler.Handle(
-            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, Pricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly),
-            CancellationToken.None);
-
-        await _serviceRepository.Received(2).GetByIdAsync(service.Id, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -278,20 +307,6 @@ public class UpdateServiceCommandHandlerTests
         result.IsFailure.Should().BeTrue();
         result.Error.Type.Should().Be(ErrorType.Conflict);
         result.Error.Code.Should().Be("Service.ConcurrentUpdate");
-    }
-
-    [Fact]
-    public async Task Handle_QuandoOServicoSomeDepoisDeSalvar_DevolveNaoEncontrado()
-    {
-        var service = ValidService();
-        _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service, (Service?)null);
-
-        var result = await _handler.Handle(
-            new UpdateServiceCommand(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, Pricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly),
-            CancellationToken.None);
-
-        result.IsFailure.Should().BeTrue();
-        result.Error.Code.Should().Be("Service.NotFound");
     }
 
     private static UpdateServiceCommand CommandFor(Service service) =>

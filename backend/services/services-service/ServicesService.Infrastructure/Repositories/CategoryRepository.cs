@@ -29,8 +29,15 @@ public class CategoryRepository : RepositoryBase<Category>, ICategoryRepository
         return Task.CompletedTask;
     }
 
-    public Task<IReadOnlyList<Category>> GetByIdsAsync(IReadOnlyCollection<Guid> categoryIds, CancellationToken cancellationToken) =>
-        ListAsync(c => categoryIds.Contains(c.Id), order: null, cancellationToken);
+    public async Task<IReadOnlyList<Category>> GetByIdsAsync(IReadOnlyCollection<Guid> categoryIds, CancellationToken cancellationToken)
+    {
+        if (categoryIds.Count == 0)
+        {
+            return [];
+        }
+
+        return await ListAsync(c => categoryIds.Contains(c.Id), order: null, cancellationToken);
+    }
 
     public Task<bool> NameExistsAsync(string name, Guid? excludeCategoryId, CancellationToken cancellationToken)
     {

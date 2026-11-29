@@ -18,8 +18,16 @@ public sealed record ServiceResponse(
     PatientGuidance PatientGuidance,
     int? ReturnSuggestionDays)
 {
-    public static ServiceResponse FromService(Service service) =>
-        new(
+    public static ServiceResponse FromService(Service service, Category? category, IReadOnlyCollection<Tag> tags)
+    {
+        var categoryName = category?.Name;
+        var serviceTags = tags
+            .OrderBy(tag => tag.Name)
+            .ThenBy(tag => tag.Id)
+            .Select(TagSummary.FromTag)
+            .ToList();
+
+        return new ServiceResponse(
             service.Id,
             service.Code,
             service.Name,
@@ -28,10 +36,11 @@ public sealed record ServiceResponse(
             service.ScheduleBuffer,
             service.Pricing,
             service.CategoryId,
-            service.Category?.Name,
-            service.Tags.Select(TagSummary.FromTag).ToList(),
+            categoryName,
+            serviceTags,
             service.Status,
             service.Modality,
             service.PatientGuidance,
             service.ReturnSuggestionDays);
+    }
 }

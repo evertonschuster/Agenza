@@ -458,9 +458,7 @@ investigation and does not expand the task into migrating unrelated code.
 | Paging and search                                    | [ListClients](../services/services-service/ServicesService.Application/Clients/ListClients/), [ListTags](../services/services-service/ServicesService.Application/Tags/ListTags/)                                                                                                                                |
 | Soft deletion                                        | [DeleteClientCommandHandler](../services/services-service/ServicesService.Application/Clients/DeleteClient/DeleteClientCommandHandler.cs)                                                                                                                                                                        |
 
-Older operations still use persistence-error mappers, a tracked `GetForUpdateAsync` on the port, a
-relationship loader shared between handlers, uncoded validator rules or cross-aggregate navigations.
-They are not a precedent for new code; convert only what the requested behavior or safety needs.
+Older operations still use persistence-error mappers or uncoded validator rules. They are not a precedent for new code; convert only what the requested behavior or safety needs.
 Update an example when it stops demonstrating its concern.
 
 ## 11. What enforces what
