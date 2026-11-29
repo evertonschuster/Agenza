@@ -1,4 +1,4 @@
-namespace ServicesService.Domain.Entities;
+namespace ServicesService.Domain.Categories;
 
 // Name uniqueness per tenant is a cross-aggregate rule, enforced in the CreateCategory/UpdateCategory use cases via ICategoryRepository, not here.
 public class Category : TenantOwnedEntity

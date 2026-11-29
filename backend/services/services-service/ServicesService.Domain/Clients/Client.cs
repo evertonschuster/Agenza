@@ -1,4 +1,4 @@
-namespace ServicesService.Domain.Entities;
+namespace ServicesService.Domain.Clients;
 
 // CPF and e-mail uniqueness per tenant are cross-aggregate rules, enforced in the use cases via IClientRepository
 // and backed by unique indexes (ClientConfiguration), not here.

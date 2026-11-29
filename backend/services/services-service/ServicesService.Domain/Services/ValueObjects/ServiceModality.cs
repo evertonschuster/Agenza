@@ -1,4 +1,4 @@
-namespace ServicesService.Domain.ValueObjects;
+namespace ServicesService.Domain.Services;
 
 public sealed record ServiceModality : IObjectValueObject<ServiceModality>
 {

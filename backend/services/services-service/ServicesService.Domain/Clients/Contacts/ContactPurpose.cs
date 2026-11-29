@@ -1,4 +1,4 @@
-namespace ServicesService.Domain.Entities;
+namespace ServicesService.Domain.Clients;
 
 public enum ContactPurpose
 {

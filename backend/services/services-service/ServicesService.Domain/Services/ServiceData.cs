@@ -1,4 +1,4 @@
-namespace ServicesService.Domain.Entities;
+namespace ServicesService.Domain.Services;
 
 public sealed record ServiceData(
     string Name,

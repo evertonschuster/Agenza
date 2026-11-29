@@ -73,7 +73,7 @@ internal static class ClientTestData
 
     public static Tag Tag(string name = "VIP", string color = "#0d9488")
     {
-        return Domain.Entities.Tag.Create(Guid.NewGuid(), name, TagColor.Create(color).Value, null).Value;
+        return Domain.Tags.Tag.Create(Guid.NewGuid(), name, TagColor.Create(color).Value, null).Value;
     }
 
     public static Client ExistingClient()

@@ -1,4 +1,4 @@
-namespace ServicesService.Tests;
+namespace ServicesService.Tests.Services;
 
 public class ScheduleBufferTests
 {

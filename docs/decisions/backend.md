@@ -54,9 +54,11 @@ errors).
   soft delete as the only deletion and uniqueness decided by the database index. The rules are in
   the [backend guide](../../backend/docs/ARCHITECTURE.md), §3, §5 and §6.
 - **An edit (`PUT`) replaces the whole record, children included.**
+- **The Domain is organised by aggregate context, not by technical type.** Modules are named by the concept (`Tags`, `Services`, `Clients`, `Clients/Contacts`), as in Evans (modules by conceptual cohesion) and Vernon (modules named by the ubiquitous language), and mirror the Application features. A namespace per context keeps one import per context.
 
 ### Rejected
 
+- **Root `Entities/` and `ValueObjects/` folders, and `Inputs/` or `Enums/` subfolders.** Grouping by technical type hides which types belong together, and folders for one or two files only add depth.
 - **A `Deleted` status beside the soft delete.** Two sources of truth, and the status alone did not
   hide the row.
 - **A contacts table with a discriminator.** Nullable columns that apply to only one kind.
