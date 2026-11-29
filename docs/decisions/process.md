@@ -126,8 +126,8 @@ single-file spec template comes back, with behavior and acceptance, without a to
   constraints are proved by hand on a disposable PostgreSQL, recorded in the PR.
 - **CI starts no real stack.** Migrations from scratch, OIDC, isolation between tenants and tenant
   foreign keys are checked by hand on the Aspire stack or a disposable PostgreSQL, and what ran is
-  recorded in the PR. Drift of the generated types is checked locally with
-  `generate:api-types:check`. A screen's flow is a Vitest page test.
+  recorded in the PR. The generated types are not checked either: regenerating them and reading the diff is the only
+  proof. A screen's flow is a Vitest page test.
 - **Tests are chosen by behavior and risk**, refusal paths included.
 
 ### Rejected
