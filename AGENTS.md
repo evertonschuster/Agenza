@@ -17,7 +17,6 @@ scheduling, client management and an AI receptionist. v1 persona: the owner-oper
 | --------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/admin-frontend` | Vite + React + strict TypeScript     | [local AGENTS.md](apps/admin-frontend/AGENTS.md)                                                                                                                                               |
 | `backend`             | .NET, Clean Architecture per service | [local AGENTS.md](backend/AGENTS.md)                                                                                                                                                           |
-| `ai-services`         | Python + FastAPI                     | [ai-services/assistant-service/README.md](ai-services/assistant-service/README.md)                                                                                                             |
 | `infra`               | PostgreSQL init scripts              | —                                                                                                                                                                                              |
 | `docs/decisions`      | The why and rejected alternatives    | [process](docs/decisions/process.md), [platform](docs/decisions/platform.md), [backend](docs/decisions/backend.md), [frontend](docs/decisions/frontend.md), [OAuth/MCP](docs/decisions/mcp.md) |
 
@@ -39,8 +38,7 @@ constraint.
 **Abstraction proportional to the problem.** Lean plumbing, invested domain structure.
 
 **Versions come from the pins**, never from documentation: `.nvmrc`, `packageManager`,
-`backend/global.json`, `backend/Directory.Packages.props`, `backend/.config/dotnet-tools.json`,
-`ai-services/assistant-service/.python-version` and `uv.lock`, and the CI setup actions.
+`backend/global.json`, `backend/Directory.Packages.props`, `backend/.config/dotnet-tools.json` and the CI setup actions.
 
 **Aspire is the only local orchestrator.** Do not add Docker to the frontend.
 [decisions/platform.md](docs/decisions/platform.md).

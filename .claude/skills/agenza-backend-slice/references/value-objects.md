@@ -37,7 +37,7 @@ do not make personal-data types URL-readable merely to reuse query binding, sinc
 
 Test normalization, limits and Restore separately. Use
 [StringValueObjectContractTests](../../../../backend/shared/Admin.SharedKernel.Tests/StringValueObjectContractTests.cs).
-The wire binding of a command has no unit test: the contract job proves it. A converter test does
+The wire binding of a command has no unit test and no automated proof: check it by hand on the running stack. A converter test does
 not establish every endpoint's missing/null behavior.
 Regenerate/check the consumed OpenAPI types when the contract changes; inspect the resulting diff
 rather than assuming a shared value object leaves every generated type unchanged.

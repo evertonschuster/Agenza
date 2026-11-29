@@ -178,5 +178,5 @@ handling it belongs in one shared place, not in each list. The implementation is
 
 ## 5. Tests
 
-Unit and component tests live next to the code, with Vitest, RTL and module mocks; Playwright and
-the contract/OIDC check use the real Aspire stack.
+Unit and component tests live next to the code, with Vitest, RTL and module mocks. CI starts no real
+stack.

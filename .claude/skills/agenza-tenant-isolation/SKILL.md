@@ -1,6 +1,6 @@
 ---
 name: agenza-tenant-isolation
-description: Traces tenant authority and isolation across .NET, the browser session and the AI service (tenant, login, sessão, token, X-Tenant-Id, multi-tenant, OAuth client, MCP). Use when changing authentication, tenant-scoped HTTP or persistence, session identity or AI delegation, when building or reviewing. Not for operation-level permissions (backend ARCHITECTURE §5, Tenant).
+description: Traces tenant authority and isolation across .NET and the browser session (tenant, login, sessão, token, X-Tenant-Id, multi-tenant, OAuth client, MCP). Use when changing authentication, tenant-scoped HTTP or persistence, or session identity, when building or reviewing. Not for operation-level permissions (backend ARCHITECTURE §5, Tenant).
 ---
 
 # Review tenant isolation
@@ -12,7 +12,7 @@ value does not grant access.
 
 Open only the affected path:
 
-- .NET authentication, EF persistence, database roles or FastAPI delegation:
+- .NET authentication, EF persistence, or database roles:
   [backend.md](references/backend.md).
 - Browser session, API credentials, identity changes or client-side data:
   [frontend.md](references/frontend.md).

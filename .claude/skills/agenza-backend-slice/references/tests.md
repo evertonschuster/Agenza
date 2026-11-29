@@ -10,7 +10,7 @@ their limits. The [backend README](../../../../backend/README.md) owns execution
 | Request validation                            | Code and property for the invalid input; valid request still accepted               |
 | Handler outcome                               | Result, field metadata and repository/save interactions at success or rejection     |
 | Wire parsing or mapping                       | JSON binding through the configured options; actual serialized output when relevant |
-| Tenant assignment, query filter or conversion | No persistence test project: contract job or a recorded disposable-PostgreSQL check |
+| Tenant assignment, query filter or conversion | No persistence test project: a recorded disposable-PostgreSQL check                 |
 | Database-only constraint or race              | Reproducible disposable-PostgreSQL scenario, according to the current policy        |
 
 Choose the boundary that would detect the regression; do not add a test solely because a filename

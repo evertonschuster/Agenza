@@ -2,8 +2,8 @@
 #
 # One-time setup:
 #   1. Sign in at https://sonarcloud.io with GitHub and import the repo.
-#   2. Create it as a monorepo under organization evertonschuster with three projects:
-#        agenza-frontend / agenza-backend / agenza-ai-services
+#   2. Create it as a monorepo under organization evertonschuster with two projects:
+#        agenza-frontend / agenza-backend
 #      (adjust the projectKey args below if you pick different keys).
 #   3. Disable "Automatic Analysis" for each project (Administration >
 #      Analysis Method) - it conflicts with CI-based analysis.
@@ -109,58 +109,5 @@ jobs:
         uses: ./.github/actions/sonar-report
         with:
           project-key: agenza-backend
-          sonar-token: ${{ secrets.SONAR_TOKEN }}
-          github-token: ${{ github.token }}
-
-  ai-services:
-    name: sonar-ai-services
-    needs: check-token
-    if: needs.check-token.outputs.has-token == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write # the Sonar report comment
-    defaults:
-      run:
-        working-directory: ai-services/assistant-service
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.14.6'
-          cache: 'pip'
-          cache-dependency-path: ai-services/assistant-service/pyproject.toml
-
-      - name: Install dependencies
-        run: pip install -e ".[dev]"
-
-      - name: Test with coverage (produces coverage.xml)
-        run: pytest --cov-report=xml
-
-      - name: Sonar analysis
-        id: sonar
-        uses: SonarSource/sonarqube-scan-action@v8
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: https://sonarcloud.io
-        with:
-          projectBaseDir: ai-services/assistant-service
-          args: >
-            -Dsonar.organization=evertonschuster
-            -Dsonar.projectKey=agenza-ai-services
-            -Dsonar.sources=app
-            -Dsonar.tests=tests
-            -Dsonar.python.coverage.reportPaths=coverage.xml
-            -Dsonar.qualitygate.wait=true
-
-      - name: Sonar report
-        if: ${{ !cancelled() && steps.sonar.conclusion != 'skipped' && steps.sonar.conclusion != '' }}
-        uses: ./.github/actions/sonar-report
-        with:
-          project-key: agenza-ai-services
           sonar-token: ${{ secrets.SONAR_TOKEN }}
           github-token: ${{ github.token }}

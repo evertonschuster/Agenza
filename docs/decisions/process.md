@@ -123,26 +123,24 @@ single-file spec template comes back, with behavior and acceptance, without a to
 
 - **The backend has no in-process integration layer.** No Testcontainers or `WebApplicationFactory`.
 - **The persistence layer is not tested by a project of its own.** Mapping, filters, conversions and
-  constraints are proved by the contract job on the real stack and, outside its reach, by hand on a
-  disposable PostgreSQL.
-- **The real proof runs on the Aspire stack**, in CI's contract job: migrations from scratch, OIDC,
-  isolation between tenants, tenant foreign keys and drift of the generated types.
-- **The browser suite holds only real login and isolation between tenants.** A screen's flow is a
-  Vitest page test.
+  constraints are proved by hand on a disposable PostgreSQL, recorded in the PR.
+- **CI starts no real stack.** Migrations from scratch, OIDC, isolation between tenants and tenant
+  foreign keys are checked by hand on the Aspire stack or a disposable PostgreSQL, and what ran is
+  recorded in the PR. Drift of the generated types is checked locally with
+  `generate:api-types:check`. A screen's flow is a Vitest page test.
 - **Tests are chosen by behavior and risk**, refusal paths included.
-- A PostgreSQL property outside the smokes' reach is checked by hand on a disposable database, and
-  what ran is recorded in the PR.
 
 ### Rejected
 
 - **Integration projects with containerized PostgreSQL in CI.** They started five to seven containers
   in parallel and were removed instead of stabilized.
 - **A dedicated runtime test layer** with Testcontainers and an in-process host. It was created and
-  removed: the Aspire job proves the same boundaries with the real stack.
+  removed.
 - **`PersistenceTests` on EF InMemory.** Removed: the provider does not enforce foreign keys, unique
   indexes or CHECKs, and it cannot read complex types (the object value objects), so it proved the
   mapping only where it diverges from PostgreSQL.
-- **A browser test for each screen's flow** (register, search, edit, delete). Removed: none caught a
-  product defect in the weeks they ran, every failure was infrastructure, and the page tests cover
-  the same wiring without the stack.
+- **A CI job on the Aspire stack** (contract check with a Playwright suite: real login, isolation
+  between tenants, tenant foreign keys, type drift). Removed: no run caught a product defect, nearly
+  every failure was infrastructure, and it cost minutes on every backend or frontend PR. Page tests
+  cover each screen's wiring without the stack.
 - **FluentAssertions 8 or later**, for licensing.

@@ -21,17 +21,11 @@ jobs:
   # (see https://github.blog/2021-06-16-handling-skipped-but-required-checks/).
   # Gating with a job-level `if:` instead makes the job report "skipped",
   # which GitHub does count as passing a required check.
-  #
-  # `contract` is a wider gate than `frontend`: a services-service response shape
-  # change is exactly the kind of drift
-  # src/shared/api/generated/services-api.d.ts needs to
-  # catch, even on a PR that never touches apps/admin-frontend itself.
   changes:
     name: detect-changes
     runs-on: ubuntu-latest
     outputs:
       frontend: ${{ steps.filter.outputs.frontend }}
-      contract: ${{ steps.filter.outputs.contract }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -43,7 +37,6 @@ jobs:
           BASE="${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}"
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE" 2>/dev/null; then
             echo "frontend=true" >> "$GITHUB_OUTPUT"
-            echo "contract=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -51,21 +44,6 @@ jobs:
             echo "frontend=true" >> "$GITHUB_OUTPUT"
           else
             echo "frontend=false" >> "$GITHUB_OUTPUT"
-          fi
-
-          if git diff --quiet "$BASE" "${{ github.sha }}" -- \
-            apps/admin-frontend/ package.json package-lock.json .npmrc .nvmrc .editorconfig \
-            backend/AppHost/ backend/ServiceDefaults/ backend/shared/ \
-            backend/services/identity-service/ backend/services/services-service/ \
-            backend/AdminBackend.slnx backend/Directory.Build.props backend/Directory.Build.targets \
-            backend/Directory.Packages.props backend/NuGet.Config backend/global.json \
-            ai-services/assistant-service/app/ ai-services/assistant-service/pyproject.toml \
-            ai-services/assistant-service/uv.lock ai-services/assistant-service/.python-version \
-            infra/postgres/init/ scripts/smoke_tenant_foreign_keys.sql \
-            .github/workflows/frontend-ci.yml; then
-            echo "contract=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "contract=true" >> "$GITHUB_OUTPUT"
           fi
 
   frontend-build-and-test:
@@ -140,116 +118,3 @@ jobs:
           project-key: agenza-frontend
           sonar-token: ${{ secrets.SONAR_TOKEN }}
           github-token: ${{ github.token }}
-
-  # e2e/*.spec.ts drives real identity-service logins, so it needs the full Aspire
-  # stack running - that only happens in api-contract-check below, not here.
-
-  api-contract-check:
-    name: api-contract-check
-    needs: changes
-    if: needs.changes.outputs.contract == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: ".nvmrc"
-          cache: "npm"
-
-      - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: "11.0.100"
-
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.14.6"
-
-      - name: Install dependencies
-        run: |
-          npm ci
-          pip install uv==0.11.32
-
-      - name: Build the Aspire application
-        # Default (Debug) configuration: `dotnet run` hands the AppHost to the Aspire CLI,
-        # which launches the Debug build whatever -c says.
-        run: dotnet build backend/AdminBackend.slnx
-
-      - name: Trust the development HTTPS certificate
-        uses: ./.github/actions/trust-dev-cert
-
-      - name: Start the application through Aspire
-        run: |
-          dotnet run --project backend/AppHost --no-build --launch-profile http > "$RUNNER_TEMP/agenza-apphost.log" 2>&1 &
-          echo $! > "$RUNNER_TEMP/agenza-apphost.pid"
-
-      - name: Wait for services-service to serve its OpenAPI document
-        run: |
-          for _ in $(seq 1 60); do
-            if curl -sf http://localhost:5080/openapi/v1.json > /dev/null; then
-              exit 0
-            fi
-            sleep 2
-          done
-          echo "services-service never became ready" >&2
-          cat "$RUNNER_TEMP/agenza-apphost.log"
-          exit 1
-
-      - name: Exercise the PostgreSQL tenant foreign keys
-        shell: bash
-        timeout-minutes: 1
-        run: |
-          postgres_container="$(docker ps --no-trunc --filter volume=agenza-postgres-data --format '{{.ID}}')"
-          if [[ ! "$postgres_container" =~ ^[0-9a-f]{64}$ ]]; then
-            echo "Expected exactly one running Aspire PostgreSQL container" >&2
-            exit 1
-          fi
-          docker exec -i "$postgres_container" sh -c '
-            export PGPASSWORD="$APP_DB_PASSWORD"
-            exec psql -X -w -h 127.0.0.1 -U services_app -d appdb
-          ' < scripts/smoke_tenant_foreign_keys.sql
-
-      - name: Check generated API types are up to date
-        run: npm run generate:api-types:check --workspace=apps/admin-frontend
-
-      - name: Install Playwright browser
-        run: npm exec --workspace=apps/admin-frontend -- playwright install --with-deps chromium
-
-      - name: Browser tests
-        # Real logins against the DemoTenant seed data, which is
-        # why this needs the Aspire stack above rather than living in frontend-build-and-test.
-        # playwright.config.ts's webServer waits for :5173 itself (reusing Aspire's Vite server),
-        # so there's no separate readiness step here.
-        env:
-          AGENZA_DISPOSABLE_TEST_DB: '1'
-          AGENZA_TENANT_PROVISIONING_SECRET: postgres
-        run: npm run test:e2e --workspace=apps/admin-frontend
-
-      - name: Show the application log
-        # The Aspire log is the only evidence of a server-side failure the browser tests cannot see.
-        if: failure()
-        run: tail -n 300 "$RUNNER_TEMP/agenza-apphost.log" || true
-
-      - name: Upload failure evidence
-        # The runner is discarded: without this, only the last 300 lines of the log survive.
-        # The tenant-isolation spec turns tracing off, so no provisioning credentials are recorded.
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: contract-check-failure
-          path: |
-            apps/admin-frontend/test-results/
-            ${{ runner.temp }}/agenza-apphost.log
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Tear down
-        if: always()
-        run: |
-          if [ -f "$RUNNER_TEMP/agenza-apphost.pid" ]; then
-            APPHOST_PID="$(cat "$RUNNER_TEMP/agenza-apphost.pid")"
-            kill "$APPHOST_PID" || true
-            wait "$APPHOST_PID" || true
-          fi

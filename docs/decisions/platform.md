@@ -6,7 +6,7 @@
 
 - **Services aggregated by context.** Each service is a small monolith for one business context:
   `identity-service` handles authentication, tenants and users; `services-service` is the business
-  context model with per-tenant data; `assistant-service` (Python) is the AI. A new capability that
+  context model with per-tenant data. A new capability that
   fits an existing context is a folder in that service. Splitting a context out needs a real
   divergence in scale, owner or release, and is a new decision.
 - **One PostgreSQL, one schema per service.** Each service has its own schema, its migrations history
@@ -18,7 +18,7 @@
 - **Our own OIDC provider.** `identity-service` is the authority, with OpenIddict and ASP.NET Identity:
   Authorization Code + PKCE for the SPA and client credentials with per-audience scopes for M2M. The
   access token is a signed, unencrypted JWT, so any stack can validate it through JWKS.
-- **Aspire is the only orchestrator**, locally and in CI's contract job. There is no Docker in the
+- **Aspire is the only orchestrator**, locally. There is no Docker in the
   frontend and no second orchestration graph.
 
 Shape details: [backend/docs/ARCHITECTURE.md](../../backend/docs/ARCHITECTURE.md) §1.
@@ -60,8 +60,6 @@ data ownership verifiable by the database without multiplying instances.
   is who goes into the audit columns.
 - **Frontend:** the header comes from the session token, never from a URL, a query or a loose value
   in `localStorage`. The HTTP client fails closed without a token or tenant.
-- **AI services:** a tenant-owned endpoint requires a JWT with `tenant_id` and the same value in the
-  header, validated by a single `TenantContext` dependency.
 
 Automated proof: the real smokes on Aspire
 ([process.md](process.md), "Tests and verification"). Review checklist: the
@@ -83,7 +81,7 @@ database, not depend on every handler remembering it.
   claim would be renamed without warning.
 - **Tenant in the route or query.**
 
-## Authentication, session and AI delegation
+## Authentication and session
 
 ### Decision
 
@@ -92,8 +90,6 @@ database, not depend on every handler remembering it.
   meaningful way.
 - **Switching identity requires a new login.** If `sub` or the tenant changes on a renewal, the
   session is cleared entirely and stays blocked until an explicit login.
-- **AI delegation:** the AI services receive the user's token and the tenant from the header
-  validated against the claim, as in Multi-tenancy.
 
 ### Rejected
 
