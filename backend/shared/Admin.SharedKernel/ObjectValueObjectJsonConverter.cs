@@ -136,7 +136,7 @@ internal sealed class ObjectValueObjectJsonConverter<T> : JsonConverter<T>
             }
         }
 
-        private string Explain(JsonException exception)
+        private static string Explain(JsonException exception)
         {
             var kind = Nullable.GetUnderlyingType(typeof(TParameter)) ?? typeof(TParameter);
 
