@@ -230,9 +230,21 @@ public class DatabaseSeeder : IHostedService
             return;
         }
 
+        Guid? demoTenantId = null;
+        if (_configuration["DemoTenant:Id"] is { Length: > 0 } rawDemoTenantId)
+        {
+            if (!Guid.TryParse(rawDemoTenantId, out var parsedDemoTenantId))
+            {
+                _logger.LogWarning("Demo tenant seeding skipped: 'DemoTenant:Id' is not a valid GUID.");
+                return;
+            }
+
+            demoTenantId = parsedDemoTenantId;
+        }
+
         var dispatcher = services.GetRequiredService<IDispatcher>();
         var result = await dispatcher.Send(
-            new ProvisionTenantCommand(demoTenantName, demoOwnerEmail, demoOwnerPassword),
+            new ProvisionTenantCommand(demoTenantName, demoOwnerEmail, demoOwnerPassword, demoTenantId),
             cancellationToken);
 
         if (result.IsFailure)

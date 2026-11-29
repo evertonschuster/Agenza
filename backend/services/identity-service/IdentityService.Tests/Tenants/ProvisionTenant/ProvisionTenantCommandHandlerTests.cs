@@ -54,6 +54,32 @@ public class ProvisionTenantCommandHandlerTests
     }
 
     [Fact]
+    public async Task Handle_ComIdDoTenantInformado_UsaOIdInformado()
+    {
+        var tenantId = Guid.Parse("0198a000-0000-7000-8000-000000000001");
+        var tenantRepository = Substitute.For<ITenantRepository>();
+        tenantRepository.AddAsync(Arg.Any<Tenant>(), Arg.Any<CancellationToken>()).Returns(true);
+        var userAccountService = Substitute.For<IUserAccountService>();
+        userAccountService
+            .CreateOwnerAsync(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(Result.Success(new UserAccountResult(Guid.NewGuid(), "owner@demo.local")));
+        var handler = new ProvisionTenantCommandHandler(
+            tenantRepository,
+            userAccountService,
+            CreatePassthroughUnitOfWork());
+
+        var result = await handler.Handle(
+            new ProvisionTenantCommand("Demo Business", "owner@demo.local", "Passw0rd!", tenantId),
+            CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.TenantId.Should().Be(tenantId);
+        await tenantRepository.Received(1).AddAsync(
+            Arg.Is<Tenant>(tenant => tenant != null && tenant.Id == tenantId),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task Handle_WhenOwnerCreationFails_ReturnsTheFailure()
     {
         var tenantRepository = Substitute.For<ITenantRepository>();

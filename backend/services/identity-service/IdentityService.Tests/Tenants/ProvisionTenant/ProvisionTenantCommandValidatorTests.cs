@@ -39,4 +39,13 @@ public class ProvisionTenantCommandValidatorTests
 
         result.IsValid.Should().BeFalse();
     }
+
+    [Fact]
+    public void Validate_ComIdDoTenantVazio_Falha()
+    {
+        var result = _validator.Validate(
+            new ProvisionTenantCommand("Demo Business", "owner@demo.local", "Passw0rd!", Guid.Empty));
+
+        result.IsValid.Should().BeFalse();
+    }
 }
