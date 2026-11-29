@@ -30,7 +30,9 @@ errors).
 - **Validators with a repository for cross-aggregate rules**, with an anemic domain. It was tried and
   reverted: it hid I/O in validation and took the invariants out of the domain.
 - **A loader shared between handlers.** It becomes an orchestration
-  layer each feature tends to fatten; the repository already is that boundary.
+  layer each feature tends to fatten; the repository already is that boundary. A lookup that
+  several handlers repeat is an extension on the repository port, with no state and no order
+  between aggregates (`ServiceReferenceExtensions`).
 - **Business exceptions and monadic helpers over `Result`.**
 - **Messages derived from the database constraint's name.** The specific answer comes from the
   handler's pre-checks; a retry goes through them.
