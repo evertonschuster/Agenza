@@ -30,6 +30,7 @@ public static class MvcBuilderExtensions
             messages.SetUnknownValueIsInvalidAccessor(_ => InvalidValue);
             messages.SetNonPropertyUnknownValueIsInvalidAccessor(() => InvalidValue);
             messages.SetValueIsInvalidAccessor(_ => InvalidValue);
+            messages.SetValueMustNotBeNullAccessor(_ => InvalidValue);
             messages.SetValueMustBeANumberAccessor(_ => "Informe um número.");
             messages.SetNonPropertyValueMustBeANumberAccessor(() => "Informe um número.");
             messages.SetMissingRequestBodyRequiredValueAccessor(() => "O corpo da requisição é obrigatório.");

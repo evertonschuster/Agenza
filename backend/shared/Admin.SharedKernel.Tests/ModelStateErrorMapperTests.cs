@@ -185,6 +185,7 @@ public class ModelStateErrorMapperTests
 
         messages.AttemptedValueIsInvalidAccessor("abc", "Page").Should().Be("Valor inválido.");
         messages.ValueMustBeANumberAccessor("Page").Should().Be("Informe um número.");
+        messages.ValueMustNotBeNullAccessor("Page").Should().Be("Valor inválido.");
         messages.MissingRequestBodyRequiredValueAccessor().Should().Be("O corpo da requisição é obrigatório.");
     }
 }
