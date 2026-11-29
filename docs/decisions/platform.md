@@ -60,8 +60,6 @@ data ownership verifiable by the database without multiplying instances.
   is who goes into the audit columns.
 - **Frontend:** the header comes from the session token, never from a URL, a query or a loose value
   in `localStorage`. The HTTP client fails closed without a token or tenant.
-- **AI services:** a tenant-owned endpoint requires a JWT with `tenant_id` and the same value in the
-  header, validated by a single `TenantContext` dependency.
 
 Automated proof: the real smokes on Aspire
 ([process.md](process.md), "Tests and verification"). Review checklist: the
@@ -83,7 +81,7 @@ database, not depend on every handler remembering it.
   claim would be renamed without warning.
 - **Tenant in the route or query.**
 
-## Authentication, session and AI delegation
+## Authentication and session
 
 ### Decision
 
@@ -92,8 +90,6 @@ database, not depend on every handler remembering it.
   meaningful way.
 - **Switching identity requires a new login.** If `sub` or the tenant changes on a renewal, the
   session is cleared entirely and stays blocked until an explicit login.
-- **AI delegation:** the AI services receive the user's token and the tenant from the header
-  validated against the claim, as in Multi-tenancy.
 
 ### Rejected
 

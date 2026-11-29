@@ -71,7 +71,7 @@ Each workflow in [.github/workflows](../.github/workflows/) states its own trigg
 frontend and backend CI, CodeQL, SonarQube Cloud and the documentation check
 (`npm run check:docs`).
 
-Dependabot opens grouped PRs for npm, NuGet, pip and the workflows' actions on the schedule in
+Dependabot opens grouped PRs for npm, NuGet and the workflows' actions on the schedule in
 [dependabot.yml](../.github/dependabot.yml).
 
 ### What coverage measures

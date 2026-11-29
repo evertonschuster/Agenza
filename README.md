@@ -11,7 +11,7 @@ From the repository root, with Docker running:
 dotnet run --project backend/AppHost --launch-profile http
 ```
 
-Aspire starts PostgreSQL, the .NET services, the AI service and the frontend, and prints its
+Aspire starts PostgreSQL, the .NET services and the frontend, and prints its
 dashboard URL. Prerequisites, ports, the database client and the quality gates are in
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md); the demo login is in the
 [frontend README](apps/admin-frontend/README.md).
