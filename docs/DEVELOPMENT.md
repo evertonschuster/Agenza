@@ -84,7 +84,8 @@ Dependabot opens grouped PRs for npm, NuGet and the workflows' actions on the sc
   are excluded from each service's number, so one cannot hide behind the other. Sonar's
   `sonar.coverage.exclusions` (in [sonar.yml](../.github/workflows/sonar.yml)) leaves Domain,
   Application and those shared projects, so its new-code coverage condition does not fail on layers
-  with no automated test.
+  with no automated test. `sonar.exclusions` drops EF-generated `Migrations` from the analysis
+  itself, so their names do not raise style issues.
   The persistence layer has no automated test project
   ([decisions/process.md](decisions/process.md), [decisions/backend.md](decisions/backend.md)).
   There is no Testcontainers or
