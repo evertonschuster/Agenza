@@ -63,7 +63,7 @@ public sealed class ListServicesQueryHandler : IQueryHandler<ListServicesQuery, 
         Category? category = null;
         if (service.CategoryId is { } categoryId)
         {
-            category = categoriesById[categoryId];
+            categoriesById.TryGetValue(categoryId, out category);
         }
 
         var tags = new List<Tag>();

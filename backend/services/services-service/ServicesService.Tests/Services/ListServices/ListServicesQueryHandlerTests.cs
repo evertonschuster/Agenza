@@ -62,6 +62,21 @@ public class ListServicesQueryHandlerTests
     }
 
     [Fact]
+    public async Task Handle_ComCategoriaQueNaoExisteMais_DevolveOServicoSemCategoria()
+    {
+        var handler = CreateHandler(out var serviceRepository);
+        var service = NewService("Haircut", Guid.NewGuid(), 1);
+        Returns(serviceRepository, [service], 1);
+        _categoryRepository.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(new List<Category>());
+
+        var result = await handler.Handle(new ListServicesQuery(), CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Items.Single().CategoryName.Should().BeNull();
+    }
+
+    [Fact]
     public async Task Handle_ComEtiquetaQueNaoExisteMais_DevolveOServicoSemEla()
     {
         var handler = CreateHandler(out var serviceRepository);
