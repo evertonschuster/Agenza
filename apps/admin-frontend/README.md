@@ -49,16 +49,15 @@ means aligning the AppHost, `loadEnv` and the client registration in identity-se
 
 Run them in this app's folder; [package.json](package.json) is the executable list.
 
-| Command                            | Purpose                                         |
-| ---------------------------------- | ----------------------------------------------- |
-| `npm run dev`                      | Vite, with the injected environment             |
-| `npm run build`                    | TypeScript and production build                 |
-| `npm run lint`                     | ESLint                                          |
-| `npm run format` / `format:check`  | Prettier                                        |
-| `npm run test`                     | Vitest                                          |
-| `npm run test:coverage`            | Vitest with the coverage gates                  |
-| `npm run generate:api-types`       | OpenAPI types from the running services-service |
-| `npm run generate:api-types:check` | Temporary regeneration and comparison of types  |
+| Command                           | Purpose                                         |
+| --------------------------------- | ----------------------------------------------- |
+| `npm run dev`                     | Vite, with the injected environment             |
+| `npm run build`                   | TypeScript and production build                 |
+| `npm run lint`                    | ESLint                                          |
+| `npm run format` / `format:check` | Prettier                                        |
+| `npm run test`                    | Vitest                                          |
+| `npm run test:coverage`           | Vitest with the coverage gates                  |
+| `npm run generate:api-types`      | OpenAPI types from the running services-service |
 
 To reproduce the static and component validation:
 

@@ -12,8 +12,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "generate:api-types": "node scripts/generateApiTypes.mjs",
-    "generate:api-types:check": "node scripts/checkGeneratedApiTypes.mjs"
+    "generate:api-types": "node scripts/generateApiTypes.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

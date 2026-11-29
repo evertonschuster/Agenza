@@ -188,8 +188,8 @@ a diverging local filter in each form.
 ## 7. Verification and maintenance
 
 The [contract skill](../.claude/skills/agenza-api-contract/SKILL.md), "Regenerate a changed
-contract", covers type generation and the drift check; the drift check does not exercise every
-operation, message or empty answer and does not replace the consumer's tests.
+contract", covers type generation; the generated diff does not exercise every operation, message or empty
+answer and does not replace the consumer's tests.
 
 When changing a convention, check the matching code, configuration and tests and update the affected
 source. Record manual runs in the PR, with disposable data and environment; do not turn an

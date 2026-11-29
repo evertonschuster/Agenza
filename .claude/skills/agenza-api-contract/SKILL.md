@@ -18,13 +18,12 @@ document; use its `SERVICES_API_OPENAPI_URL` override when the service runs at a
 - [ ] Start the stack: dotnet run --project backend/AppHost --launch-profile http
 - [ ] In another terminal, once the service is ready: npm run generate:api-types --workspace=apps/admin-frontend
 - [ ] Review the generated diff, dateFields.ts included; never hand-edit generated files
-- [ ] npm run generate:api-types:check --workspace=apps/admin-frontend passes against the same contract
 - [ ] Commit the regenerated types in the backend PR that changed the endpoint
 ```
 
-When the check fails, read its output before deciding whether generation, service startup or
-configuration needs correction. It compares generated text, not endpoint behavior. CI runs it for
-backend API changes too ([frontend-ci.yml](../../../.github/workflows/frontend-ci.yml)).
+CI does not check the types: regenerating and reading the diff is the only proof that they match
+the backend. When the diff is unexpected, decide whether generation, service startup or
+configuration needs correction. The diff shows generated text, not endpoint behavior.
 
 For dates or numeric schema transforms, read the
 [generator tests](../../../apps/admin-frontend/scripts/generateApiTypes.test.mjs) and

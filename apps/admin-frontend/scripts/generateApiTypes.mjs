@@ -4,12 +4,11 @@ import path from 'node:path';
 import openapiTS, { astToString } from 'openapi-typescript';
 import prettier from 'prettier';
 import ts from 'typescript';
-import { normalizeClientStatusContract } from './clientStatusContractCompatibility.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const GENERATED_DIR = path.join(__dirname, '..', 'src', 'shared', 'api', 'generated');
-export const TYPES_PATH = path.join(GENERATED_DIR, 'services-api.d.ts');
-export const DATE_FIELDS_PATH = path.join(GENERATED_DIR, 'dateFields.ts');
+const TYPES_PATH = path.join(GENERATED_DIR, 'services-api.d.ts');
+const DATE_FIELDS_PATH = path.join(GENERATED_DIR, 'dateFields.ts');
 const OPENAPI_URL = process.env.SERVICES_API_OPENAPI_URL ?? 'http://localhost:5080/openapi/v1.json';
 
 const HTTP_METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'];
@@ -184,27 +183,26 @@ export async function typesFromDocument(openApiDocument) {
   return { types: astToString(ast), dateFields: dateFieldNames(document, parameterSchemas) };
 }
 
-function bannerFor(source) {
-  return (
-    '/**\n' +
-    ' * GENERATED FILE — do not hand-edit. Regenerate with `npm run generate:api-types`.\n' +
-    ' * Source: ' +
-    source +
-    '\n' +
-    ' */\n\n'
-  );
-}
+const BANNER =
+  '/**\n' +
+  ' * GENERATED FILE — do not hand-edit. Regenerate with `npm run generate:api-types`.\n' +
+  ' * Source: the OpenAPI document of services-service.\n' +
+  ' */\n\n';
 
-export async function generate() {
-  const document = await fetch(new URL(OPENAPI_URL)).then((response) => response.json());
+async function generate() {
+  const response = await fetch(new URL(OPENAPI_URL), { signal: AbortSignal.timeout(10_000) });
+  if (!response.ok) {
+    throw new Error(`${OPENAPI_URL} answered ${response.status}; expected the OpenAPI document.`);
+  }
+  const document = await response.json();
   const { types, dateFields } = await typesFromDocument(document);
   const prettierConfig = (await prettier.resolveConfig(__dirname)) ?? {};
   const format = (code) => prettier.format(code, { ...prettierConfig, parser: 'typescript' });
   const dateFieldsCode = `export const DATE_FIELDS: ReadonlySet<string> = new Set(${JSON.stringify(dateFields)});\n`;
 
   return {
-    [TYPES_PATH]: bannerFor(OPENAPI_URL) + normalizeClientStatusContract(await format(types)),
-    [DATE_FIELDS_PATH]: bannerFor(OPENAPI_URL) + (await format(dateFieldsCode)),
+    [TYPES_PATH]: BANNER + (await format(types)),
+    [DATE_FIELDS_PATH]: BANNER + (await format(dateFieldsCode)),
   };
 }
 
