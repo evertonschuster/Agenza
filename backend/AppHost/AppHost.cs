@@ -9,9 +9,6 @@ var developmentPassword = builder.AddParameter(
     "postgres",
     secret: true);
 
-// Single source for the fixed dev tenant: the identity seed creates it and the API docs prefill X-Tenant-Id with it.
-const string DemoTenantId = "0198a000-0000-7000-8000-000000000001";
-
 var postgres = builder.AddPostgres("postgres", password: developmentPassword)
     .WithHostPort(5432)
     .WithEnvironment("POSTGRES_DB", "appdb")
@@ -42,7 +39,6 @@ var identityService = builder.AddDotnetProject(
     .WithHttpsEndpoint(port: 7081, name: "https")
     .WithReference(identityDatabase, connectionName: "Default")
     .WithEnvironment("IdentityClients__TenantProvisioning__Secret", developmentPassword)
-    .WithEnvironment("DemoTenant__Id", DemoTenantId)
     .WaitFor(appdb);
 
 var servicesService = builder.AddDotnetProject(
@@ -52,7 +48,6 @@ var servicesService = builder.AddDotnetProject(
     .WithHttpEndpoint(port: 5080, name: "http")
     .WithReference(servicesDatabase, connectionName: "Default")
     .WithReference(identityService)
-    .WithEnvironment("DemoTenant__Id", DemoTenantId)
     .WaitFor(identityService);
 
 builder.AddDotnetProject(
