@@ -38,11 +38,7 @@ public class TagRepository : RepositoryBase<Tag>, ITagRepository
 
     public Task UpdateAsync(Tag tag, CancellationToken cancellationToken)
     {
-        var entry = DbContext.Entry(tag);
-        entry.State = EntityState.Modified;
-        entry.Property("DeletedAt").IsModified = false;
-        entry.Property("DeletedBy").IsModified = false;
-
+        DbContext.Entry(tag).State = EntityState.Modified;
         return Task.CompletedTask;
     }
 
