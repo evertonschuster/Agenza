@@ -3,7 +3,7 @@ namespace ServicesService.Tests;
 public class ServiceStatusTests
 {
     private static Service NewService() =>
-        Service.Create(Guid.NewGuid(), 1, new ServiceData("Limpeza", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, ServicePricing.Create(120m, 10m).Value, null, ServiceModality.InPersonOnly)).Value;
+        Service.Create(Guid.NewGuid(), 1, new ServiceData("Limpeza", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(120m, 10m).Value, null, ServiceModality.InPersonOnly)).Value;
 
     [Fact]
     public void Criar_ComecaDisponivelParaAgendamento()
@@ -77,7 +77,7 @@ public class ServiceStatusTests
         var service = NewService();
         service.Inactivate();
 
-        var result = service.Update(new ServiceData("Limpeza 2", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, ServicePricing.Create(130m, 10m).Value, null, ServiceModality.InPersonOnly, null, null));
+        var result = service.Update(new ServiceData("Limpeza 2", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(130m, 10m).Value, null, ServiceModality.InPersonOnly, null, null));
 
         result.IsSuccess.Should().BeTrue();
         service.Status.Should().Be(ServiceStatus.Inactive);

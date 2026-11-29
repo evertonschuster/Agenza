@@ -443,7 +443,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                             .HasColumnType("boolean");
                     });
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "Pricing", "ServicesService.Domain.Entities.Service.Pricing#ServicePricing", b1 =>
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Pricing", "ServicesService.Domain.Entities.Service.Pricing#Pricing", b1 =>
                     {
                         b1.IsRequired();
 

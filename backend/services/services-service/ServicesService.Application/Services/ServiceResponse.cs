@@ -9,7 +9,7 @@ public sealed record ServiceResponse(
     string? Description,
     ServiceDuration Duration,
     ScheduleBuffer ScheduleBuffer,
-    ServicePricing Pricing,
+    Pricing Pricing,
     Guid? CategoryId,
     string? CategoryName,
     IReadOnlyList<TagSummary> Tags,

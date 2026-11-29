@@ -5,7 +5,7 @@ public sealed record ServiceData(
     string? Description,
     ServiceDuration Duration,
     ScheduleBuffer ScheduleBuffer,
-    ServicePricing Pricing,
+    Pricing Pricing,
     Guid? CategoryId,
     ServiceModality Modality,
     string? PatientInstructions = null,

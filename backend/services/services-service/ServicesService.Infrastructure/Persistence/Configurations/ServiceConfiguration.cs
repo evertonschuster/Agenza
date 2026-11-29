@@ -21,7 +21,7 @@ public class ServiceConfiguration : IEntityTypeConfiguration<Service>
                     $"\"ScheduleBuffer_BeforeMinutes\" BETWEEN 0 AND {ScheduleBuffer.MaxMinutes} AND \"ScheduleBuffer_AfterMinutes\" BETWEEN 0 AND {ScheduleBuffer.MaxMinutes} AND \"Duration_MaxMinutes\" + \"ScheduleBuffer_BeforeMinutes\" + \"ScheduleBuffer_AfterMinutes\" <= {ServiceDuration.MaxAllowedMinutes}");
                 table.HasCheckConstraint(
                     "CK_Services_Pricing",
-                    FormattableString.Invariant($"\"Pricing_Price\" BETWEEN 0 AND {ServicePricing.MaxPrice} AND \"Pricing_MaxDiscountPercentage\" BETWEEN 0 AND {ServicePricing.MaxDiscountLimit}"));
+                    FormattableString.Invariant($"\"Pricing_Price\" BETWEEN 0 AND {Pricing.MaxPrice} AND \"Pricing_MaxDiscountPercentage\" BETWEEN 0 AND {Pricing.MaxDiscountLimit}"));
                 table.HasCheckConstraint("CK_Services_Modality", "\"Modality_AttendsInPerson\" OR \"Modality_AttendsOnline\"");
             });
         builder.HasKey(s => s.Id);

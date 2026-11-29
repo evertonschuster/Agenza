@@ -50,7 +50,7 @@ public class Service : TenantOwnedEntity
     public string? Description { get; private set; }
     public ServiceDuration Duration { get; private set; }
     public ScheduleBuffer ScheduleBuffer { get; private set; }
-    public ServicePricing Pricing { get; private set; }
+    public Pricing Pricing { get; private set; }
     public ServiceModality Modality { get; private set; }
     public string? PatientInstructions { get; private set; }
     // Only a suggestion for the patient and the team; null is a standalone service.

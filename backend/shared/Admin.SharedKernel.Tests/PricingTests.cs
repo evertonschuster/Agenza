@@ -1,11 +1,11 @@
-namespace ServicesService.Tests;
+namespace Admin.SharedKernel.Tests;
 
-public class ServicePricingTests
+public class PricingTests
 {
     [Fact]
     public void Create_ComPrecoEDesconto_GuardaOsDois()
     {
-        var result = ServicePricing.Create(200m, 15m);
+        var result = Pricing.Create(200m, 15m);
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Price.Should().Be(200m);
@@ -15,7 +15,7 @@ public class ServicePricingTests
     [Fact]
     public void Create_SemDesconto_NaoPermiteDesconto()
     {
-        var result = ServicePricing.Create(200m);
+        var result = Pricing.Create(200m);
 
         result.Value.MaxDiscountPercentage.Should().Be(0m);
         result.Value.AllowsDiscount(1m).Should().BeFalse();
@@ -24,10 +24,10 @@ public class ServicePricingTests
     [Fact]
     public void Create_SemPreco_PedeOPreco()
     {
-        var result = ServicePricing.Create(null, 10m);
+        var result = Pricing.Create(null, 10m);
 
         result.IsFailure.Should().BeTrue();
-        result.Error.Should().Be(ServicePricing.PriceRequired);
+        result.Error.Should().Be(Pricing.PriceRequired);
     }
 
     [Theory]
@@ -37,13 +37,13 @@ public class ServicePricingTests
     [InlineData("99999999.99")]
     public void Create_ComPrecoValido_Passa(string price)
     {
-        ServicePricing.Create(decimal.Parse(price, System.Globalization.CultureInfo.InvariantCulture)).IsSuccess.Should().BeTrue();
+        Pricing.Create(decimal.Parse(price, System.Globalization.CultureInfo.InvariantCulture)).IsSuccess.Should().BeTrue();
     }
 
     [Fact]
     public void Create_ComPrecoNegativo_Falha()
     {
-        ServicePricing.Create(-0.01m).Error.Should().Be(ServicePricing.PriceNegative);
+        Pricing.Create(-0.01m).Error.Should().Be(Pricing.PriceNegative);
     }
 
     [Theory]
@@ -53,7 +53,7 @@ public class ServicePricingTests
     {
         var amount = decimal.Parse(price, System.Globalization.CultureInfo.InvariantCulture);
 
-        ServicePricing.Create(amount).Error.Should().Be(ServicePricing.PriceTooPrecise);
+        Pricing.Create(amount).Error.Should().Be(Pricing.PriceTooPrecise);
     }
 
     [Theory]
@@ -64,7 +64,7 @@ public class ServicePricingTests
     {
         var percentage = decimal.Parse(discount, System.Globalization.CultureInfo.InvariantCulture);
 
-        ServicePricing.Create(100m, percentage).IsSuccess.Should().BeTrue();
+        Pricing.Create(100m, percentage).IsSuccess.Should().BeTrue();
     }
 
     [Theory]
@@ -74,13 +74,13 @@ public class ServicePricingTests
     {
         var percentage = decimal.Parse(discount, System.Globalization.CultureInfo.InvariantCulture);
 
-        ServicePricing.Create(100m, percentage).Error.Should().Be(ServicePricing.DiscountOutOfRange);
+        Pricing.Create(100m, percentage).Error.Should().Be(Pricing.DiscountOutOfRange);
     }
 
     [Fact]
     public void Create_ComDescontoComCasasAMais_Falha()
     {
-        ServicePricing.Create(100m, 99.999m).Error.Should().Be(ServicePricing.DiscountTooPrecise);
+        Pricing.Create(100m, 99.999m).Error.Should().Be(Pricing.DiscountTooPrecise);
     }
 
     [Theory]
@@ -92,7 +92,7 @@ public class ServicePricingTests
     public void MinimumPrice_DescontaOMaximoEArredondaEmCentavos(string price, string discount, string expected)
     {
         var culture = System.Globalization.CultureInfo.InvariantCulture;
-        var pricing = ServicePricing.Create(decimal.Parse(price, culture), decimal.Parse(discount, culture)).Value;
+        var pricing = Pricing.Create(decimal.Parse(price, culture), decimal.Parse(discount, culture)).Value;
 
         pricing.MinimumPrice.Should().Be(decimal.Parse(expected, culture));
     }
@@ -104,6 +104,6 @@ public class ServicePricingTests
     [InlineData(-1, false)]
     public void AllowsDiscount_AceitaAteODescontoMaximo(double percentage, bool expected)
     {
-        ServicePricing.Create(200m, 15m).Value.AllowsDiscount((decimal)percentage).Should().Be(expected);
+        Pricing.Create(200m, 15m).Value.AllowsDiscount((decimal)percentage).Should().Be(expected);
     }
 }

@@ -85,11 +85,12 @@ errors).
   preparo" (`BeforeMinutes`) and the "intervalo" (`AfterMinutes`), which only block the
   professional's schedule. Both are object value objects, persisted as complex types, so the wire
   keeps them apart (`duration`, `scheduleBuffer`) and a patient-facing answer omits the second one.
-- **One value object for pricing.** `ServicePricing` holds the price and the largest discount the
-  owner allows ("precificação"), because what matters about them crosses both: the minimum price and
-  whether a discount is allowed. Its `Create` owns the scale (two decimals), the price ceiling and
-  the 0 to 100 range; `MinimumPrice` rounds to whole centavos, away from zero, so no consumer picks
-  its own rounding.
+- **One value object for pricing.** `Pricing` holds the price and the largest discount the owner
+  allows ("precificação"), because what matters about them crosses both: the minimum price and
+  whether a discount is allowed. It lives in `Admin.SharedKernel.ValueObjects` because any context
+  that sells something needs the same rule; its messages name no entity. Its `Create` owns the scale
+  (two decimals), the price ceiling and the 0 to 100 range; `MinimumPrice` rounds to whole centavos,
+  away from zero, so no consumer picks its own rounding.
 - **The rule that crosses them lives in `Service`**: the maximum duration plus both buffers does not
   exceed one day, with the named error `Service.BlockedTimeTooLong`. No value object holds a rule
   about another one.
@@ -98,7 +99,7 @@ errors).
 - **A missing optional part on an edit clears it**, as in the rest of the API: `PUT` replaces the
   record.
 - **Identifiers are English, one per concept, with no synonyms**: preço mínimo is
-  `ServicePricing.MinimumPrice`, desconto máximo is `MaxDiscountPercentage`, preparo is `BeforeMinutes`,
+  `Pricing.MinimumPrice`, desconto máximo is `MaxDiscountPercentage`, preparo is `BeforeMinutes`,
   intervalo is `AfterMinutes`, "indisponível para agendamento" is `ServiceStatus.Inactive`, orientações
   ao paciente is `PatientInstructions`, retorno sugerido is `ReturnSuggestionDays`.
 

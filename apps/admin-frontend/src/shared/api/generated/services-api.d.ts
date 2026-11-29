@@ -2288,7 +2288,7 @@ export interface components {
       /** @description Duração do atendimento que o paciente vê: mínima, padrão e máxima, em minutos. */
       duration: components['schemas']['ServiceDuration'];
       /** @description Preço do serviço e desconto máximo permitido, em reais e em porcentagem, com até 2 casas decimais. O desconto máximo ausente ou null significa sem desconto. */
-      pricing: components['schemas']['ServicePricing'];
+      pricing: components['schemas']['Pricing'];
       /** Format: uuid */
       categoryId: null | string;
       tagIds: null | string[];
@@ -2359,6 +2359,12 @@ export interface components {
       /** Format: int32 */
       pageSize: number;
     };
+    Pricing: {
+      /** Format: double */
+      price: number;
+      /** Format: double */
+      maxDiscountPercentage?: number;
+    };
     ReferenceContactInput: {
       /** @description Nome da pessoa de referência, de 2 a 150 caracteres. */
       name: string;
@@ -2395,12 +2401,6 @@ export interface components {
       attendsInPerson: boolean;
       attendsOnline: boolean;
     };
-    ServicePricing: {
-      /** Format: double */
-      price: number;
-      /** Format: double */
-      maxDiscountPercentage?: number;
-    };
     ServiceResponse: {
       /** Format: uuid */
       id: string;
@@ -2410,7 +2410,7 @@ export interface components {
       description: null | string;
       duration: components['schemas']['ServiceDuration'];
       scheduleBuffer: components['schemas']['ScheduleBuffer'];
-      pricing: components['schemas']['ServicePricing'];
+      pricing: components['schemas']['Pricing'];
       /** Format: uuid */
       categoryId: null | string;
       categoryName: null | string;
@@ -2497,7 +2497,7 @@ export interface components {
       /** @description Duração do atendimento que o paciente vê: mínima, padrão e máxima, em minutos. */
       duration: components['schemas']['ServiceDuration'];
       /** @description Preço do serviço e desconto máximo permitido, em reais e em porcentagem, com até 2 casas decimais. O desconto máximo ausente ou null significa sem desconto. */
-      pricing: components['schemas']['ServicePricing'];
+      pricing: components['schemas']['Pricing'];
       /** Format: uuid */
       categoryId: null | string;
       tagIds: null | string[];

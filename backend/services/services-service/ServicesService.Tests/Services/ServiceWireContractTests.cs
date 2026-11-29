@@ -78,7 +78,7 @@ public class ServiceWireContractTests
     [Fact]
     public void Resposta_SerializaDuracaoEPreparoEIntervaloComoObjetos()
     {
-        var service = Service.Create(Guid.NewGuid(), 1, new ServiceData("Consulta", null, ServiceDuration.Create(30, 50, 60).Value, ScheduleBuffer.Create(10, 5).Value, ServicePricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly)).Value;
+        var service = Service.Create(Guid.NewGuid(), 1, new ServiceData("Consulta", null, ServiceDuration.Create(30, 50, 60).Value, ScheduleBuffer.Create(10, 5).Value, Pricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly)).Value;
 
         var json = JsonSerializer.SerializeToElement(ServiceResponse.FromService(service), Options);
 

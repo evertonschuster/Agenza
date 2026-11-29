@@ -8,7 +8,7 @@ public class UpdateServiceCommandValidatorTests
     private readonly Guid _serviceId = Guid.NewGuid();
 
     private UpdateServiceCommand ValidCommand() =>
-        new(_serviceId, "Haircut", "Note", ServiceDuration.Create(15, 30, 60).Value, ServicePricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly);
+        new(_serviceId, "Haircut", "Note", ServiceDuration.Create(15, 30, 60).Value, Pricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly);
 
     [Fact]
     public async Task Validate_WithValidCommand_Passes()

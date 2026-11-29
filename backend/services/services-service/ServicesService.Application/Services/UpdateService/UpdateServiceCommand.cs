@@ -10,7 +10,7 @@ public sealed record UpdateServiceCommand(
     [property: Description("Duração do atendimento que o paciente vê: mínima, padrão e máxima, em minutos.")]
     ServiceDuration Duration,
     [property: Description("Preço do serviço e desconto máximo permitido, em reais e em porcentagem, com até 2 casas decimais. O desconto máximo ausente ou null significa sem desconto.")]
-    ServicePricing Pricing,
+    Pricing Pricing,
     Guid? CategoryId,
     IReadOnlyList<Guid>? TagIds,
     ServiceModality Modality,

@@ -163,7 +163,8 @@ is a plain enum held as `IReadOnlySet<TEnum>`: the entity keeps its own copy and
 set and a non-member with named errors, in `Create` and in every behaviour that replaces the set.
 
 **Shared value objects** live in `Admin.SharedKernel.ValueObjects` when the value has a format and
-no business context (CPF, full name, phone, e-mail, birth date, administrative notes); adding one
+no business context (CPF, full name, phone, e-mail, birth date, administrative notes) or a rule
+every context reuses unchanged (`Pricing`: a price and its largest discount); adding one
 follows the backend-slice skill's
 [value objects](../../.claude/skills/agenza-backend-slice/references/value-objects.md).
 

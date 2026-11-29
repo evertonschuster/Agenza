@@ -7,7 +7,7 @@ public class CreateServiceCommandValidatorTests
     private readonly CreateServiceCommandValidator _validator = new();
 
     private static CreateServiceCommand ValidCommand() =>
-        new("Haircut", "Note", ServiceDuration.Create(15, 30, 60).Value, ServicePricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly);
+        new("Haircut", "Note", ServiceDuration.Create(15, 30, 60).Value, Pricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly);
 
     [Fact]
     public async Task Validate_WithValidCommand_Passes()

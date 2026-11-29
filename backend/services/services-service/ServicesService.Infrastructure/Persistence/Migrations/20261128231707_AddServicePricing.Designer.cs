@@ -441,7 +441,7 @@ partial class _20261128231707_AddServicePricing
                             .HasColumnType("boolean");
                     });
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "Pricing", "ServicesService.Domain.Entities.Service.Pricing#ServicePricing", b1 =>
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Pricing", "ServicesService.Domain.Entities.Service.Pricing#Pricing", b1 =>
                     {
                         b1.IsRequired();
 
