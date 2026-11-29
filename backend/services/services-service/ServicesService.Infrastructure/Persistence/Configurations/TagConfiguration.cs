@@ -15,7 +15,7 @@ public class TagConfiguration : IEntityTypeConfiguration<Tag>
         builder.Property(t => t.Name).IsRequired().HasMaxLength(Tag.NameMaxLength);
         builder.Property(t => t.Description).HasMaxLength(Tag.DescriptionMaxLength);
 
-        builder.Property(t => t.Color).IsRequired().HasMaxLength(7);
+        builder.Property(t => t.Color).IsRequired();
 
         // Case-insensitive uniqueness enforced by the database itself,
         // not just the application-level NameExistsAsync pre-check: a generated,

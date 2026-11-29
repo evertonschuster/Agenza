@@ -3,8 +3,7 @@ namespace ServicesService.Tests;
 public class ServiceTests
 {
     private static Service CreateValidService(Guid? categoryId = null) =>
-        Service.Create(
-            Guid.NewGuid(), "Haircut", "A classic cut", DurationRange.Create(15, 30, 60).Value, 45.50m, 10m, categoryId, 1, ServiceModality.InPersonOnly).Value;
+        Service.Create(Guid.NewGuid(), 1, new ServiceData("Haircut", "A classic cut", ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, categoryId, ServiceModality.InPersonOnly)).Value;
 
     [Fact]
     public void Create_WithValidValues_TrimsAndSets()
@@ -12,8 +11,7 @@ public class ServiceTests
         var id = Guid.NewGuid();
         var categoryId = Guid.NewGuid();
 
-        var result = Service.Create(
-            id, "  Haircut  ", "  A classic cut  ", DurationRange.Create(15, 30, 60).Value, 45.50m, 10m, categoryId, 7, ServiceModality.InPersonOnly);
+        var result = Service.Create(id, 7, new ServiceData("  Haircut  ", "  A classic cut  ", ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, categoryId, ServiceModality.InPersonOnly));
 
         result.IsSuccess.Should().BeTrue();
         var service = result.Value;
@@ -22,11 +20,11 @@ public class ServiceTests
         service.Code.Should().Be(7);
         service.Name.Should().Be("Haircut");
         service.Description.Should().Be("A classic cut");
-        service.DurationMinutes.Should().Be(30);
-        service.MinDurationMinutes.Should().Be(15);
-        service.MaxDurationMinutes.Should().Be(60);
-        service.Price.Should().Be(45.50m);
-        service.MaxDiscountPercentage.Should().Be(10m);
+        service.Duration.DefaultMinutes.Should().Be(30);
+        service.Duration.MinMinutes.Should().Be(15);
+        service.Duration.MaxMinutes.Should().Be(60);
+        service.Pricing.Price.Should().Be(45.50m);
+        service.Pricing.MaxDiscountPercentage.Should().Be(10m);
         service.CategoryId.Should().Be(categoryId);
         service.Tags.Should().BeEmpty();
     }
@@ -66,8 +64,7 @@ public class ServiceTests
     [InlineData("   ")]
     public void Create_WithBlankDescription_StoresNull(string? description)
     {
-        var result = Service.Create(
-            Guid.NewGuid(), "Haircut", description, DurationRange.Create(15, 30, 60).Value, 45.50m, 10m, null, 1, ServiceModality.InPersonOnly);
+        var result = Service.Create(Guid.NewGuid(), 1, new ServiceData("Haircut", description, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly));
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Description.Should().BeNull();
@@ -79,17 +76,16 @@ public class ServiceTests
         var service = CreateValidService();
         var categoryId = Guid.NewGuid();
 
-        var result = service.Update(
-            "  Deep Tissue Massage  ", null, DurationRange.Create(60, 90, 120).Value, 90.00m, 25m, categoryId, ServiceModality.InPersonOnly);
+        var result = service.Update(new ServiceData("  Deep Tissue Massage  ", null, ServiceDuration.Create(60, 90, 120).Value, ScheduleBuffer.None, Pricing.Create(90.00m, 25m).Value, categoryId, ServiceModality.InPersonOnly, null, null));
 
         result.IsSuccess.Should().BeTrue();
         service.Name.Should().Be("Deep Tissue Massage");
         service.Description.Should().BeNull();
-        service.DurationMinutes.Should().Be(90);
-        service.MinDurationMinutes.Should().Be(60);
-        service.MaxDurationMinutes.Should().Be(120);
-        service.Price.Should().Be(90.00m);
-        service.MaxDiscountPercentage.Should().Be(25m);
+        service.Duration.DefaultMinutes.Should().Be(90);
+        service.Duration.MinMinutes.Should().Be(60);
+        service.Duration.MaxMinutes.Should().Be(120);
+        service.Pricing.Price.Should().Be(90.00m);
+        service.Pricing.MaxDiscountPercentage.Should().Be(25m);
         service.CategoryId.Should().Be(categoryId);
         service.Code.Should().Be(1);
     }
@@ -97,8 +93,7 @@ public class ServiceTests
     [Fact]
     public void Create_WithEmptyName_ReturnsFailure()
     {
-        var result = Service.Create(
-            Guid.NewGuid(), "   ", null, DurationRange.Create(15, 30, 60).Value, 45.50m, 10m, null, 1, ServiceModality.InPersonOnly);
+        var result = Service.Create(Guid.NewGuid(), 1, new ServiceData("   ", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly));
 
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("Service.Invalid");
@@ -107,9 +102,7 @@ public class ServiceTests
     [Fact]
     public void Create_WithNameOverMaxLength_ReturnsFailure()
     {
-        var result = Service.Create(
-            Guid.NewGuid(), new string('x', Service.NameMaxLength + 1), null,
-            DurationRange.Create(15, 30, 60).Value, 45.50m, 10m, null, 1, ServiceModality.InPersonOnly);
+        var result = Service.Create(Guid.NewGuid(), 1, new ServiceData(new string('x', Service.NameMaxLength + 1), null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly));
 
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("Service.Invalid");
@@ -118,32 +111,7 @@ public class ServiceTests
     [Fact]
     public void Create_WithDescriptionOverMaxLength_ReturnsFailure()
     {
-        var result = Service.Create(
-            Guid.NewGuid(), "Haircut", new string('x', Service.DescriptionMaxLength + 1),
-            DurationRange.Create(15, 30, 60).Value, 45.50m, 10m, null, 1, ServiceModality.InPersonOnly);
-
-        result.IsFailure.Should().BeTrue();
-        result.Error.Code.Should().Be("Service.Invalid");
-    }
-
-    [Fact]
-    public void Create_WithNegativePrice_ReturnsFailure()
-    {
-        var result = Service.Create(
-            Guid.NewGuid(), "Haircut", null, DurationRange.Create(15, 30, 60).Value, -0.01m, 10m, null, 1, ServiceModality.InPersonOnly);
-
-        result.IsFailure.Should().BeTrue();
-        result.Error.Code.Should().Be("Service.Invalid");
-    }
-
-    [Theory]
-    [InlineData(-0.01)]
-    [InlineData(100.01)]
-    public void Create_WithMaxDiscountPercentageOutsideRange_ReturnsFailure(double maxDiscountPercentage)
-    {
-        var result = Service.Create(
-            Guid.NewGuid(), "Haircut", null, DurationRange.Create(15, 30, 60).Value,
-            45.50m, (decimal)maxDiscountPercentage, null, 1, ServiceModality.InPersonOnly);
+        var result = Service.Create(Guid.NewGuid(), 1, new ServiceData("Haircut", new string('x', Service.DescriptionMaxLength + 1), ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly));
 
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("Service.Invalid");
@@ -154,7 +122,7 @@ public class ServiceTests
     {
         var service = CreateValidService();
 
-        var result = service.Update("   ", null, DurationRange.Create(15, 30, 60).Value, 45.50m, 10m, null, ServiceModality.InPersonOnly);
+        var result = service.Update(new ServiceData("   ", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly, null, null));
 
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be("Service.Invalid");
@@ -168,28 +136,27 @@ public class ServiceTests
         var originalCategoryId = service.CategoryId;
         var originalName = service.Name;
         var originalDescription = service.Description;
-        var originalDuration = service.DurationMinutes;
-        var originalMinDuration = service.MinDurationMinutes;
-        var originalMaxDuration = service.MaxDurationMinutes;
-        var originalPrice = service.Price;
-        var originalMaxDiscountPercentage = service.MaxDiscountPercentage;
+        var originalDuration = service.Duration.DefaultMinutes;
+        var originalMinDuration = service.Duration.MinMinutes;
+        var originalMaxDuration = service.Duration.MaxMinutes;
+        var originalPrice = service.Pricing.Price;
+        var originalMaxDiscountPercentage = service.Pricing.MaxDiscountPercentage;
 
-        // MaxDiscountPercentage is the last field validated by Update - if the
+        // ReturnSuggestionDays is the last field validated by Update - if the
         // entity were mutated field-by-field instead of atomically, every
-        // field validated before it (name, description, duration, price)
+        // field validated before it (name, description, duration, pricing)
         // would already be overwritten by the time this fails.
-        var result = service.Update(
-            "Deep Tissue Massage", null, DurationRange.Create(60, 90, 120).Value, 90.00m, 150m, Guid.NewGuid(), ServiceModality.InPersonOnly);
+        var result = service.Update(new ServiceData("Deep Tissue Massage", null, ServiceDuration.Create(60, 90, 120).Value, ScheduleBuffer.None, Pricing.Create(90.00m, 10m).Value, Guid.NewGuid(), ServiceModality.InPersonOnly, null, 731));
 
         result.IsFailure.Should().BeTrue();
         service.CategoryId.Should().Be(originalCategoryId);
         service.Name.Should().Be(originalName);
         service.Description.Should().Be(originalDescription);
-        service.DurationMinutes.Should().Be(originalDuration);
-        service.MinDurationMinutes.Should().Be(originalMinDuration);
-        service.MaxDurationMinutes.Should().Be(originalMaxDuration);
-        service.Price.Should().Be(originalPrice);
-        service.MaxDiscountPercentage.Should().Be(originalMaxDiscountPercentage);
+        service.Duration.DefaultMinutes.Should().Be(originalDuration);
+        service.Duration.MinMinutes.Should().Be(originalMinDuration);
+        service.Duration.MaxMinutes.Should().Be(originalMaxDuration);
+        service.Pricing.Price.Should().Be(originalPrice);
+        service.Pricing.MaxDiscountPercentage.Should().Be(originalMaxDiscountPercentage);
     }
 
     [Fact]
@@ -243,5 +210,200 @@ public class ServiceTests
         service.DeletedAt.Should().Be(now);
         service.DeletedBy.Should().Be(actorId);
         service.IsDeleted.Should().BeTrue();
+    }
+
+    private static DomainResult<Service> CreateWith(PatientGuidance? guidance = null, int? returnDays = null) =>
+        Service.Create(Guid.NewGuid(), 1, new ServiceData("Consulta", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly, guidance, returnDays));
+
+    private static DomainResult Update(Service service, PatientGuidance? guidance, int? returnDays) =>
+        service.Update(new ServiceData("Consulta", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly, guidance, returnDays));
+
+    [Fact]
+    public void Create_SemOrientacoesNemRetorno_FicaSemOrientacoesEAvulso()
+    {
+        var service = CreateWith().Value;
+
+        service.PatientGuidance.Should().Be(PatientGuidance.None);
+        service.ReturnSuggestionDays.Should().BeNull();
+    }
+
+    [Fact]
+    public void Create_ComOrientacoesERetorno_GuardaOsValores()
+    {
+        var service = CreateWith(PatientGuidance.Create("Venha em jejum.", "Evite sol.").Value, 30).Value;
+
+        service.PatientGuidance.Before.Should().Be("Venha em jejum.");
+        service.PatientGuidance.After.Should().Be("Evite sol.");
+        service.ReturnSuggestionDays.Should().Be(30);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(730)]
+    public void Create_ComRetornoNosLimites_Passa(int days)
+    {
+        CreateWith(returnDays: days).Value.ReturnSuggestionDays.Should().Be(days);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(731)]
+    public void Create_ComRetornoForaDoLimite_Falha(int days)
+    {
+        var result = CreateWith(returnDays: days);
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Should().Be(Service.ReturnSuggestionInvalid);
+    }
+
+    [Fact]
+    public void Update_ComNulos_RemoveOrientacoesETornaAvulso()
+    {
+        var service = CreateWith(PatientGuidance.Create("Antes", "Depois").Value, 30).Value;
+
+        Update(service, null, null).IsSuccess.Should().BeTrue();
+
+        service.PatientGuidance.Should().Be(PatientGuidance.None);
+        service.ReturnSuggestionDays.Should().BeNull();
+    }
+
+    [Fact]
+    public void Update_ComRetornoInvalido_NaoAlteraNada()
+    {
+        var service = CreateWith(PatientGuidance.Create("Antes", "Depois").Value, 30).Value;
+
+        var result = service.Update(new ServiceData("Outro nome", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly, PatientGuidance.Create("Nova", null).Value, 731));
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Should().Be(Service.ReturnSuggestionInvalid);
+        service.Name.Should().Be("Consulta");
+        service.PatientGuidance.Before.Should().Be("Antes");
+        service.PatientGuidance.After.Should().Be("Depois");
+        service.ReturnSuggestionDays.Should().Be(30);
+    }
+
+    private static ServiceData DataWith(ServiceDuration duration, ScheduleBuffer buffer) =>
+        new("Consulta", null, duration, buffer, Pricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly);
+
+    [Fact]
+    public void Create_SemPreparoNemIntervalo_NaoBloqueiaAgendaAlemDaDuracao()
+    {
+        var service = Service.Create(Guid.NewGuid(), 1, DataWith(ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None)).Value;
+
+        service.ScheduleBuffer.Should().Be(ScheduleBuffer.None);
+        service.Duration.DefaultMinutes.Should().Be(30);
+    }
+
+    [Fact]
+    public void Create_ComPreparoEIntervalo_GuardaOsDois()
+    {
+        var buffer = ScheduleBuffer.Create(10, 5).Value;
+
+        var service = Service.Create(Guid.NewGuid(), 1, DataWith(ServiceDuration.Create(15, 30, 60).Value, buffer)).Value;
+
+        service.ScheduleBuffer.BeforeMinutes.Should().Be(10);
+        service.ScheduleBuffer.AfterMinutes.Should().Be(5);
+    }
+
+    [Fact]
+    public void Create_ComDuracaoMaximaMaisPreparoEIntervaloIgualAUmDia_Passa()
+    {
+        var result = Service.Create(
+            Guid.NewGuid(), 1, DataWith(ServiceDuration.Create(15, 30, 1320).Value, ScheduleBuffer.Create(60, 60).Value));
+
+        result.IsSuccess.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Create_ComDuracaoMaximaMaisPreparoEIntervaloAcimaDeUmDia_Falha()
+    {
+        var result = Service.Create(
+            Guid.NewGuid(), 1, DataWith(ServiceDuration.Create(15, 30, 1440).Value, ScheduleBuffer.Create(0, 1).Value));
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Should().Be(Service.BlockedTimeTooLong);
+    }
+
+    [Fact]
+    public void Update_ComTempoBloqueadoAcimaDeUmDia_NaoAlteraNada()
+    {
+        var service = Service.Create(Guid.NewGuid(), 1, DataWith(ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.Create(5, 5).Value)).Value;
+
+        var result = service.Update(DataWith(ServiceDuration.Create(15, 30, 1440).Value, ScheduleBuffer.Create(120, 0).Value));
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Should().Be(Service.BlockedTimeTooLong);
+        service.Duration.MaxMinutes.Should().Be(60);
+        service.ScheduleBuffer.BeforeMinutes.Should().Be(5);
+    }
+
+    [Fact]
+    public void BlockedMinutes_SomaPreparoDuracaoEIntervalo()
+    {
+        Service.BlockedMinutes(50, ScheduleBuffer.Create(10, 5).Value).Should().Be(65);
+    }
+
+    [Fact]
+    public void BlockedMinutes_SemPreparoNemIntervalo_EIgualADuracao()
+    {
+        Service.BlockedMinutes(50, ScheduleBuffer.None).Should().Be(50);
+    }
+
+    [Theory]
+    [InlineData(1320, 60, 60, true)]
+    [InlineData(1440, 0, 0, true)]
+    [InlineData(1440, 1, 0, false)]
+    [InlineData(1440, 0, 1, false)]
+    [InlineData(1380, 60, 1, false)]
+    public void FitsInOneDay_ConsideraADuracaoMaximaEOsDoisTempos(int max, int before, int after, bool expected)
+    {
+        var duration = ServiceDuration.Create(15, 30, max).Value;
+
+        Service.FitsInOneDay(duration, ScheduleBuffer.Create(before, after).Value).Should().Be(expected);
+    }
+
+    [Fact]
+    public void Create_SemDuracao_RetornaFalhaEmVezDeLancarExcecao()
+    {
+        var data = new ServiceData("Consulta", null, null!, ScheduleBuffer.None, Pricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly);
+
+        var result = Service.Create(Guid.NewGuid(), 1, data);
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Should().Be(Service.DurationRequired);
+    }
+
+    [Fact]
+    public void Update_SemDuracao_NaoAlteraNada()
+    {
+        var service = Service.Create(Guid.NewGuid(), 1, DataWith(ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None)).Value;
+        var data = new ServiceData("Outro nome", null, null!, ScheduleBuffer.None, Pricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly);
+
+        var result = service.Update(data);
+
+        result.Error.Should().Be(Service.DurationRequired);
+        service.Name.Should().Be("Consulta");
+    }
+
+    [Fact]
+    public void Create_SemPrecificacao_RetornaFalhaEmVezDeLancarExcecao()
+    {
+        var data = new ServiceData("Consulta", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, null!, null, ServiceModality.InPersonOnly);
+
+        var result = Service.Create(Guid.NewGuid(), 1, data);
+
+        result.Error.Should().Be(Service.PricingRequired);
+    }
+
+    [Fact]
+    public void Create_GuardaAPrecificacaoInformada()
+    {
+        var pricing = Pricing.Create(200m, 15m).Value;
+
+        var service = Service.Create(Guid.NewGuid(), 1, DataWith(ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None) with { Pricing = pricing }).Value;
+
+        service.Pricing.Should().Be(pricing);
+        service.Pricing.MinimumPrice.Should().Be(170m);
     }
 }

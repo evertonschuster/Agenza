@@ -7,16 +7,16 @@ public sealed record ServiceResponse(
     int Code,
     string Name,
     string? Description,
-    int DurationMinutes,
-    int MinDurationMinutes,
-    int MaxDurationMinutes,
-    decimal Price,
-    decimal MaxDiscountPercentage,
+    ServiceDuration Duration,
+    ScheduleBuffer ScheduleBuffer,
+    Pricing Pricing,
     Guid? CategoryId,
     string? CategoryName,
     IReadOnlyList<TagSummary> Tags,
     ServiceStatus Status,
-    ServiceModality Modality)
+    ServiceModality Modality,
+    PatientGuidance PatientGuidance,
+    int? ReturnSuggestionDays)
 {
     public static ServiceResponse FromService(Service service) =>
         new(
@@ -24,14 +24,14 @@ public sealed record ServiceResponse(
             service.Code,
             service.Name,
             service.Description,
-            service.DurationMinutes,
-            service.MinDurationMinutes,
-            service.MaxDurationMinutes,
-            service.Price,
-            service.MaxDiscountPercentage,
+            service.Duration,
+            service.ScheduleBuffer,
+            service.Pricing,
             service.CategoryId,
             service.Category?.Name,
             service.Tags.Select(TagSummary.FromTag).ToList(),
             service.Status,
-            service.Modality);
+            service.Modality,
+            service.PatientGuidance,
+            service.ReturnSuggestionDays);
 }

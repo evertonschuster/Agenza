@@ -2285,20 +2285,21 @@ export interface components {
     CreateServiceCommand: {
       name: string;
       description: null | string;
-      /** Format: int32 */
-      durationMinutes: number;
-      /** Format: int32 */
-      minDurationMinutes: number;
-      /** Format: int32 */
-      maxDurationMinutes: number;
-      /** Format: double */
-      price: number;
-      /** Format: double */
-      maxDiscountPercentage: number;
+      /** @description Duração do atendimento que o paciente vê: mínima, padrão e máxima, em minutos. */
+      duration: components['schemas']['ServiceDuration'];
+      /** @description Preço do serviço e desconto máximo permitido, em reais e em porcentagem, com até 2 casas decimais. O desconto máximo ausente ou null significa sem desconto. */
+      pricing: components['schemas']['Pricing'];
       /** Format: uuid */
       categoryId: null | string;
       tagIds: null | string[];
       modality: components['schemas']['ServiceModality'];
+      scheduleBuffer?: null | components['schemas']['ScheduleBuffer'];
+      patientGuidance?: null | components['schemas']['PatientGuidance'];
+      /**
+       * Format: int32
+       * @description Em quantos dias após o atendimento o retorno é sugerido, de 1 a 730. Ausente ou null significa serviço avulso, sem retorno sugerido.
+       */
+      returnSuggestionDays?: null | number;
     };
     CreateTagCommand: {
       name: string;
@@ -2357,6 +2358,16 @@ export interface components {
       /** Format: int32 */
       pageSize: number;
     };
+    PatientGuidance: {
+      before?: null | string;
+      after?: null | string;
+    };
+    Pricing: {
+      /** Format: double */
+      price: number;
+      /** Format: double */
+      maxDiscountPercentage?: number;
+    };
     ReferenceContactInput: {
       /** @description Nome da pessoa de referência, de 2 a 150 caracteres. */
       name: string;
@@ -2375,6 +2386,20 @@ export interface components {
       phone: null | string;
       purposes: components['schemas']['ContactPurpose'][];
     };
+    ScheduleBuffer: {
+      /** Format: int32 */
+      beforeMinutes?: number;
+      /** Format: int32 */
+      afterMinutes?: number;
+    };
+    ServiceDuration: {
+      /** Format: int32 */
+      minMinutes: number;
+      /** Format: int32 */
+      defaultMinutes: number;
+      /** Format: int32 */
+      maxMinutes: number;
+    };
     ServiceModality: {
       attendsInPerson: boolean;
       attendsOnline: boolean;
@@ -2386,22 +2411,18 @@ export interface components {
       code: number;
       name: string;
       description: null | string;
-      /** Format: int32 */
-      durationMinutes: number;
-      /** Format: int32 */
-      minDurationMinutes: number;
-      /** Format: int32 */
-      maxDurationMinutes: number;
-      /** Format: double */
-      price: number;
-      /** Format: double */
-      maxDiscountPercentage: number;
+      duration: components['schemas']['ServiceDuration'];
+      scheduleBuffer: components['schemas']['ScheduleBuffer'];
+      pricing: components['schemas']['Pricing'];
       /** Format: uuid */
       categoryId: null | string;
       categoryName: null | string;
       tags: components['schemas']['TagSummary'][];
       status: components['schemas']['ServiceStatus'];
       modality: components['schemas']['ServiceModality'];
+      patientGuidance: components['schemas']['PatientGuidance'];
+      /** Format: int32 */
+      returnSuggestionDays: null | number;
     };
     /** @enum {unknown} */
     ServiceStatus: 'active' | 'inactive';
@@ -2476,20 +2497,21 @@ export interface components {
       serviceId: string;
       name: string;
       description: null | string;
-      /** Format: int32 */
-      durationMinutes: number;
-      /** Format: int32 */
-      minDurationMinutes: number;
-      /** Format: int32 */
-      maxDurationMinutes: number;
-      /** Format: double */
-      price: number;
-      /** Format: double */
-      maxDiscountPercentage: number;
+      /** @description Duração do atendimento que o paciente vê: mínima, padrão e máxima, em minutos. */
+      duration: components['schemas']['ServiceDuration'];
+      /** @description Preço do serviço e desconto máximo permitido, em reais e em porcentagem, com até 2 casas decimais. O desconto máximo ausente ou null significa sem desconto. */
+      pricing: components['schemas']['Pricing'];
       /** Format: uuid */
       categoryId: null | string;
       tagIds: null | string[];
       modality: components['schemas']['ServiceModality'];
+      scheduleBuffer?: null | components['schemas']['ScheduleBuffer'];
+      patientGuidance?: null | components['schemas']['PatientGuidance'];
+      /**
+       * Format: int32
+       * @description Em quantos dias após o atendimento o retorno é sugerido, de 1 a 730. Ausente ou null torna o serviço avulso, sem retorno sugerido.
+       */
+      returnSuggestionDays?: null | number;
     };
     UpdateTagCommand: {
       /** Format: uuid */

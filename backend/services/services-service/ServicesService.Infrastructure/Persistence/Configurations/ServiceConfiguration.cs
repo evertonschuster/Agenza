@@ -13,6 +13,15 @@ public class ServiceConfiguration : IEntityTypeConfiguration<Service>
             table =>
             {
                 table.HasCheckConstraint("CK_Services_Status", $"\"Status\" IN ({statuses})");
+                table.HasCheckConstraint(
+                    "CK_Services_ReturnSuggestionDays",
+                    $"\"ReturnSuggestionDays\" IS NULL OR \"ReturnSuggestionDays\" BETWEEN {Service.ReturnSuggestionMinDays} AND {Service.ReturnSuggestionMaxDays}");
+                table.HasCheckConstraint(
+                    "CK_Services_ScheduleBuffer",
+                    $"\"ScheduleBuffer_BeforeMinutes\" BETWEEN 0 AND {ScheduleBuffer.MaxMinutes} AND \"ScheduleBuffer_AfterMinutes\" BETWEEN 0 AND {ScheduleBuffer.MaxMinutes} AND \"Duration_MaxMinutes\" + \"ScheduleBuffer_BeforeMinutes\" + \"ScheduleBuffer_AfterMinutes\" <= {ServiceDuration.MaxAllowedMinutes}");
+                table.HasCheckConstraint(
+                    "CK_Services_Pricing",
+                    FormattableString.Invariant($"\"Pricing_Price\" BETWEEN 0 AND {Pricing.MaxPrice} AND \"Pricing_MaxDiscountPercentage\" BETWEEN 0 AND {Pricing.MaxDiscountLimit}"));
                 table.HasCheckConstraint("CK_Services_Modality", "\"Modality_AttendsInPerson\" OR \"Modality_AttendsOnline\"");
             });
         builder.HasKey(s => s.Id);
@@ -22,11 +31,7 @@ public class ServiceConfiguration : IEntityTypeConfiguration<Service>
         builder.Property(s => s.Code).IsRequired();
         builder.Property(s => s.Name).IsRequired().HasMaxLength(Service.NameMaxLength);
         builder.Property(s => s.Description).HasMaxLength(Service.DescriptionMaxLength);
-        builder.Property(s => s.DurationMinutes).IsRequired();
-        builder.Property(s => s.MinDurationMinutes).IsRequired();
-        builder.Property(s => s.MaxDurationMinutes).IsRequired();
-        builder.Property(s => s.Price).IsRequired().HasPrecision(10, 2);
-        builder.Property(s => s.MaxDiscountPercentage).IsRequired().HasPrecision(5, 2);
+        builder.Property(s => s.ReturnSuggestionDays);
         builder.Property(s => s.Status).IsRequired().HasConversion<string>().HasMaxLength(16);
         builder.Property(s => s.CategoryId);
         builder.Property(s => s.Version).IsRowVersion();

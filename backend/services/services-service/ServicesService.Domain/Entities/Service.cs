@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace ServicesService.Domain.Entities;
 
 // Name uniqueness per tenant is a cross-aggregate rule, enforced in the CreateService/UpdateService use cases via IServiceRepository, mirroring Tag.
@@ -6,10 +8,28 @@ public class Service : TenantOwnedEntity
 {
     public const int NameMaxLength = 80;
     public const int DescriptionMaxLength = 500;
+    public const int ReturnSuggestionMinDays = 1;
+    public const int ReturnSuggestionMaxDays = 730;
 
     public static readonly DomainError ModalityRequired = new(
         "Service.ModalityRequired",
         "A modalidade do serviço é obrigatória.");
+
+    public static readonly DomainError ReturnSuggestionInvalid = new(
+        "Service.ReturnSuggestionInvalid",
+        $"O retorno sugerido deve ser entre {ReturnSuggestionMinDays} e {ReturnSuggestionMaxDays} dias.");
+
+    public static readonly DomainError DurationRequired = new(
+        "Service.DurationRequired",
+        "A duração do serviço é obrigatória.");
+
+    public static readonly DomainError PricingRequired = new(
+        "Service.PricingRequired",
+        "O preço do serviço é obrigatório.");
+
+    public static readonly DomainError BlockedTimeTooLong = new(
+        "Service.BlockedTimeTooLong",
+        $"A duração máxima somada ao tempo de preparo e ao intervalo não pode ultrapassar {ServiceDuration.MaxAllowedMinutes} minutos.");
 
     public static readonly DomainError AlreadyInactive = new(
         "Service.AlreadyInactive",
@@ -23,12 +43,13 @@ public class Service : TenantOwnedEntity
     public ServiceStatus Status { get; private set; }
     public string Name { get; private set; }
     public string? Description { get; private set; }
-    public int DurationMinutes { get; private set; }
-    public int MinDurationMinutes { get; private set; }
-    public int MaxDurationMinutes { get; private set; }
-    public decimal Price { get; private set; }
-    public decimal MaxDiscountPercentage { get; private set; }
+    public ServiceDuration Duration { get; private set; }
+    public ScheduleBuffer ScheduleBuffer { get; private set; }
+    public Pricing Pricing { get; private set; }
     public ServiceModality Modality { get; private set; }
+    public PatientGuidance PatientGuidance { get; private set; }
+    // Only a suggestion for the patient and the team; null is a standalone service.
+    public int? ReturnSuggestionDays { get; private set; }
     public Guid? CategoryId { get; private set; }
     public Category? Category { get; private set; }
 
@@ -43,128 +64,111 @@ public class Service : TenantOwnedEntity
     {
         Name = string.Empty;
         Modality = ServiceModality.InPersonOnly;
+        ScheduleBuffer = ScheduleBuffer.None;
+        Duration = null!;
+        Pricing = null!;
+        PatientGuidance = PatientGuidance.None;
     }
 
-    private Service(
-        Guid id,
-        string name,
-        string? description,
-        DurationRange duration,
-        decimal price,
-        decimal maxDiscountPercentage,
-        ServiceModality modality,
-        Guid? categoryId,
-        int code)
+    private Service(Guid id, int code, ServiceData data)
         : base(id)
     {
         Code = code;
-        Modality = modality;
         Status = ServiceStatus.Active;
-        CategoryId = categoryId;
-        Name = name;
-        Description = description;
-        MinDurationMinutes = duration.MinDurationMinutes;
-        DurationMinutes = duration.DurationMinutes;
-        MaxDurationMinutes = duration.MaxDurationMinutes;
-        Price = price;
-        MaxDiscountPercentage = maxDiscountPercentage;
+        Apply(data);
     }
 
-    public static DomainResult<Service> Create(
-        Guid id,
-        string name,
-        string? description,
-        DurationRange duration,
-        decimal price,
-        decimal maxDiscountPercentage,
-        Guid? categoryId,
-        int code,
-        ServiceModality modality)
+    public static DomainResult<Service> Create(Guid id, int code, ServiceData data)
     {
-        var nameResult = ValidateName(name);
-        if (nameResult.IsFailure)
+        var validated = Validate(data);
+        if (validated.IsFailure)
         {
-            return DomainResult.Failure<Service>(nameResult.Error);
+            return DomainResult.Failure<Service>(validated.Error);
         }
 
-        var descriptionResult = ValidateDescription(description);
-        if (descriptionResult.IsFailure)
-        {
-            return DomainResult.Failure<Service>(descriptionResult.Error);
-        }
-
-        var priceResult = ValidatePrice(price);
-        if (priceResult.IsFailure)
-        {
-            return DomainResult.Failure<Service>(priceResult.Error);
-        }
-
-        var maxDiscountResult = ValidateMaxDiscountPercentage(maxDiscountPercentage);
-        if (maxDiscountResult.IsFailure)
-        {
-            return DomainResult.Failure<Service>(maxDiscountResult.Error);
-        }
-
-        return DomainResult.Success(new Service(
-            id,
-            nameResult.Value,
-            descriptionResult.Value,
-            duration,
-            priceResult.Value,
-            maxDiscountResult.Value,
-            modality,
-            categoryId,
-            code));
+        return DomainResult.Success(new Service(id, code, validated.Value));
     }
 
-    public DomainResult Update(
-        string name,
-        string? description,
-        DurationRange duration,
-        decimal price,
-        decimal maxDiscountPercentage,
-        Guid? categoryId,
-        ServiceModality modality)
+    public DomainResult Update(ServiceData data)
     {
         // Every new value is validated before anything is assigned, so a
         // later validation failure (e.g. an invalid discount) can never leave
         // the entity with some fields already overwritten and others not.
-        var nameResult = ValidateName(name);
-        if (nameResult.IsFailure)
+        var validated = Validate(data);
+        if (validated.IsFailure)
         {
-            return DomainResult.Failure(nameResult.Error);
+            return DomainResult.Failure(validated.Error);
         }
 
-        var descriptionResult = ValidateDescription(description);
-        if (descriptionResult.IsFailure)
-        {
-            return DomainResult.Failure(descriptionResult.Error);
-        }
-
-        var priceResult = ValidatePrice(price);
-        if (priceResult.IsFailure)
-        {
-            return DomainResult.Failure(priceResult.Error);
-        }
-
-        var maxDiscountResult = ValidateMaxDiscountPercentage(maxDiscountPercentage);
-        if (maxDiscountResult.IsFailure)
-        {
-            return DomainResult.Failure(maxDiscountResult.Error);
-        }
-
-        CategoryId = categoryId;
-        Name = nameResult.Value;
-        Description = descriptionResult.Value;
-        MinDurationMinutes = duration.MinDurationMinutes;
-        DurationMinutes = duration.DurationMinutes;
-        MaxDurationMinutes = duration.MaxDurationMinutes;
-        Price = priceResult.Value;
-        MaxDiscountPercentage = maxDiscountResult.Value;
-
-        Modality = modality;
+        Apply(validated.Value);
 
         return DomainResult.Success();
+    }
+
+    [MemberNotNull(nameof(Name), nameof(Duration), nameof(ScheduleBuffer), nameof(Pricing), nameof(Modality), nameof(PatientGuidance))]
+    private void Apply(ServiceData data)
+    {
+        CategoryId = data.CategoryId;
+        Name = data.Name;
+        Description = data.Description;
+        Duration = data.Duration;
+        ScheduleBuffer = data.ScheduleBuffer;
+        Pricing = data.Pricing;
+        Modality = data.Modality;
+        PatientGuidance = data.PatientGuidance ?? PatientGuidance.None;
+        ReturnSuggestionDays = data.ReturnSuggestionDays;
+    }
+
+    // "Tempo bloqueado": what a booking takes from the professional's schedule, preparation and interval included.
+    public static int BlockedMinutes(int bookedMinutes, ScheduleBuffer buffer) =>
+        buffer.BeforeMinutes + bookedMinutes + buffer.AfterMinutes;
+
+    public static bool FitsInOneDay(ServiceDuration duration, ScheduleBuffer buffer) =>
+        BlockedMinutes(duration.MaxMinutes, buffer) <= ServiceDuration.MaxAllowedMinutes;
+
+    // Returns the data normalized (trimmed, blank as null) so Create and Update store the same thing.
+    private static DomainResult<ServiceData> Validate(ServiceData data)
+    {
+        if (data.Duration is null)
+        {
+            return DomainResult.Failure<ServiceData>(DurationRequired);
+        }
+
+        if (data.Pricing is null)
+        {
+            return DomainResult.Failure<ServiceData>(PricingRequired);
+        }
+
+        var nameResult = ValidateName(data.Name);
+        if (nameResult.IsFailure)
+        {
+            return DomainResult.Failure<ServiceData>(nameResult.Error);
+        }
+
+        var descriptionResult = ValidateDescription(data.Description);
+        if (descriptionResult.IsFailure)
+        {
+            return DomainResult.Failure<ServiceData>(descriptionResult.Error);
+        }
+
+        if (!FitsInOneDay(data.Duration, data.ScheduleBuffer))
+        {
+            return DomainResult.Failure<ServiceData>(BlockedTimeTooLong);
+        }
+
+        var returnResult = ValidateReturnSuggestionDays(data.ReturnSuggestionDays);
+        if (returnResult.IsFailure)
+        {
+            return DomainResult.Failure<ServiceData>(returnResult.Error);
+        }
+
+        return DomainResult.Success(data with
+        {
+            Name = nameResult.Value,
+            Description = descriptionResult.Value,
+            PatientGuidance = data.PatientGuidance ?? PatientGuidance.None,
+            ReturnSuggestionDays = returnResult.Value,
+        });
     }
 
     public DomainResult Inactivate()
@@ -230,25 +234,14 @@ public class Service : TenantOwnedEntity
         return DomainResult.Success<string?>(trimmed);
     }
 
-    private static DomainResult<decimal> ValidatePrice(decimal price)
+
+    private static DomainResult<int?> ValidateReturnSuggestionDays(int? days)
     {
-        if (price < 0)
+        if (days is < ReturnSuggestionMinDays or > ReturnSuggestionMaxDays)
         {
-            return DomainResult.Failure<decimal>(
-                new DomainError("Service.Invalid", "O preço do serviço não pode ser negativo."));
+            return DomainResult.Failure<int?>(ReturnSuggestionInvalid);
         }
 
-        return DomainResult.Success(price);
-    }
-
-    private static DomainResult<decimal> ValidateMaxDiscountPercentage(decimal maxDiscountPercentage)
-    {
-        if (maxDiscountPercentage < 0 || maxDiscountPercentage > 100)
-        {
-            return DomainResult.Failure<decimal>(
-                new DomainError("Service.Invalid", "O desconto máximo do serviço deve ser entre 0 e 100."));
-        }
-
-        return DomainResult.Success(maxDiscountPercentage);
+        return DomainResult.Success(days);
     }
 }

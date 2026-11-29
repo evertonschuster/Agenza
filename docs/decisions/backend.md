@@ -76,6 +76,64 @@ errors).
 - **A direct navigation between `Client` and `Tag`.** It would load another root inside the
   aggregate.
 
+## Service time, pricing and vocabulary
+
+### Decision
+
+- **Two value objects, named after what the owner says.** `ServiceDuration` is the "duração do
+  atendimento" the patient sees (minimum, default and maximum); `ScheduleBuffer` is the "tempo de
+  preparo" (`BeforeMinutes`) and the "intervalo" (`AfterMinutes`), which only block the
+  professional's schedule. Both are object value objects, persisted as complex types, so the wire
+  keeps them apart (`duration`, `scheduleBuffer`) and a patient-facing answer omits the second one.
+- **One value object for pricing.** `Pricing` holds the price and the largest discount the owner
+  allows ("precificação"), because what matters about them crosses both: the minimum price and
+  whether a discount is allowed. It lives in `Admin.SharedKernel.ValueObjects` because any context
+  that sells something needs the same rule; its messages name no entity. Its `Create` owns the scale
+  (two decimals), the price ceiling and the 0 to 100 range; `MinimumPrice` rounds to whole centavos,
+  away from zero, so no consumer picks its own rounding.
+- **The rule that crosses them lives in `Service`**: the maximum duration plus both buffers does not
+  exceed one day, with the named error `Service.BlockedTimeTooLong`. No value object holds a rule
+  about another one.
+- **`PatientGuidance` groups what the patient does before and after the procedure.** It is an
+  object value object with two optional plain-text parts, `Before` and `After`, mirroring
+  `ScheduleBuffer`; its `Create` owns the trim, the blank-as-null and the 1000-character limit of
+  each part, so the rule exists once. An absent guidance is `PatientGuidance.None`.
+- **`ReturnSuggestionDays` stays flat on `Service`.** It is a number with its own range and,
+  later, its own use (a reminder); it does not belong to the text guidance.
+- **A value object's column facets live in a mapping, in Infrastructure.** An object value
+  object's parts are in an `IObjectValueObjectMapping<T>` (length, precision) and a string one's
+  length is an `IStringValueObjectMapping<T>`. The kernel applies it wherever the value object is
+  declared, so a new entity cannot forget it and the Domain stays free of persistence attributes.
+- **A missing optional part on an edit clears it**, as in the rest of the API: `PUT` replaces the
+  record.
+- **Identifiers are English, one per concept, with no synonyms**: preço mínimo is
+  `Pricing.MinimumPrice`, desconto máximo is `MaxDiscountPercentage`, preparo is `BeforeMinutes`,
+  intervalo is `AfterMinutes`, "indisponível para agendamento" is `ServiceStatus.Inactive`, orientações
+  ao paciente is `PatientGuidance`, with `Before` (antes do procedimento) and `After` (depois), retorno
+  sugerido is `ReturnSuggestionDays`.
+
+### Rejected
+
+- **One value object with the five times (`ServiceTiming`).** It keeps the cross rule in one place,
+  but mixes what the patient sees with what only the agenda needs, so every public answer would
+  have to project it.
+- **Grouping instructions and return as "acompanhamento pós-atendimento".** It invented a concept
+  to save parameters; no rule links the two.
+- **Two loose text fields (`PreProcedureInstructions`, `PostProcedureInstructions`).** The same
+  trim, blank and length rule would repeat in the entity and in both validators.
+- **`[MaxLength]` or a precision attribute on the parts.** It puts a column detail in the Domain.
+- **A mapping method each entity must call.** Nothing fails when an entity forgets it; the column
+  silently loses its limit.
+- **A structured list of recommendations (fasting, rest, and so on).** No consumer exists yet, and
+  there is no scheduling to use the items.
+- **`AgendaBuffer`.** In English "agenda" is a meeting's topic list, not a calendar: a false
+  cognate. The word is `Schedule`.
+- **`Money` and `Percentage` as separate value objects.** Neither has a rule worth a type on its
+  own here, the kernel has no scalar decimal value object, and an object one would wrap a bare number
+  (`price: { amount }`).
+- **Keeping `DurationRange` as an unpersisted argument.** The entity broke it into three integers
+  and lost the value; it was renamed because it is a duration, not only a range.
+
 ## Dates and time zones
 
 ### Decision
