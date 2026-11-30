@@ -246,14 +246,98 @@ describe('ServiceFormPage', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/servicos/novo');
   });
 
-  it('cancela e volta para a lista sem enviar', async () => {
+  it('avisa que o serviço fica sem cobrança quando o preço é zero, e ainda deixa salvar', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await fillRequired(user, 'Avaliação inicial', '0');
+
+    expect(screen.getByText('Serviço sem cobrança.')).toBeInTheDocument();
+    expect(screen.queryByText(/Menor valor com desconto:/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    await waitFor(() => expect(mockCreate).toHaveBeenCalled());
+    expect(lastPayload()).toMatchObject({ pricing: { price: 0, maxDiscountPercentage: 0 } });
+  });
+
+  it('cancela e volta para a lista sem enviar quando nada foi preenchido', async () => {
     const user = userEvent.setup();
     renderPage();
 
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
 
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/servicos$/));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it('pede confirmação ao cancelar com o formulário alterado e fica na página se a pessoa continuar editando', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.type(screen.getByLabelText('Nome'), 'Massagem');
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Descartar alterações?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Continuar editando' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByTestId('location')).toHaveTextContent('/servicos/novo');
+    expect(screen.getByLabelText('Nome')).toHaveValue('Massagem');
+  });
+
+  it('descarta o que foi preenchido e volta para a lista quando a pessoa confirma', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.type(screen.getByLabelText('Nome'), 'Massagem');
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Descartar alterações?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Descartar' }));
+
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/servicos$/));
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it('também pede confirmação ao sair pelo link do cabeçalho com o formulário alterado', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.type(screen.getByLabelText('Nome'), 'Massagem');
+    const trail = within(screen.getByRole('navigation', { name: 'Caminho de navegação' }));
+    await user.click(trail.getByRole('link', { name: 'Serviços' }));
+
+    expect(
+      await screen.findByRole('dialog', { name: 'Descartar alterações?' }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent('/servicos/novo');
+  });
+
+  it('não pergunta nada ao voltar para a lista depois de salvar', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await fillRequired(user, 'Sessão de fisioterapia', '120');
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/servicos$/));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('avisa o navegador antes de fechar a aba com o formulário alterado', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    const untouched = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(untouched);
+    expect(untouched.defaultPrevented).toBe(false);
+
+    await user.type(screen.getByLabelText('Nome'), 'Massagem');
+
+    const dirty = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(dirty);
+    expect(dirty.defaultPrevented).toBe(true);
   });
 
   it('mostra o caminho de volta para Serviços no cabeçalho', () => {

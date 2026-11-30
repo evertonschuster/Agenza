@@ -1,5 +1,6 @@
 import type { SubmitEvent } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
+import type { UnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard';
 import type { ServiceFormFieldValues, ServiceFormValues } from './serviceForm';
 
 export interface UseServiceFormPageResult {
@@ -8,4 +9,5 @@ export interface UseServiceFormPageResult {
   canSubmit: boolean;
   onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
   onCancel: () => void;
+  leaveGuard: UnsavedChangesGuard;
 }

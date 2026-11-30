@@ -22,12 +22,20 @@ function LowestPricePreview() {
           Informe o preço para ver o menor valor com desconto.
         </span>
       )}
-      {price !== null && discount === null && (
+      {price === 0 && (
+        <span>
+          <strong>Serviço sem cobrança.</strong>{' '}
+          <span className="text-muted-foreground">
+            O preço está em {formatCurrency(0)}; confira se é isso mesmo.
+          </span>
+        </span>
+      )}
+      {price !== null && price !== 0 && discount === null && (
         <span className="text-muted-foreground">
           Corrija o desconto máximo para ver o menor valor com desconto.
         </span>
       )}
-      {price !== null && discount !== null && (
+      {price !== null && price !== 0 && discount !== null && (
         <>
           Menor valor com desconto:{' '}
           <strong className="tabular-nums">{formatCurrency(lowestPrice(price, discount))}</strong>{' '}

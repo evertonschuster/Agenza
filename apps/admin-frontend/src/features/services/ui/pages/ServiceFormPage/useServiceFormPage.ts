@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { applyApiProblem } from '@/shared/form/applyApiProblem';
 import { useCloseRoute } from '@/shared/hooks/useCloseRoute';
+import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard';
 import { SERVICES_PATH } from '@/shared/routes/servicePaths';
 import { toast } from '@/shared/ui/toast';
 import { createService } from '../../../application/serviceUseCases';
@@ -25,6 +26,7 @@ export function useServiceFormPage(): UseServiceFormPageResult {
   });
   const isSaving = methods.formState.isSubmitting;
   const canSubmit = !isSaving;
+  const leaveGuard = useUnsavedChangesGuard(methods.formState.isDirty);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -42,6 +44,7 @@ export function useServiceFormPage(): UseServiceFormPageResult {
         description: `O serviço ${result.data.name} foi criado.`,
         type: 'success',
       });
+      leaveGuard.allowLeaving();
       if (isMountedRef.current) backToList();
       return;
     }
@@ -54,5 +57,5 @@ export function useServiceFormPage(): UseServiceFormPageResult {
     if (canSubmit) void methods.handleSubmit(onValid)(event);
   }
 
-  return { methods, isSaving, canSubmit, onSubmit: submit, onCancel: backToList };
+  return { methods, isSaving, canSubmit, onSubmit: submit, onCancel: backToList, leaveGuard };
 }
