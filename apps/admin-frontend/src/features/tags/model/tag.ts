@@ -6,7 +6,13 @@ export interface Tag {
   id: string;
   name: string;
   color: string;
-  description?: string | null;
+  description: string | null;
 }
 
-export type TagInput = Required<Pick<Tag, 'name' | 'color' | 'description'>>;
+export type TagInput = Pick<Tag, 'name' | 'color' | 'description'>;
+
+export interface TagSummary {
+  id: string;
+  name: string;
+  color: string;
+}
