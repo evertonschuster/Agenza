@@ -32,7 +32,6 @@
   <ItemGroup>
     <ProjectReference Include="..\ServicesService.Application\ServicesService.Application.csproj" />
     <ProjectReference Include="..\ServicesService.Domain\ServicesService.Domain.csproj" />
-    <ProjectReference Include="..\ServicesService.Mcp\ServicesService.Mcp.csproj" />
   </ItemGroup>
 
 </Project>

@@ -435,15 +435,10 @@ for input rules assert the code; use a fixed clock when the day matters. Verify 
 property outside the smoke's scope by hand on a **disposable** database initialised from
 `infra/postgres/init/`, never the persistent development volume, and record what ran in the PR.
 
-Adapters over a framework or SDK (controllers, MCP tools) are not tested for what the framework or the
-Application already proves: binding, native error texts, cancellation, authorization filters,
-validators, defaults and value object rules. Test what the adapter owns: its mapping to the Application
-request, the contract it publishes (schema, annotations, `[Authorize]`) and the shared wire format.
-A test that would break only when the SDK changes its message is not worth keeping. How the adapter
-translates an SDK failure (the exception type into `Validation.Failed`, and its field path) is
-adapter behavior: assert the code, the type and the path, never the SDK's text. The host's
-shared-converter and schema integration is adapter behavior: prove that typed Application inputs
-reach handlers normalized, invalid VOs do not reach them and the published schema matches the wire format.
+API controllers and MCP tools have no automated tests, including their schemas, annotations, binding
+and error translation. Validate these boundaries by hand on the real Aspire stack and record what
+ran in the PR. Domain, Application and shared wire-format converters keep their own unit tests;
+service test projects do not reference the API or MCP hosts.
 
 ## 10. Reference code and the older generation
 
