@@ -3,6 +3,7 @@ import type { FieldAliases } from '@/shared/form/applyApiProblem';
 import { parseDecimal } from '@/shared/values/decimal';
 import { parseInteger } from '@/shared/values/integer';
 import { parseMoney } from '@/shared/values/money';
+import { numberValue } from '@/shared/values/numberValue';
 import {
   SERVICE_BUFFER_MAX_MINUTES,
   SERVICE_DESCRIPTION_MAX_LENGTH,
@@ -19,32 +20,6 @@ import {
 import { SERVICE_MODALITIES } from '../../../model/serviceModality';
 import type { ServiceTag } from '../../../model/serviceTag';
 
-type WhenEmpty = { required: string } | { defaultValue: number };
-
-type NumberRules = WhenEmpty & {
-  parse: (raw: string) => number | null;
-  invalid: string;
-};
-
-function numberField({ parse, invalid, ...whenEmpty }: NumberRules) {
-  return z
-    .string()
-    .trim()
-    .transform((raw, ctx): number => {
-      if (raw === '') {
-        if ('defaultValue' in whenEmpty) return whenEmpty.defaultValue;
-        ctx.addIssue({ code: 'custom', message: whenEmpty.required });
-        return z.NEVER;
-      }
-
-      const value = parse(raw);
-      if (value !== null) return value;
-
-      ctx.addIssue({ code: 'custom', message: invalid });
-      return z.NEVER;
-    });
-}
-
 const optionalText = (maxLength: number, message: string) =>
   z
     .string()
@@ -55,14 +30,14 @@ const optionalText = (maxLength: number, message: string) =>
 const DURATION_RANGE = `de ${SERVICE_DURATION_MIN_MINUTES} a ${SERVICE_DURATION_MAX_MINUTES} minutos`;
 
 const durationField = (subject: string) =>
-  numberField({
+  numberValue({
     required: `Informe a duração ${subject}.`,
     invalid: `A duração ${subject} deve ser um número inteiro ${DURATION_RANGE}.`,
     parse: (raw) => parseInteger(raw, SERVICE_DURATION_MIN_MINUTES, SERVICE_DURATION_MAX_MINUTES),
   });
 
 const bufferField = (subject: string) =>
-  numberField({
+  numberValue({
     defaultValue: 0,
     invalid: `${subject} deve ser um número inteiro de 0 a ${SERVICE_BUFFER_MAX_MINUTES} minutos.`,
     parse: (raw) => parseInteger(raw, 0, SERVICE_BUFFER_MAX_MINUTES),
@@ -97,12 +72,12 @@ const serviceFormObject = z.object({
   maxMinutes: durationField('máxima'),
   bufferBeforeMinutes: bufferField('O preparo'),
   bufferAfterMinutes: bufferField('O intervalo'),
-  price: numberField({
+  price: numberValue({
     required: 'Informe o preço do serviço.',
     invalid: 'Informe um preço válido, em reais, com até 2 casas decimais.',
     parse: parseMoney,
   }),
-  maxDiscountPercentage: numberField({
+  maxDiscountPercentage: numberValue({
     defaultValue: 0,
     invalid: `O desconto máximo deve ficar entre 0 e ${SERVICE_MAX_DISCOUNT_PERCENTAGE}%, com até 2 casas decimais.`,
     parse: (raw) => parseDecimal(raw, SERVICE_MAX_DISCOUNT_PERCENTAGE),
