@@ -20,6 +20,9 @@ Read only the rules and examples tied to the change:
 The why behind each convention and what was already refused are in the
 [decisions](../docs/decisions/), mapped at the top of the guide.
 
+The architecture guide holds generic conventions and boundaries. Implementation details of
+individual use cases belong in code and tests, not in the guide.
+
 ## Invariants
 
 - Each service belongs to a context; an operation that fits it does not need another service.
@@ -46,6 +49,9 @@ Register MCP tools through the SDK's `WithTools`, without application-owned disc
 of the registered tools. Queries and commands may be parameters directly, including shared value
 objects; tool methods do not duplicate input contracts or parse VOs. Preserve descriptions,
 defaults and nullability in the published schema.
+Value object schemas are inferred from their shared interfaces and factory contracts, including
+nested values and collections; declaring a new VO must not require type-specific MCP registration or schema code.
+VO declarations stay transport-neutral, without per-VO JSON DTOs, attributes or registration.
 The SDK owns argument binding and invocation; do not pre-deserialize arguments or duplicate VO factories.
 The tool filter maps `ArgumentException` to a global `Validation.Failed` naming only the parameter,
 never the exception message, which may carry sensitive data; the original is logged as a warning

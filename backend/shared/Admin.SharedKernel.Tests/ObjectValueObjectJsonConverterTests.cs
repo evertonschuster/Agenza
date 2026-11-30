@@ -257,6 +257,44 @@ public class ObjectValueObjectJsonConverterTests
         act.Should().Throw<ArgumentException>().WithMessage("boom");
     }
 
+    private sealed record DefaultParts : IObjectValueObject<DefaultParts>
+    {
+        public int Count { get; }
+        public int Precision { get; }
+        public int? Optional { get; }
+
+        private DefaultParts(int count, int precision, int? optional) =>
+            (Count, Precision, Optional) = (count, precision, optional);
+
+        public static ParseResult<DefaultParts> Create(int count, int precision = 2, int? optional = null) =>
+            ParseResult<DefaultParts>.Success(new(count, precision, optional));
+    }
+
+    [Fact]
+    public void Read_ComPartesAusentes_PreservaDefaultDoTipoEDefaultDeclarado()
+    {
+        var value = JsonSerializer.Deserialize<DefaultParts>("{}", Options)!;
+
+        value.Count.Should().Be(0);
+        value.Precision.Should().Be(2);
+        value.Optional.Should().BeNull();
+        JsonSerializer.Serialize(value, Options).Should().Be("""{"count":0,"precision":2,"optional":null}""");
+    }
+
+    private sealed record ThrowingGetter : IObjectValueObject<ThrowingGetter>
+    {
+        public int Value => throw new InvalidOperationException("getter failure");
+        public static ParseResult<ThrowingGetter> Create(int value) => ParseResult<ThrowingGetter>.Success(new());
+    }
+
+    [Fact]
+    public void Write_ComFalhaNoGetter_PropagaAExcecaoOriginal()
+    {
+        var act = () => JsonSerializer.Serialize(ThrowingGetter.Create(1).Value, Options);
+
+        act.Should().Throw<InvalidOperationException>().WithMessage("getter failure");
+    }
+
     private sealed record NoCreate : IObjectValueObject<NoCreate>;
 
     private sealed record TwoCreates : IObjectValueObject<TwoCreates>

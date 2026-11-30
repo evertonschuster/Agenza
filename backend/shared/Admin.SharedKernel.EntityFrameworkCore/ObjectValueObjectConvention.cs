@@ -1,4 +1,3 @@
-using System.Reflection;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 
@@ -21,11 +20,9 @@ internal sealed class ObjectValueObjectConvention(
 
         var facets = mappings.GetValueOrDefault(valueObject);
 
-        foreach (var partName in ObjectValueObjects.PartsOf(valueObject).Select(part => part.Name))
+        foreach (var part in ObjectValueObjects.PartsOf(valueObject))
         {
-            var property = valueObject.GetProperty(partName, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)
-                ?? throw new InvalidOperationException(
-                    $"{valueObject.Name} must expose a property named like its Create parameter '{partName}'.");
+            var property = part.Property;
 
             var column = propertyBuilder.Metadata.ComplexType.Builder.Property(property);
 

@@ -22,7 +22,7 @@ builder.Services.AddMcpServer()
     .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
     .AddAuthorizationFilters()
     .WithToolExceptionHandling()
-    .WithTools([typeof(HelloWorldTools), typeof(IdentityTools), typeof(TagsTools), typeof(ClientsTools)], mcpJsonOptions);
+    .WithTools([typeof(HelloWorldTools), typeof(IdentityTools), typeof(TagsTools), typeof(ClientsTools), typeof(ServicesTools)], mcpJsonOptions);
 
 var app = builder.Build();
 
