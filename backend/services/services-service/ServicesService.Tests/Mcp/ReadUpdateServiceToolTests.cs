@@ -58,16 +58,20 @@ public sealed class ReadUpdateServiceToolTests : IDisposable
         var tool = _tools[name].ProtocolTool;
         tool.Annotations!.ReadOnlyHint.Should().Be(readOnly);
         tool.Annotations.DestructiveHint.Should().Be(destructive);
+        tool.Annotations.IdempotentHint.Should().BeTrue();
         tool.Annotations.OpenWorldHint.Should().BeFalse();
-        if (!readOnly)
-        {
-            tool.Annotations.IdempotentHint.Should().BeTrue();
-        }
+        tool.Title.Should().NotBeNullOrWhiteSpace();
+        tool.Description.Should().NotBeNullOrWhiteSpace();
 
         typeof(ServicesTools).GetCustomAttribute<AuthorizeAttribute>().Should().NotBeNull();
         tool.InputSchema.GetProperty("properties").EnumerateObject().Select(property => property.Name)
             .Should().Equal(argument);
         Input(name, argument).GetProperty("properties").TryGetProperty("tenantId", out _).Should().BeFalse();
+        foreach (var property in Input(name, argument).GetProperty("properties").EnumerateObject())
+        {
+            property.Value.GetProperty("description").GetString().Should().NotBeNullOrWhiteSpace(
+                "o agente precisa conhecer o significado do campo {0} de {1}", property.Name, name);
+        }
         tool.OutputSchema.Should().NotBeNull();
     }
 

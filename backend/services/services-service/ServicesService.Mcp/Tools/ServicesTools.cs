@@ -21,6 +21,7 @@ public sealed class ServicesTools(IDispatcher dispatcher)
         Title = "Listar serviços",
         ReadOnly = true,
         Destructive = false,
+        Idempotent = true,
         OpenWorld = false,
         UseStructuredContent = true,
         OutputSchemaType = typeof(PagedResult<ServiceResponse>))]
@@ -48,6 +49,7 @@ public sealed class ServicesTools(IDispatcher dispatcher)
         Title = "Consultar serviço por ID",
         ReadOnly = true,
         Destructive = false,
+        Idempotent = true,
         OpenWorld = false,
         UseStructuredContent = true,
         OutputSchemaType = typeof(ServiceResponse))]
