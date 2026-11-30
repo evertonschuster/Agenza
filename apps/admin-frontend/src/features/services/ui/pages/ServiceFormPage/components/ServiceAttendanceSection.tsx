@@ -29,8 +29,16 @@ function BlockedTimePreview() {
   const durationMinutes = minutesOrZero(duration);
   const shortestMinutes = minutesOrZero(shortest) || durationMinutes;
   const longestMinutes = minutesOrZero(longest) || durationMinutes;
-  const least = blockedMinutes({ durationMinutes: shortestMinutes, beforeMinutes, afterMinutes });
-  const most = blockedMinutes({ durationMinutes: longestMinutes, beforeMinutes, afterMinutes });
+  const least = blockedMinutes({
+    durationMinutes: Math.min(shortestMinutes, longestMinutes),
+    beforeMinutes,
+    afterMinutes,
+  });
+  const most = blockedMinutes({
+    durationMinutes: Math.max(shortestMinutes, longestMinutes),
+    beforeMinutes,
+    afterMinutes,
+  });
   const amount = least === most ? `${least} min` : `de ${least} a ${most} min`;
 
   return (

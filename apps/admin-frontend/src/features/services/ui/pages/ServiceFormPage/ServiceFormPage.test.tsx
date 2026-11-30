@@ -180,6 +180,18 @@ describe('ServiceFormPage', () => {
     expect(screen.getByText(/Sua agenda fica ocupada por/)).toHaveTextContent('de 45 a 75 min');
   });
 
+  it('mantém a faixa de agenda ocupada em ordem crescente quando a mínima passa da máxima', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.type(screen.getByLabelText('Duração mínima'), '60');
+    await user.type(screen.getByLabelText('Duração máxima'), '20');
+    await user.clear(screen.getByLabelText('Preparo antes'));
+    await user.type(screen.getByLabelText('Preparo antes'), '10');
+
+    expect(screen.getByText(/Sua agenda fica ocupada por/)).toHaveTextContent('de 30 a 70 min');
+  });
+
   it('mostra o menor valor com desconto a partir do preço e do desconto máximo', async () => {
     const user = userEvent.setup();
     renderPage();

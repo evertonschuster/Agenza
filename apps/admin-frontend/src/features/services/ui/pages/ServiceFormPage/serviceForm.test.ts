@@ -93,6 +93,12 @@ describe('serviceFormSchema', () => {
     );
   });
 
+  it('aceita o preço com ponto de milhar no padrão brasileiro', () => {
+    const result = serviceFormSchema.safeParse(values({ price: '1.500,00' }));
+
+    expect(result.data?.pricing.price).toBe(1500);
+  });
+
   it('recusa desconto máximo acima de 100%', () => {
     expect(messageOf({ maxDiscountPercentage: '100,5' }, 'maxDiscountPercentage')).toBe(
       'O desconto máximo deve ficar entre 0 e 100%, com até 2 casas decimais.',
