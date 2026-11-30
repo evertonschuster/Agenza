@@ -5,6 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <Include>[ServicesService.Domain]*,[ServicesService.Application]*</Include>
   </PropertyGroup>
 
   <ItemGroup>
@@ -31,6 +32,7 @@
   <ItemGroup>
     <ProjectReference Include="..\ServicesService.Application\ServicesService.Application.csproj" />
     <ProjectReference Include="..\ServicesService.Domain\ServicesService.Domain.csproj" />
+    <ProjectReference Include="..\ServicesService.Mcp\ServicesService.Mcp.csproj" />
   </ItemGroup>
 
 </Project>
