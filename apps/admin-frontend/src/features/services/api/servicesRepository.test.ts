@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ServiceInput } from '../model/service';
 import { servicesRepository } from './servicesRepository';
 
-const { mockPost } = vi.hoisted(() => ({ mockPost: vi.fn() }));
+const { mockGet, mockPost } = vi.hoisted(() => ({ mockGet: vi.fn(), mockPost: vi.fn() }));
 
-vi.mock('@/shared/api/servicesApi', () => ({ servicesApi: { post: mockPost } }));
+vi.mock('@/shared/api/servicesApi', () => ({ servicesApi: { get: mockGet, post: mockPost } }));
 
 const INPUT: ServiceInput = {
   name: 'Sessão de fisioterapia',
@@ -18,6 +18,61 @@ const INPUT: ServiceInput = {
   patientGuidance: { before: null, after: 'Aplique gelo.' },
   returnSuggestionDays: 7,
 };
+
+describe('servicesRepository.list', () => {
+  it('pede sempre a página e o tamanho, para a tela nunca depender dos padrões do backend', async () => {
+    mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
+
+    await servicesRepository.list({ search: '', page: 1, pageSize: 20 });
+
+    expect(mockGet).toHaveBeenCalledWith('/api/v{version}/services', {
+      query: { Page: 1, PageSize: 20 },
+      signal: undefined,
+    });
+  });
+
+  it('envia a página, o tamanho e o termo de busca com os nomes que a API lê', async () => {
+    mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
+
+    await servicesRepository.list({ search: 'massagem', page: 3, pageSize: 50 });
+
+    expect(mockGet).toHaveBeenCalledWith('/api/v{version}/services', {
+      query: { Page: 3, PageSize: 50, Search: 'massagem' },
+      signal: undefined,
+    });
+  });
+
+  it('repassa o sinal de cancelamento à chamada', async () => {
+    mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
+    const { signal } = new AbortController();
+
+    await servicesRepository.list({ search: '', page: 1, pageSize: 20 }, signal);
+
+    expect(mockGet).toHaveBeenLastCalledWith('/api/v{version}/services', {
+      query: { Page: 1, PageSize: 20 },
+      signal,
+    });
+  });
+
+  it('devolve a resposta da API sem reescrevê-la', async () => {
+    const answer = { ok: true, data: { items: [{ id: 's1' }], totalCount: 1 } };
+    mockGet.mockResolvedValue(answer);
+
+    await expect(servicesRepository.list({ search: '', page: 1, pageSize: 20 })).resolves.toBe(
+      answer,
+    );
+  });
+
+  it('devolve a falha da API como valor, sem lançar', async () => {
+    const error = { status: 0, code: 'Server.Unavailable', title: 'Instável.' };
+    mockGet.mockResolvedValue({ ok: false, error });
+
+    await expect(servicesRepository.list({ search: '', page: 1, pageSize: 20 })).resolves.toEqual({
+      ok: false,
+      error,
+    });
+  });
+});
 
 describe('servicesRepository.create', () => {
   it('envia o serviço inteiro para o endpoint de serviços, sem reescrever o corpo', async () => {
