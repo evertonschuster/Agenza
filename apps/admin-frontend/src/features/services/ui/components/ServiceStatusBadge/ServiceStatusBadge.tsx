@@ -7,7 +7,7 @@ const STATUS_BADGE_VARIANT: Record<ServiceStatus, 'success' | 'muted'> = {
   inactive: 'muted',
 };
 
-function ServiceStatusBadge({ status, className }: ServiceStatusBadgeProps) {
+function ServiceStatusBadge({ status, className }: Readonly<ServiceStatusBadgeProps>) {
   return (
     <Badge variant={STATUS_BADGE_VARIANT[status]} className={className}>
       {SERVICE_STATUS_LABELS[status]}

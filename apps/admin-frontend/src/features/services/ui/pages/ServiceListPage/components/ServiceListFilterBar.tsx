@@ -17,7 +17,7 @@ export function ServiceListFilterBar({
   canClearFilters,
   onFiltersSubmit,
   onClearFilters,
-}: ServiceListFilterBarProps) {
+}: Readonly<ServiceListFilterBarProps>) {
   return (
     <form onSubmit={onFiltersSubmit} role="search" className="@container">
       <div className="flex flex-col gap-2 @pagination:flex-row @pagination:flex-wrap @pagination:items-center">
