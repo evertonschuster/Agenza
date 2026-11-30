@@ -53,10 +53,11 @@ Pass the form-values generic explicitly to
 - Reuse a value preset with its schema for CPF, phone, e-mail and birth date. `MaskedField` displays
   `mask(value)` and stores `unmask(typed)`; a CPF stays digits in the form.
 - `SelectField` and `SearchField` have an inline-label mode for toolbars, without hint or error line;
-  never use it for a field that needs inline validation.
-- Every field is built on `ControlledField`: it binds the control to the form and draws the frame
-  (label, hint, error, aria) once, so a field never repeats `useFormContext`, `getFieldState` or
-  `FormField`. It takes `describedBy` for extra description ids, such as a unit. Each field binds
+  never use it for a field that needs inline validation. That mode draws no frame, so it is the one
+  exception to the next rule and binds the control with `Controller` directly.
+- Every field with a frame is built on `ControlledField`: it binds the control to the form and draws
+  the frame (label, hint, error, aria) once, so a field never repeats `useFormContext`,
+  `getFieldState` or `FormField`. It takes `describedBy` for extra description ids, such as a unit. Each field binds
   `field.value`, `onChange`, `onBlur` and `ref` to its own control. A new field declares its props
   type in its own file and is re-exported from the barrel
   ([form conventions](../../../apps/admin-frontend/docs/ARCHITECTURE.md#components-and-forms)).
