@@ -1,5 +1,5 @@
 import type { SubmitEvent } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { useSearchParamsState } from '@/shared/hooks/useSearchParamsState';
 import { useTopic } from '@/shared/pubsub/useTopic';
 import { usePaginatedList } from '@/widgets/paginated-list-section';
@@ -19,7 +19,6 @@ export function useServiceListPage(): UseServiceListPageResult {
     fetchPage: servicesRepository.list,
   });
   const filterForm = useForm<ServiceListFilters>({ defaultValues: filters });
-  const typedSearch = useWatch({ control: filterForm.control, name: 'search' });
 
   useTopic(serviceCreated, refetch);
 
@@ -38,7 +37,6 @@ export function useServiceListPage(): UseServiceListPageResult {
     pagination,
     searchTerm: filters.search,
     filterForm,
-    hasPendingFilters: typedSearch !== filters.search,
     canClearFilters: filters.search !== INITIAL_SERVICE_LIST_FILTERS.search,
     onFiltersSubmit,
     onClearFilters,

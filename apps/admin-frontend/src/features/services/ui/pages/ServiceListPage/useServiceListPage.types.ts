@@ -12,7 +12,6 @@ export interface UseServiceListPageResult {
   pagination: PaginatedListSectionPaging;
   searchTerm: string;
   filterForm: UseFormReturn<ServiceListFilters>;
-  hasPendingFilters: boolean;
   canClearFilters: boolean;
   onFiltersSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
   onClearFilters: () => void;
