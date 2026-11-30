@@ -1,6 +1,5 @@
 import { useFormContext, useWatch } from 'react-hook-form';
-import { ControlledField, UnitField } from '@/shared/form/fields';
-import { CheckboxGroup } from '@/shared/ui/checkbox-group';
+import { CheckboxGroupField, UnitField } from '@/shared/form/fields';
 import { parseInteger } from '@/shared/values/integer';
 import { PageSection } from '@/widgets/page-section';
 import {
@@ -42,25 +41,13 @@ function ServiceAttendanceSection() {
       description="O que a pessoa vê ao agendar, e o tempo que fica reservado na sua agenda."
     >
       <div className="space-y-4">
-        <ControlledField<ServiceFormFieldValues, 'modality'>
+        <CheckboxGroupField<ServiceFormFieldValues>
           name="modality"
           label="Onde é atendido"
           hint="escolha ao menos um"
-          labelHtmlFor={false}
-        >
-          {(field, controlProps) => (
-            <CheckboxGroup
-              ref={field.ref}
-              options={SERVICE_MODALITY_OPTIONS}
-              value={field.value}
-              onValueChange={field.onChange}
-              onBlur={field.onBlur}
-              aria-label="Onde o serviço é atendido"
-              aria-invalid={controlProps['aria-invalid']}
-              aria-describedby={controlProps['aria-describedby']}
-            />
-          )}
-        </ControlledField>
+          options={SERVICE_MODALITY_OPTIONS}
+          aria-label="Onde o serviço é atendido"
+        />
 
         <div className="grid gap-4 md:grid-cols-3">
           <UnitField<ServiceFormFieldValues>

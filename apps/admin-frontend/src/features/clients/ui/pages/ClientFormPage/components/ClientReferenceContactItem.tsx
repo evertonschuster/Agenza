@@ -1,8 +1,7 @@
 import { useId } from 'react';
 import { XIcon } from 'lucide-react';
-import { ControlledField, PhoneField, TextField } from '@/shared/form/fields';
+import { CheckboxGroupField, PhoneField, TextField } from '@/shared/form/fields';
 import { Button } from '@/shared/ui/button';
-import { CheckboxGroup } from '@/shared/ui/checkbox-group';
 import {
   CONTACT_NAME_MAX_LENGTH,
   CONTACT_RELATIONSHIP_MAX_LENGTH,
@@ -54,25 +53,13 @@ function ClientReferenceContactItem({ index, onRemove }: ClientReferenceContactI
           autoComplete="off"
         />
         <PhoneField<ClientFormFieldValues> name={`referenceContacts.${index}.phone`} />
-        <ControlledField<ClientFormFieldValues, `referenceContacts.${number}.purposes`>
+        <CheckboxGroupField<ClientFormFieldValues>
           name={`referenceContacts.${index}.purposes`}
           label="Finalidades"
           hint="escolha ao menos uma"
-          labelHtmlFor={false}
-        >
-          {(field, controlProps) => (
-            <CheckboxGroup
-              ref={field.ref}
-              options={CONTACT_PURPOSE_OPTIONS}
-              value={field.value}
-              onValueChange={field.onChange}
-              onBlur={field.onBlur}
-              aria-label={`Finalidades da pessoa de referência ${position}`}
-              aria-invalid={controlProps['aria-invalid']}
-              aria-describedby={controlProps['aria-describedby']}
-            />
-          )}
-        </ControlledField>
+          options={CONTACT_PURPOSE_OPTIONS}
+          aria-label={`Finalidades da pessoa de referência ${position}`}
+        />
       </div>
     </div>
   );
