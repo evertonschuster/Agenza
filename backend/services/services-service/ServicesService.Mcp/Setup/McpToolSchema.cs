@@ -24,8 +24,10 @@ internal static class McpToolSchema
             TransformSchemaNode = (context, schema) => Transform(context, schema, serializerOptions, output: false),
             IncludeParameter = parameter => parameter.Name is { } name && parameters.TryGetProperty(name, out _),
         };
-        tool.ProtocolTool.InputSchema = AIJsonUtilities.CreateFunctionJsonSchema(method,
-            serializerOptions: serializerOptions, inferenceOptions: schemaOptions);
+        var inputSchema = JsonNode.Parse(AIJsonUtilities.CreateFunctionJsonSchema(method,
+            serializerOptions: serializerOptions, inferenceOptions: schemaOptions).GetRawText())!;
+        MapParameters(method, inputSchema, serializerOptions);
+        tool.ProtocolTool.InputSchema = JsonSerializer.SerializeToElement(inputSchema);
         if (method.GetCustomAttribute<McpServerToolAttribute>()?.OutputSchemaType is { } outputType)
         {
             tool.ProtocolTool.OutputSchema = AIJsonUtilities.CreateJsonSchema(outputType,
@@ -49,8 +51,24 @@ internal static class McpToolSchema
         var nullable = context.PropertyInfo?.IsGetNullable
             ?? (context.ParameterAttributeProvider is ParameterInfo parameter
                 ? new NullabilityInfoContext().Create(parameter).ReadState != NullabilityState.NotNull
-                : true);
+                : false);
         return ValueObjectSchema(type, nullable, schema, options, output);
+    }
+
+    private static void MapParameters(MethodInfo method, JsonNode schema, JsonSerializerOptions options)
+    {
+        var properties = schema["properties"]!.AsObject();
+        foreach (var parameter in method.GetParameters())
+        {
+            if (parameter.Name is not { } name || !IsValueObject(parameter.ParameterType)
+                || !properties.TryGetPropertyValue(name, out var parameterSchema))
+            {
+                continue;
+            }
+
+            var nullable = new NullabilityInfoContext().Create(parameter).ReadState != NullabilityState.NotNull;
+            properties[name] = ValueObjectSchema(parameter.ParameterType, nullable, parameterSchema, options, output: false);
+        }
     }
 
     private static void MapProperties(JsonTypeInfo typeInfo, JsonNode schema, JsonSerializerOptions options, bool output)
@@ -165,6 +183,18 @@ internal static class McpToolSchema
             if (part["type"] is JsonValue kind && kind.TryGetValue<string>(out var kindName) && nullable)
             {
                 part["type"] = new JsonArray(kindName, "null");
+            }
+            else if (part["type"] is JsonArray kinds && !nullable)
+            {
+                if (kinds.FirstOrDefault(item => item?.GetValue<string>() == "null") is { } nullKind)
+                {
+                    kinds.Remove(nullKind);
+                }
+
+                if (kinds.Count == 1)
+                {
+                    part["type"] = kinds[0]!.DeepClone();
+                }
             }
 
             properties[name] = part;
