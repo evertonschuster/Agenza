@@ -47,7 +47,7 @@ export interface Service {
   pricing: ServicePricing;
   categoryId: string | null;
   categoryName: string | null;
-  tags: Pick<Tag, 'id' | 'name' | 'color'>[];
+  tags: Tag[];
   status: ServiceStatus;
   modality: ServiceModality;
   patientGuidance: ServicePatientGuidance;
