@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { blockedMinutes, lowestPrice } from './service';
+import {
+  blockedMinutes,
+  fitsInOneDay,
+  isDefaultAtLeastMin,
+  isMaxAtLeastDefault,
+  lowestPrice,
+} from './service';
 
 describe('blockedMinutes', () => {
   it('soma o preparo, o atendimento e o intervalo', () => {
@@ -8,6 +14,48 @@ describe('blockedMinutes', () => {
 
   it('sem preparo nem intervalo, é só a duração do atendimento', () => {
     expect(blockedMinutes({ durationMinutes: 45, beforeMinutes: 0, afterMinutes: 0 })).toBe(45);
+  });
+});
+
+describe('fitsInOneDay', () => {
+  it('aceita preparo, duração e intervalo que somam exatamente 1440 minutos', () => {
+    expect(fitsInOneDay({ durationMinutes: 1400, beforeMinutes: 20, afterMinutes: 20 })).toBe(true);
+  });
+
+  it('recusa quando a soma passa de 1440 minutos', () => {
+    expect(fitsInOneDay({ durationMinutes: 1400, beforeMinutes: 20, afterMinutes: 21 })).toBe(
+      false,
+    );
+  });
+
+  it('sem preparo nem intervalo, a duração de 1440 minutos cabe no dia', () => {
+    expect(fitsInOneDay({ durationMinutes: 1440, beforeMinutes: 0, afterMinutes: 0 })).toBe(true);
+  });
+});
+
+describe('isDefaultAtLeastMin', () => {
+  const bounds = { minMinutes: 30, maxMinutes: 90 };
+
+  it('aceita a duração padrão igual ou maior que a mínima', () => {
+    expect(isDefaultAtLeastMin({ ...bounds, defaultMinutes: 30 })).toBe(true);
+    expect(isDefaultAtLeastMin({ ...bounds, defaultMinutes: 45 })).toBe(true);
+  });
+
+  it('recusa a duração padrão menor que a mínima', () => {
+    expect(isDefaultAtLeastMin({ ...bounds, defaultMinutes: 29 })).toBe(false);
+  });
+});
+
+describe('isMaxAtLeastDefault', () => {
+  const bounds = { minMinutes: 30, defaultMinutes: 60 };
+
+  it('aceita a duração máxima igual ou maior que a padrão', () => {
+    expect(isMaxAtLeastDefault({ ...bounds, maxMinutes: 60 })).toBe(true);
+    expect(isMaxAtLeastDefault({ ...bounds, maxMinutes: 90 })).toBe(true);
+  });
+
+  it('recusa a duração máxima menor que a padrão', () => {
+    expect(isMaxAtLeastDefault({ ...bounds, maxMinutes: 59 })).toBe(false);
   });
 });
 

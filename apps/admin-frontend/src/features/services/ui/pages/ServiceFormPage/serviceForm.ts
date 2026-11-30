@@ -15,7 +15,9 @@ import {
   SERVICE_NAME_MAX_LENGTH,
   SERVICE_RETURN_MAX_DAYS,
   SERVICE_RETURN_MIN_DAYS,
-  blockedMinutes,
+  fitsInOneDay,
+  isDefaultAtLeastMin,
+  isMaxAtLeastDefault,
   type ServiceInput,
 } from '../../../model/service';
 import { SERVICE_MODALITIES } from '../../../model/serviceModality';
@@ -86,26 +88,26 @@ const serviceFormObject = z.object({
 
 export const serviceFormSchema = serviceFormObject
   .superRefine((value, ctx) => {
-    if (value.minMinutes > value.defaultMinutes) {
+    if (!isDefaultAtLeastMin(value)) {
       ctx.addIssue({
         code: 'custom',
         path: ['defaultMinutes'],
         message: 'A duração padrão não pode ser menor que a mínima.',
       });
     }
-    if (value.defaultMinutes > value.maxMinutes) {
+    if (!isMaxAtLeastDefault(value)) {
       ctx.addIssue({
         code: 'custom',
         path: ['maxMinutes'],
         message: 'A duração máxima não pode ser menor que a padrão.',
       });
     }
-    const blocked = blockedMinutes({
+    const buffer = {
       durationMinutes: value.maxMinutes,
       beforeMinutes: value.bufferBeforeMinutes,
       afterMinutes: value.bufferAfterMinutes,
-    });
-    if (blocked > SERVICE_DURATION_MAX_MINUTES) {
+    };
+    if (!fitsInOneDay(buffer)) {
       ctx.addIssue({
         code: 'custom',
         path: ['bufferBeforeMinutes'],

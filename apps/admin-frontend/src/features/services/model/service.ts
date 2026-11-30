@@ -81,6 +81,20 @@ export function blockedMinutes({
   return beforeMinutes + durationMinutes + afterMinutes;
 }
 
+export function fitsInOneDay(input: BlockedMinutesInput) {
+  return blockedMinutes(input) <= SERVICE_DURATION_MAX_MINUTES;
+}
+
+type DurationBounds = Pick<ServiceDuration, 'minMinutes' | 'defaultMinutes' | 'maxMinutes'>;
+
+export function isDefaultAtLeastMin({ minMinutes, defaultMinutes }: DurationBounds) {
+  return minMinutes <= defaultMinutes;
+}
+
+export function isMaxAtLeastDefault({ defaultMinutes, maxMinutes }: DurationBounds) {
+  return defaultMinutes <= maxMinutes;
+}
+
 export function lowestPrice(price: number, maxDiscountPercentage: number): number {
   const cents = Math.round(price * 100);
   const keptHundredthsOfPercent = 10_000 - Math.round(maxDiscountPercentage * 100);
