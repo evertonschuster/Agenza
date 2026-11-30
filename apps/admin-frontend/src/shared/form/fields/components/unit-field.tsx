@@ -29,7 +29,12 @@ export function UnitField<T extends FieldValues>({
   const suffixId = `${unitId}-suffix`;
 
   return (
-    <FormField label={label} hint={hint} error={error?.message}>
+    <FormField
+      label={label}
+      hint={hint}
+      error={error?.message}
+      describedBy={[...(prefix ? [prefixId] : []), ...(suffix ? [suffixId] : [])]}
+    >
       {(controlProps) => (
         <InputGroup className="pointer-coarse:h-11">
           {prefix && (
@@ -37,15 +42,7 @@ export function UnitField<T extends FieldValues>({
               <InputGroupText id={prefixId}>{prefix}</InputGroupText>
             </InputGroupAddon>
           )}
-          <InputGroupInput
-            {...controlProps}
-            aria-describedby={describedBy(controlProps['aria-describedby'], [
-              prefix && prefixId,
-              suffix && suffixId,
-            ])}
-            {...register(name)}
-            {...inputProps}
-          />
+          <InputGroupInput {...controlProps} {...register(name)} {...inputProps} />
           {suffix && (
             <InputGroupAddon align="inline-end">
               <InputGroupText id={suffixId}>{suffix}</InputGroupText>
@@ -55,8 +52,4 @@ export function UnitField<T extends FieldValues>({
       )}
     </FormField>
   );
-}
-
-function describedBy(existing: string | undefined, unitIds: (string | false | undefined)[]) {
-  return [existing, ...unitIds].filter(Boolean).join(' ') || undefined;
 }

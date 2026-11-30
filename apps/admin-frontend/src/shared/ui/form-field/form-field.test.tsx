@@ -71,4 +71,34 @@ describe('FormField', () => {
 
     expect(screen.getByLabelText('Nome')).not.toHaveAttribute('aria-describedby');
   });
+
+  it('puts the extra ids between the hint and the error in the description', () => {
+    render(
+      <FormField label="Nome" hint="dica" error="Erro." describedBy={['extra']}>
+        {(controlProps) => (
+          <>
+            <input {...controlProps} />
+            <span id="extra">unidade</span>
+          </>
+        )}
+      </FormField>,
+    );
+
+    expect(screen.getByLabelText('Nome')).toHaveAccessibleDescription('dica unidade Erro.');
+  });
+
+  it('describes the control by the extra ids alone when there is no hint or error', () => {
+    render(
+      <FormField label="Nome" describedBy={['extra']}>
+        {(controlProps) => (
+          <>
+            <input {...controlProps} />
+            <span id="extra">unidade</span>
+          </>
+        )}
+      </FormField>,
+    );
+
+    expect(screen.getByLabelText('Nome')).toHaveAccessibleDescription('unidade');
+  });
 });

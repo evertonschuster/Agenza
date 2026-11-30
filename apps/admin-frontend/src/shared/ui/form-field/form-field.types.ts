@@ -11,6 +11,7 @@ export interface FormFieldProps {
   hint?: string | undefined;
   error?: string | undefined;
   labelHtmlFor?: boolean | undefined;
+  describedBy?: readonly string[] | undefined;
   children: (controlProps: FormFieldControlProps) => ReactNode;
 }
 
