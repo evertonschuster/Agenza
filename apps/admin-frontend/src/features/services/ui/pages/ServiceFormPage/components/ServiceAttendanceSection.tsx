@@ -14,17 +14,24 @@ const minutesOrZero = (raw: string) => parseInteger(raw, 0, SERVICE_DURATION_MAX
 
 function BlockedTimePreview() {
   const { control } = useFormContext<ServiceFormFieldValues>();
-  const [before, duration, longest, after] = useWatch({
+  const [before, shortest, duration, longest, after] = useWatch({
     control,
-    name: ['bufferBeforeMinutes', 'defaultMinutes', 'maxMinutes', 'bufferAfterMinutes'],
+    name: [
+      'bufferBeforeMinutes',
+      'minMinutes',
+      'defaultMinutes',
+      'maxMinutes',
+      'bufferAfterMinutes',
+    ],
   });
   const beforeMinutes = minutesOrZero(before);
   const afterMinutes = minutesOrZero(after);
   const durationMinutes = minutesOrZero(duration);
-  const longestMinutes = Math.max(durationMinutes, minutesOrZero(longest));
-  const typical = blockedMinutes({ durationMinutes, beforeMinutes, afterMinutes });
+  const shortestMinutes = minutesOrZero(shortest) || durationMinutes;
+  const longestMinutes = minutesOrZero(longest) || durationMinutes;
+  const least = blockedMinutes({ durationMinutes: shortestMinutes, beforeMinutes, afterMinutes });
   const most = blockedMinutes({ durationMinutes: longestMinutes, beforeMinutes, afterMinutes });
-  const amount = typical === most ? `${typical} min` : `de ${typical} a ${most} min`;
+  const amount = least === most ? `${least} min` : `de ${least} a ${most} min`;
 
   return (
     <p className="rounded-lg bg-secondary px-3 py-2 text-sm" aria-live="polite">

@@ -164,10 +164,11 @@ describe('ServiceFormPage', () => {
     expect(lastPayload()).toMatchObject({ returnSuggestionDays: 30 });
   });
 
-  it('mostra a faixa de agenda ocupada, da duração padrão à máxima, com preparo e intervalo', async () => {
+  it('mostra a faixa de agenda ocupada, da duração mínima à máxima, com preparo e intervalo', async () => {
     const user = userEvent.setup();
     renderPage();
 
+    await user.type(screen.getByLabelText('Duração mínima'), '30');
     await user.type(screen.getByLabelText('Duração padrão'), '45');
     await user.type(screen.getByLabelText('Duração máxima'), '60');
 
@@ -176,7 +177,7 @@ describe('ServiceFormPage', () => {
     await user.clear(screen.getByLabelText('Intervalo depois'));
     await user.type(screen.getByLabelText('Intervalo depois'), '10');
 
-    expect(screen.getByText(/Sua agenda fica ocupada por/)).toHaveTextContent('de 60 a 75 min');
+    expect(screen.getByText(/Sua agenda fica ocupada por/)).toHaveTextContent('de 45 a 75 min');
   });
 
   it('mostra o menor valor com desconto a partir do preço e do desconto máximo', async () => {
@@ -187,6 +188,31 @@ describe('ServiceFormPage', () => {
     await user.type(screen.getByLabelText('Desconto máximo'), '15');
 
     expect(screen.getByText(/Menor valor com desconto/)).toHaveTextContent('R$ 170,00');
+  });
+
+  it('mostra a porcentagem com vírgula e calcula o menor valor com desconto fracionário', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.type(screen.getByRole('textbox', { name: 'Preço' }), '200');
+    await user.type(screen.getByLabelText('Desconto máximo'), '15,5');
+
+    const preview = screen.getByText(/Menor valor com desconto/);
+    expect(preview).toHaveTextContent('até 15,5% de R$ 200,00');
+    expect(preview).toHaveTextContent('R$ 169,00');
+  });
+
+  it('não calcula o menor valor quando o desconto digitado é inválido', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.type(screen.getByRole('textbox', { name: 'Preço' }), '120');
+    await user.type(screen.getByLabelText('Desconto máximo'), '150');
+
+    expect(screen.queryByText(/Menor valor com desconto:/)).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Corrija o desconto máximo para ver o menor valor com desconto.'),
+    ).toBeInTheDocument();
   });
 
   it('mostra no banner o nome repetido, que o backend envia sem campo, e não sai da página', async () => {

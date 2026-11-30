@@ -1,4 +1,5 @@
 import { useFormContext, useWatch } from 'react-hook-form';
+import { formatNumber } from '@/shared/format/count';
 import { formatCurrency } from '@/shared/format/currency';
 import { UnitField } from '@/shared/form/fields';
 import { parseDecimal } from '@/shared/values/decimal';
@@ -11,20 +12,27 @@ function LowestPricePreview() {
   const { control } = useFormContext<ServiceFormFieldValues>();
   const [rawPrice, rawDiscount] = useWatch({ control, name: ['price', 'maxDiscountPercentage'] });
   const price = parseMoney(rawPrice);
-  const discount = parseDecimal(rawDiscount, SERVICE_MAX_DISCOUNT_PERCENTAGE) ?? 0;
+  const discount =
+    rawDiscount.trim() === '' ? 0 : parseDecimal(rawDiscount, SERVICE_MAX_DISCOUNT_PERCENTAGE);
 
   return (
     <p className="rounded-lg bg-secondary px-3 py-2 text-sm" aria-live="polite">
-      {price === null ? (
+      {price === null && (
         <span className="text-muted-foreground">
           Informe o preço para ver o menor valor com desconto.
         </span>
-      ) : (
+      )}
+      {price !== null && discount === null && (
+        <span className="text-muted-foreground">
+          Corrija o desconto máximo para ver o menor valor com desconto.
+        </span>
+      )}
+      {price !== null && discount !== null && (
         <>
           Menor valor com desconto:{' '}
           <strong className="tabular-nums">{formatCurrency(lowestPrice(price, discount))}</strong>{' '}
           <span className="text-muted-foreground">
-            (até {discount}% de {formatCurrency(price)})
+            (até {formatNumber(discount)}% de {formatCurrency(price)})
           </span>
         </>
       )}
