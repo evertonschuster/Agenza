@@ -9,7 +9,13 @@ interface DummyValues {
   choice: string | null;
 }
 
-function Harness({ withError = false }: { withError?: boolean }) {
+function Harness({
+  withError = false,
+  describedBy,
+}: {
+  withError?: boolean;
+  describedBy?: string[];
+}) {
   const methods = useForm<DummyValues>({ defaultValues: { choice: null } });
 
   useEffect(() => {
@@ -18,7 +24,8 @@ function Harness({ withError = false }: { withError?: boolean }) {
 
   return (
     <FormProvider {...methods}>
-      <ControlledField name="choice" label="Escolha" labelHtmlFor={false}>
+      <span id="extra">Observação</span>
+      <ControlledField name="choice" label="Escolha" labelHtmlFor={false} describedBy={describedBy}>
         {(field, controlProps) => (
           <div
             role="group"
@@ -57,6 +64,14 @@ describe('ControlledField', () => {
     await user.click(optionA);
 
     expect(optionA).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('describes the control by the extra ids between the hint and the error', () => {
+    render(<Harness withError describedBy={['extra']} />);
+
+    expect(screen.getByRole('group', { name: 'Escolha' })).toHaveAccessibleDescription(
+      'Observação Erro de teste',
+    );
   });
 
   it('shows the field error and wires aria-describedby to it, without relying on htmlFor', () => {

@@ -1,6 +1,5 @@
 import { useId, type ComponentProps } from 'react';
-import { useFormContext, type FieldValues } from 'react-hook-form';
-import { FormField } from '@/shared/ui/form-field';
+import type { FieldValues } from 'react-hook-form';
 import {
   InputGroup,
   InputGroupAddon,
@@ -8,6 +7,7 @@ import {
   InputGroupText,
 } from '@/shared/ui/input-group';
 import type { BaseFieldProps, FormFieldOwnedProps, RegisterOwnedProps } from '../fields.types';
+import { ControlledField } from './controlled-field';
 
 export type UnitFieldProps<T extends FieldValues> = BaseFieldProps<T> & {
   prefix?: string | undefined;
@@ -22,27 +22,33 @@ export function UnitField<T extends FieldValues>({
   suffix,
   ...inputProps
 }: UnitFieldProps<T>) {
-  const { register, getFieldState, formState } = useFormContext<T>();
-  const { error } = getFieldState(name, formState);
   const unitId = useId();
   const prefixId = `${unitId}-prefix`;
   const suffixId = `${unitId}-suffix`;
 
   return (
-    <FormField
+    <ControlledField<T>
+      name={name}
       label={label}
       hint={hint}
-      error={error?.message}
       describedBy={[...(prefix ? [prefixId] : []), ...(suffix ? [suffixId] : [])]}
     >
-      {(controlProps) => (
+      {(field, controlProps) => (
         <InputGroup className="pointer-coarse:h-11">
           {prefix && (
             <InputGroupAddon>
               <InputGroupText id={prefixId}>{prefix}</InputGroupText>
             </InputGroupAddon>
           )}
-          <InputGroupInput {...controlProps} {...register(name)} {...inputProps} />
+          <InputGroupInput
+            {...controlProps}
+            {...inputProps}
+            ref={field.ref}
+            name={field.name}
+            value={typeof field.value === 'string' ? field.value : ''}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+          />
           {suffix && (
             <InputGroupAddon align="inline-end">
               <InputGroupText id={suffixId}>{suffix}</InputGroupText>
@@ -50,6 +56,6 @@ export function UnitField<T extends FieldValues>({
           )}
         </InputGroup>
       )}
-    </FormField>
+    </ControlledField>
   );
 }

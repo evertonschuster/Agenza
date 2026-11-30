@@ -54,8 +54,11 @@ Pass the form-values generic explicitly to
   `mask(value)` and stores `unmask(typed)`; a CPF stays digits in the form.
 - `SelectField` and `SearchField` have an inline-label mode for toolbars, without hint or error line;
   never use it for a field that needs inline validation.
-- Use `ControlledField` for another custom control. A new field declares its props type in its own file
-  and is re-exported from the barrel
+- Every field is built on `ControlledField`: it binds the control to the form and draws the frame
+  (label, hint, error, aria) once, so a field never repeats `useFormContext`, `getFieldState` or
+  `FormField`. It takes `describedBy` for extra description ids, such as a unit. Each field binds
+  `field.value`, `onChange`, `onBlur` and `ref` to its own control. A new field declares its props
+  type in its own file and is re-exported from the barrel
   ([form conventions](../../../apps/admin-frontend/docs/ARCHITECTURE.md#components-and-forms)).
 - Forward RHF's `ref` and `onBlur` to the real focus target and keep `aria-invalid`/`aria-describedby`.
   A composite control without a labelable input needs `labelHtmlFor={false}` and its own accessible

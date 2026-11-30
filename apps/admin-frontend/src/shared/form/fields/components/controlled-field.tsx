@@ -13,6 +13,7 @@ export interface ControlledFieldProps<T extends FieldValues, N extends Path<T> =
   label: string;
   hint?: string | undefined;
   labelHtmlFor?: boolean | undefined;
+  describedBy?: readonly string[] | undefined;
   children: (field: ControllerRenderProps<T, N>, controlProps: FormFieldControlProps) => ReactNode;
 }
 
@@ -21,6 +22,7 @@ export function ControlledField<T extends FieldValues, N extends Path<T> = Path<
   label,
   hint,
   labelHtmlFor,
+  describedBy,
   children,
 }: ControlledFieldProps<T, N>) {
   const { control } = useFormContext<T>();
@@ -35,6 +37,7 @@ export function ControlledField<T extends FieldValues, N extends Path<T> = Path<
           hint={hint}
           error={fieldState.error?.message}
           labelHtmlFor={labelHtmlFor}
+          describedBy={describedBy}
         >
           {(controlProps) => children(field, controlProps)}
         </FormField>
