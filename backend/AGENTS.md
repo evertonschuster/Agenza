@@ -20,6 +20,9 @@ Read only the rules and examples tied to the change:
 The why behind each convention and what was already refused are in the
 [decisions](../docs/decisions/), mapped at the top of the guide.
 
+The architecture guide holds generic conventions and boundaries. Implementation details of
+individual use cases belong in code and tests, not in the guide.
+
 ## Invariants
 
 - Each service belongs to a context; an operation that fits it does not need another service.
