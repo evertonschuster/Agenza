@@ -1,11 +1,12 @@
 import { TagBadge } from '@/features/tags';
 import { formatCurrency } from '@/shared/format/currency';
+import { ActiveStatusBadge } from '@/shared/ui/active-status-badge';
 import { OptionalText } from '@/shared/ui/optional-text';
 import { Skeleton } from '@/shared/ui/skeleton';
 import type { ListSectionColumn } from '@/widgets/list-section';
 import type { Service } from '../../../../model/service';
 import { ServiceModalityBadge } from '../../../components/ServiceModalityBadge/ServiceModalityBadge';
-import { ServiceStatusBadge } from '../../../components/ServiceStatusBadge/ServiceStatusBadge';
+import { SERVICE_STATUS_LABELS } from '../../../../model/serviceStatus';
 import { ServiceDurationText } from './ServiceDurationText';
 
 export function serviceColumns(): ListSectionColumn<Service>[] {
@@ -71,7 +72,13 @@ export function serviceColumns(): ListSectionColumn<Service>[] {
       key: 'status',
       header: 'Situação',
       skeleton: <Skeleton className="h-5 w-14 rounded-full" />,
-      cell: (service) => <ServiceStatusBadge status={service.status} className="align-top" />,
+      cell: (service) => (
+        <ActiveStatusBadge
+          status={service.status}
+          labels={SERVICE_STATUS_LABELS}
+          className="align-top"
+        />
+      ),
     },
   ];
 }
