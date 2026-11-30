@@ -11,10 +11,8 @@ export const SERVICE_MODALITY_OPTIONS: readonly { value: ServiceModalityKey; lab
 
 export type ServiceModalityKind = ServiceModalityKey | 'both';
 
-export function serviceModalityKind({
-  attendsInPerson,
-  attendsOnline,
-}: ServiceModality): ServiceModalityKind {
+export function serviceModalityKind(modality: ServiceModality): ServiceModalityKind {
+  const { attendsInPerson, attendsOnline } = modality;
   if (attendsInPerson && attendsOnline) return 'both';
   return attendsOnline ? 'online' : 'inPerson';
 }
