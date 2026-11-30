@@ -4,6 +4,7 @@ import { parseDecimal } from '@/shared/values/decimal';
 import { parseInteger } from '@/shared/values/integer';
 import { parseMoney } from '@/shared/values/money';
 import { numberValue } from '@/shared/values/numberValue';
+import { optionalText, requiredText } from '@/shared/values/text';
 import {
   SERVICE_BUFFER_MAX_MINUTES,
   SERVICE_DESCRIPTION_MAX_LENGTH,
@@ -19,13 +20,6 @@ import {
 } from '../../../model/service';
 import { SERVICE_MODALITIES } from '../../../model/serviceModality';
 import type { ServiceTag } from '../../../model/serviceTag';
-
-const optionalText = (maxLength: number, message: string) =>
-  z
-    .string()
-    .trim()
-    .max(maxLength, message)
-    .transform((value) => value || null);
 
 const DURATION_RANGE = `de ${SERVICE_DURATION_MIN_MINUTES} a ${SERVICE_DURATION_MAX_MINUTES} minutos`;
 
@@ -43,21 +37,23 @@ const bufferField = (subject: string) =>
     parse: (raw) => parseInteger(raw, 0, SERVICE_BUFFER_MAX_MINUTES),
   });
 
+const GUIDANCE_RULES = {
+  maxLength: SERVICE_GUIDANCE_MAX_LENGTH,
+  tooLong: `As orientações devem ter no máximo ${SERVICE_GUIDANCE_MAX_LENGTH} caracteres.`,
+};
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const serviceFormObject = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, 'O nome do serviço é obrigatório.')
-    .max(
-      SERVICE_NAME_MAX_LENGTH,
-      `O nome do serviço deve ter no máximo ${SERVICE_NAME_MAX_LENGTH} caracteres.`,
-    ),
-  description: optionalText(
-    SERVICE_DESCRIPTION_MAX_LENGTH,
-    `A descrição deve ter no máximo ${SERVICE_DESCRIPTION_MAX_LENGTH} caracteres.`,
-  ),
+  name: requiredText({
+    maxLength: SERVICE_NAME_MAX_LENGTH,
+    required: 'O nome do serviço é obrigatório.',
+    tooLong: `O nome do serviço deve ter no máximo ${SERVICE_NAME_MAX_LENGTH} caracteres.`,
+  }),
+  description: optionalText({
+    maxLength: SERVICE_DESCRIPTION_MAX_LENGTH,
+    tooLong: `A descrição deve ter no máximo ${SERVICE_DESCRIPTION_MAX_LENGTH} caracteres.`,
+  }),
   categoryId: z
     .string()
     .trim()
@@ -82,14 +78,8 @@ const serviceFormObject = z.object({
     invalid: `O desconto máximo deve ficar entre 0 e ${SERVICE_MAX_DISCOUNT_PERCENTAGE}%, com até 2 casas decimais.`,
     parse: (raw) => parseDecimal(raw, SERVICE_MAX_DISCOUNT_PERCENTAGE),
   }),
-  guidanceBefore: optionalText(
-    SERVICE_GUIDANCE_MAX_LENGTH,
-    `As orientações devem ter no máximo ${SERVICE_GUIDANCE_MAX_LENGTH} caracteres.`,
-  ),
-  guidanceAfter: optionalText(
-    SERVICE_GUIDANCE_MAX_LENGTH,
-    `As orientações devem ter no máximo ${SERVICE_GUIDANCE_MAX_LENGTH} caracteres.`,
-  ),
+  guidanceBefore: optionalText(GUIDANCE_RULES),
+  guidanceAfter: optionalText(GUIDANCE_RULES),
   hasReturn: z.boolean(),
   returnSuggestionDays: z.string().trim(),
 });
