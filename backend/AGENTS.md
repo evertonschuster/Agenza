@@ -48,6 +48,7 @@ objects; tool methods do not duplicate input contracts or parse VOs. Preserve de
 defaults and nullability in the published schema.
 Value object schemas are inferred from their shared interfaces and factory contracts, including
 nested values and collections; declaring a new VO must not require type-specific MCP registration or schema code.
+VO declarations stay transport-neutral, without per-VO JSON DTOs, attributes or registration.
 The SDK owns argument binding and invocation; do not pre-deserialize arguments or duplicate VO factories.
 The tool filter maps `ArgumentException` to a global `Validation.Failed` naming only the parameter,
 never the exception message, which may carry sensitive data; the original is logged as a warning

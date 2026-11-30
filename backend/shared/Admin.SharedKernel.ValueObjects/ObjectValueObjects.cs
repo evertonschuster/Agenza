@@ -33,11 +33,17 @@ public static class ObjectValueObjects
     public static IReadOnlyList<ObjectPart> PartsOf(Type valueObject) =>
         Parts.GetOrAdd(valueObject, type => CreateOf(type)
             .GetParameters()
-            .Select(parameter => new ObjectPart(parameter.Name!, !parameter.HasDefaultValue))
+            .Select(parameter => new ObjectPart(parameter,
+                type.GetProperty(parameter.Name!, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)
+                    ?? throw new InvalidOperationException($"{type.Name} must expose a property named like its Create parameter '{parameter.Name}'.")))
             .ToList());
 
     public static IEnumerable<Type> InAssembly(Assembly assembly) =>
         assembly.GetExportedTypes().Where(Is);
 }
 
-public sealed record ObjectPart(string Name, bool Required);
+public sealed record ObjectPart(ParameterInfo Parameter, PropertyInfo Property)
+{
+    public string Name => Parameter.Name!;
+    public bool Required => !Parameter.HasDefaultValue;
+}

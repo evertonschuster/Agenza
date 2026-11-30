@@ -38,18 +38,21 @@ internal static class McpToolSchema
         }
     }
 
-    private static JsonNode Transform(AIJsonSchemaCreateContext context, JsonNode schema, JsonSerializerOptions options, bool output)
+    private static JsonNode Transform(AIJsonSchemaCreateContext context, JsonNode schema, JsonSerializerOptions options, bool output,
+        NullabilityInfo? declaredNullability = null)
     {
         var type = context.TypeInfo.Type;
         MapProperties(context.TypeInfo, schema, options, output);
-        MapCollection(context, schema, options, output);
+        MapCollection(context, schema, options, output, declaredNullability);
         if (!IsValueObject(type))
         {
             return schema;
         }
 
-        var nullable = context.PropertyInfo?.IsGetNullable
-            ?? (context.ParameterAttributeProvider is ParameterInfo parameter
+        var nullable = declaredNullability is not null
+            ? declaredNullability.ReadState != NullabilityState.NotNull
+            : context.PropertyInfo?.IsGetNullable
+                ?? (context.ParameterAttributeProvider is ParameterInfo parameter
                 ? new NullabilityInfoContext().Create(parameter).ReadState != NullabilityState.NotNull
                 : false);
         return ValueObjectSchema(type, nullable, schema, options, output);
@@ -116,19 +119,20 @@ internal static class McpToolSchema
         }
     }
 
-    private static void MapCollection(AIJsonSchemaCreateContext context, JsonNode schema, JsonSerializerOptions options, bool output)
+    private static void MapCollection(AIJsonSchemaCreateContext context, JsonNode schema, JsonSerializerOptions options, bool output,
+        NullabilityInfo? declaredNullability)
     {
         if (context.TypeInfo.ElementType is not { } elementType || !IsValueObject(elementType) || schema is not JsonObject collectionSchema)
         {
             return;
         }
 
-        var nullability = context.PropertyAttributeProvider switch
+        var nullability = declaredNullability ?? (context.PropertyAttributeProvider switch
         {
             PropertyInfo property => new NullabilityInfoContext().Create(property),
             FieldInfo field => new NullabilityInfoContext().Create(field),
             _ => context.ParameterAttributeProvider is ParameterInfo parameter ? new NullabilityInfoContext().Create(parameter) : null,
-        };
+        });
         var elementNullable = (nullability?.ElementType ?? nullability?.GenericTypeArguments.LastOrDefault())?.ReadState != NullabilityState.NotNull;
         var keyword = context.TypeInfo.Kind == JsonTypeInfoKind.Dictionary ? "additionalProperties" : "items";
         collectionSchema[keyword] = ValueObjectSchema(elementType, elementNullable, collectionSchema[keyword], options, output);
@@ -160,11 +164,13 @@ internal static class McpToolSchema
         var properties = new JsonObject();
         var required = new JsonArray();
         var nullability = new NullabilityInfoContext();
-        foreach (var parameter in ObjectValueObjects.CreateOf(type).GetParameters())
+        foreach (var contract in ObjectValueObjects.PartsOf(type))
         {
-            var property = type.GetProperty(parameter.Name!, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)!;
+            var parameter = contract.Parameter;
+            var property = contract.Property;
             var name = options.PropertyNamingPolicy?.ConvertName(property.Name) ?? property.Name;
             var partType = output ? property.PropertyType : parameter.ParameterType;
+            var declaredNullability = output ? nullability.Create(property) : nullability.Create(parameter);
             var description = property.GetCustomAttribute<DescriptionAttribute>()?.Description
                 ?? parameter.GetCustomAttribute<DescriptionAttribute>()?.Description;
             var part = JsonNode.Parse(AIJsonUtilities.CreateJsonSchema(partType,
@@ -174,12 +180,11 @@ internal static class McpToolSchema
                 serializerOptions: options,
                 inferenceOptions: new AIJsonSchemaCreateOptions
                 {
-                    TransformSchemaNode = (context, node) => Transform(context, node, options, output),
+                    TransformSchemaNode = (context, node) => Transform(context, node, options, output,
+                        CollectionNullability(context.Path, declaredNullability)),
                 }).GetRawText())!.AsObject();
 
-            var nullable = output
-                ? nullability.Create(property).ReadState != NullabilityState.NotNull
-                : nullability.Create(parameter).ReadState != NullabilityState.NotNull;
+            var nullable = declaredNullability.ReadState != NullabilityState.NotNull;
             if (part["type"] is JsonValue kind && kind.TryGetValue<string>(out var kindName) && nullable)
             {
                 part["type"] = new JsonArray(kindName, "null");
@@ -206,5 +211,21 @@ internal static class McpToolSchema
 
         schema["properties"] = properties;
         schema["required"] = required;
+    }
+
+    private static NullabilityInfo? CollectionNullability(ReadOnlySpan<string> path, NullabilityInfo declaration)
+    {
+        NullabilityInfo? current = declaration;
+        foreach (var segment in path)
+        {
+            current = segment switch
+            {
+                "items" => current?.ElementType ?? current?.GenericTypeArguments.FirstOrDefault(),
+                "additionalProperties" => current?.GenericTypeArguments.LastOrDefault(),
+                _ => null,
+            };
+        }
+
+        return current;
     }
 }

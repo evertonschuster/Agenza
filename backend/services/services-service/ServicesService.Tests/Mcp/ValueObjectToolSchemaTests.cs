@@ -64,6 +64,30 @@ public sealed class ValueObjectToolSchemaTests : IDisposable
     }
 
     [Fact]
+    public void ColecoesDentroDeUmValueObject_PreservamElementosNaoAnulaveis()
+    {
+        foreach (var owner in new[] { Input, _tool.ProtocolTool.OutputSchema!.Value })
+        {
+            var batch = Property(owner, "strict");
+            Types(Property(batch, "items").GetProperty("items")).Should().Equal("object");
+            Types(Property(batch, "lookup").GetProperty("additionalProperties")).Should().Equal("object");
+            Types(Property(batch, "nested").GetProperty("items").GetProperty("items")).Should().Equal("object");
+        }
+    }
+
+    [Fact]
+    public void ColecaoDeUmValueObject_PreservaDiferencaEntreEntradaESaida()
+    {
+        var input = Property(Property(Input, "normalized"), "values");
+        Types(input).Should().BeEquivalentTo("array", "null");
+        Types(input.GetProperty("items")).Should().BeEquivalentTo("object", "null");
+
+        var output = Property(Property(_tool.ProtocolTool.OutputSchema!.Value, "normalized"), "values");
+        Types(output).Should().Equal("array");
+        Types(output.GetProperty("items")).Should().Equal("object");
+    }
+
+    [Fact]
     public void NovosValueObjects_DeTextoEDataSaoReconhecidosDentroDeOutroValueObject()
     {
         var package = Property(Input, "package");
@@ -167,7 +191,33 @@ public sealed class ValueObjectToolSchemaTests : IDisposable
 
     public sealed record ProbeRequest(
         [property: Description("Pacote de valores.")] Package Package,
-        Measure[] Values);
+        Measure[] Values,
+        StrictBatch? Strict = null,
+        NormalizedBatch? Normalized = null);
+
+    public sealed record StrictBatch : IObjectValueObject<StrictBatch>
+    {
+        public IReadOnlyList<Measure> Items { get; }
+        public IReadOnlyDictionary<string, Measure> Lookup { get; }
+        public IReadOnlyList<IReadOnlyList<Measure>>? Nested { get; }
+
+        private StrictBatch(IReadOnlyList<Measure> items, IReadOnlyDictionary<string, Measure> lookup,
+            IReadOnlyList<IReadOnlyList<Measure>>? nested) => (Items, Lookup, Nested) = (items, lookup, nested);
+
+        public static ParseResult<StrictBatch> Create(IReadOnlyList<Measure> items, IReadOnlyDictionary<string, Measure> lookup,
+            IReadOnlyList<IReadOnlyList<Measure>>? nested = null) =>
+            ParseResult<StrictBatch>.Success(new StrictBatch(items, lookup, nested));
+    }
+
+    public sealed record NormalizedBatch : IObjectValueObject<NormalizedBatch>
+    {
+        public IReadOnlyList<Measure> Values { get; }
+
+        private NormalizedBatch(IReadOnlyList<Measure> values) => Values = values;
+
+        public static ParseResult<NormalizedBatch> Create(IReadOnlyList<Measure?>? values = null) =>
+            ParseResult<NormalizedBatch>.Success(new NormalizedBatch(values?.OfType<Measure>().ToArray() ?? []));
+    }
 
     public sealed record Measure : IObjectValueObject<Measure>
     {
