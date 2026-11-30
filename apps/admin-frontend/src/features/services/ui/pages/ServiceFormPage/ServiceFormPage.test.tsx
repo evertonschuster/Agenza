@@ -62,6 +62,15 @@ function renderPage() {
   );
 }
 
+async function fillRequired(user: ReturnType<typeof userEvent.setup>, name: string, price: string) {
+  await user.type(screen.getByLabelText('Nome'), name);
+  await user.type(screen.getByRole('textbox', { name: 'Preço' }), price);
+  await user.type(screen.getByLabelText('Duração mínima'), '30');
+  await user.type(screen.getByLabelText('Duração padrão'), '45');
+  await user.type(screen.getByLabelText('Duração máxima'), '60');
+  await user.click(screen.getByRole('checkbox', { name: 'Presencial' }));
+}
+
 function lastPayload() {
   return mockCreate.mock.calls.at(-1)?.[0] as Record<string, unknown>;
 }
@@ -94,6 +103,10 @@ describe('ServiceFormPage', () => {
 
     expect(await screen.findByText('O nome do serviço é obrigatório.')).toBeInTheDocument();
     expect(screen.getByText('Informe o preço do serviço.')).toBeInTheDocument();
+    expect(screen.getByText('Informe a duração padrão.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Escolha se o serviço é presencial, online ou os dois.'),
+    ).toBeInTheDocument();
     expect(mockCreate).not.toHaveBeenCalled();
   });
 
@@ -102,8 +115,7 @@ describe('ServiceFormPage', () => {
     const toastSpy = vi.spyOn(toast, 'add');
     renderPage();
 
-    await user.type(screen.getByLabelText('Nome'), 'Sessão de fisioterapia');
-    await user.type(screen.getByRole('textbox', { name: 'Preço' }), '120,50');
+    await fillRequired(user, 'Sessão de fisioterapia', '120,50');
     await user.click(screen.getByRole('button', { name: 'Salvar' }));
 
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/servicos'));
@@ -125,8 +137,7 @@ describe('ServiceFormPage', () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.type(screen.getByLabelText('Nome'), 'Massagem');
-    await user.type(screen.getByRole('textbox', { name: 'Preço' }), '180');
+    await fillRequired(user, 'Massagem', '180');
     await user.type(screen.getByLabelText('ID da categoria'), CATEGORY_ID);
     await user.click(screen.getByLabelText('Etiquetas'));
     await user.click(await screen.findByRole('option', { name: 'Popular' }));
@@ -146,24 +157,26 @@ describe('ServiceFormPage', () => {
       screen.getByRole('checkbox', { name: 'Sugerir retorno depois do atendimento' }),
     );
     await user.type(screen.getByLabelText('Sugerir retorno em'), '30');
-    await user.type(screen.getByLabelText('Nome'), 'Limpeza de pele');
-    await user.type(screen.getByRole('textbox', { name: 'Preço' }), '220');
+    await fillRequired(user, 'Limpeza de pele', '220');
     await user.click(screen.getByRole('button', { name: 'Salvar' }));
 
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());
     expect(lastPayload()).toMatchObject({ returnSuggestionDays: 30 });
   });
 
-  it('atualiza o tempo de agenda ocupado conforme o preparo e o intervalo', async () => {
+  it('mostra a faixa de agenda ocupada, da duração padrão à máxima, com preparo e intervalo', async () => {
     const user = userEvent.setup();
     renderPage();
+
+    await user.type(screen.getByLabelText('Duração padrão'), '45');
+    await user.type(screen.getByLabelText('Duração máxima'), '60');
 
     await user.clear(screen.getByLabelText('Preparo antes'));
     await user.type(screen.getByLabelText('Preparo antes'), '5');
     await user.clear(screen.getByLabelText('Intervalo depois'));
     await user.type(screen.getByLabelText('Intervalo depois'), '10');
 
-    expect(screen.getByText(/Sua agenda fica ocupada por/)).toHaveTextContent('60 min');
+    expect(screen.getByText(/Sua agenda fica ocupada por/)).toHaveTextContent('de 60 a 75 min');
   });
 
   it('mostra o menor valor com desconto a partir do preço e do desconto máximo', async () => {
@@ -176,26 +189,22 @@ describe('ServiceFormPage', () => {
     expect(screen.getByText(/Menor valor com desconto/)).toHaveTextContent('R$ 170,00');
   });
 
-  it('mostra o nome repetido no campo do nome e não sai da página', async () => {
+  it('mostra no banner o nome repetido, que o backend envia sem campo, e não sai da página', async () => {
     const user = userEvent.setup();
     mockCreate.mockResolvedValue({
       ok: false,
       error: {
         status: 409,
         code: 'Service.DuplicateName',
-        title: 'Conflito.',
-        errors: {
-          Name: [{ code: 'Service.DuplicateName', message: 'Já existe um serviço chamado X.' }],
-        },
+        title: "Já existe um serviço chamado 'X'.",
       },
     });
     renderPage();
 
-    await user.type(screen.getByLabelText('Nome'), 'X');
-    await user.type(screen.getByRole('textbox', { name: 'Preço' }), '10');
+    await fillRequired(user, 'X', '10');
     await user.click(screen.getByRole('button', { name: 'Salvar' }));
 
-    expect(await screen.findByText('Já existe um serviço chamado X.')).toBeInTheDocument();
+    expect(await screen.findByText("Já existe um serviço chamado 'X'.")).toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent('/servicos/novo');
   });
 

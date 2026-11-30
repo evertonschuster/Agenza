@@ -14,21 +14,23 @@ const minutesOrZero = (raw: string) => parseInteger(raw, 0, SERVICE_DURATION_MAX
 
 function BlockedTimePreview() {
   const { control } = useFormContext<ServiceFormFieldValues>();
-  const [before, duration, after] = useWatch({
+  const [before, duration, longest, after] = useWatch({
     control,
-    name: ['bufferBeforeMinutes', 'defaultMinutes', 'bufferAfterMinutes'],
+    name: ['bufferBeforeMinutes', 'defaultMinutes', 'maxMinutes', 'bufferAfterMinutes'],
   });
   const beforeMinutes = minutesOrZero(before);
-  const durationMinutes = minutesOrZero(duration);
   const afterMinutes = minutesOrZero(after);
-  const total = blockedMinutes(durationMinutes, beforeMinutes, afterMinutes);
+  const durationMinutes = minutesOrZero(duration);
+  const longestMinutes = Math.max(durationMinutes, minutesOrZero(longest));
+  const typical = blockedMinutes({ durationMinutes, beforeMinutes, afterMinutes });
+  const most = blockedMinutes({ durationMinutes: longestMinutes, beforeMinutes, afterMinutes });
+  const amount = typical === most ? `${typical} min` : `de ${typical} a ${most} min`;
 
   return (
     <p className="rounded-lg bg-secondary px-3 py-2 text-sm" aria-live="polite">
-      Sua agenda fica ocupada por <strong className="tabular-nums">{total} min</strong>{' '}
+      Sua agenda fica ocupada por <strong className="tabular-nums">{amount}</strong>{' '}
       <span className="text-muted-foreground">
-        ({beforeMinutes} de preparo + {durationMinutes} de atendimento + {afterMinutes} de
-        intervalo)
+        ({beforeMinutes} de preparo + atendimento + {afterMinutes} de intervalo)
       </span>
     </p>
   );

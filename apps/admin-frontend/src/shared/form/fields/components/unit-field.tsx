@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import { useId, type ComponentProps } from 'react';
 import { useFormContext, type FieldValues } from 'react-hook-form';
 import { FormField } from '@/shared/ui/form-field';
 import {
@@ -24,6 +24,9 @@ export function UnitField<T extends FieldValues>({
 }: UnitFieldProps<T>) {
   const { register, getFieldState, formState } = useFormContext<T>();
   const { error } = getFieldState(name, formState);
+  const unitId = useId();
+  const prefixId = `${unitId}-prefix`;
+  const suffixId = `${unitId}-suffix`;
 
   return (
     <FormField label={label} hint={hint} error={error?.message}>
@@ -31,17 +34,29 @@ export function UnitField<T extends FieldValues>({
         <InputGroup className="pointer-coarse:h-11">
           {prefix && (
             <InputGroupAddon>
-              <InputGroupText>{prefix}</InputGroupText>
+              <InputGroupText id={prefixId}>{prefix}</InputGroupText>
             </InputGroupAddon>
           )}
-          <InputGroupInput {...controlProps} {...register(name)} {...inputProps} />
+          <InputGroupInput
+            {...controlProps}
+            aria-describedby={describedBy(controlProps['aria-describedby'], [
+              prefix && prefixId,
+              suffix && suffixId,
+            ])}
+            {...register(name)}
+            {...inputProps}
+          />
           {suffix && (
             <InputGroupAddon align="inline-end">
-              <InputGroupText>{suffix}</InputGroupText>
+              <InputGroupText id={suffixId}>{suffix}</InputGroupText>
             </InputGroupAddon>
           )}
         </InputGroup>
       )}
     </FormField>
   );
+}
+
+function describedBy(existing: string | undefined, unitIds: (string | false | undefined)[]) {
+  return [existing, ...unitIds].filter(Boolean).join(' ') || undefined;
 }

@@ -37,6 +37,24 @@ describe('UnitField', () => {
     expect(screen.getByText('min')).toBeInTheDocument();
   });
 
+  it('inclui a unidade na descrição acessível do campo', () => {
+    render(
+      <Harness>
+        <UnitField<DummyValues>
+          name="minutes"
+          label="Duração"
+          hint="opcional"
+          prefix="~"
+          suffix="min"
+        />
+      </Harness>,
+    );
+
+    const description = screen.getByLabelText('Duração').getAttribute('aria-describedby') ?? '';
+    expect(screen.getByLabelText('Duração')).toHaveAccessibleDescription('opcional ~ min');
+    expect(description.split(' ')).toHaveLength(3);
+  });
+
   it('não desenha o prefixo nem o sufixo quando não são informados', () => {
     render(
       <Harness>

@@ -10,6 +10,10 @@ function values(overrides: Partial<ServiceFormFieldValues> = {}): ServiceFormFie
     ...emptyServiceFormFieldValues(),
     name: 'Sessão de fisioterapia',
     price: '120',
+    modality: ['inPerson'],
+    minMinutes: '30',
+    defaultMinutes: '45',
+    maxMinutes: '60',
     ...overrides,
   };
 }
@@ -125,6 +129,23 @@ describe('serviceFormSchema', () => {
     expect(
       messageOf({ minMinutes: '30', defaultMinutes: '70', maxMinutes: '60' }, 'maxMinutes'),
     ).toBe('A duração máxima não pode ser menor que a padrão.');
+  });
+
+  it('mostra juntos todos os erros entre campos, sem esperar corrigir um por vez', () => {
+    const result = serviceFormSchema.safeParse(
+      values({
+        minMinutes: '50',
+        defaultMinutes: '40',
+        maxMinutes: '30',
+        bufferBeforeMinutes: '120',
+        bufferAfterMinutes: '120',
+      }),
+    );
+
+    expect(result.error?.issues.map((issue) => issue.path[0])).toEqual([
+      'defaultMinutes',
+      'maxMinutes',
+    ]);
   });
 
   it('recusa preparo e intervalo acima de 120 minutos', () => {

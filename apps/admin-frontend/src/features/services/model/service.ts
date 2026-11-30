@@ -67,14 +67,22 @@ export interface ServiceInput {
   returnSuggestionDays: number | null;
 }
 
-export function blockedMinutes(
-  durationMinutes: number,
-  beforeMinutes: number,
-  afterMinutes: number,
-) {
+interface BlockedMinutesInput {
+  durationMinutes: number;
+  beforeMinutes: number;
+  afterMinutes: number;
+}
+
+export function blockedMinutes({
+  durationMinutes,
+  beforeMinutes,
+  afterMinutes,
+}: BlockedMinutesInput) {
   return beforeMinutes + durationMinutes + afterMinutes;
 }
 
 export function lowestPrice(price: number, maxDiscountPercentage: number): number {
-  return Math.round(price * (1 - maxDiscountPercentage / 100) * 100) / 100;
+  const cents = Math.round(price * 100);
+  const keptHundredthsOfPercent = 10_000 - Math.round(maxDiscountPercentage * 100);
+  return Math.round((cents * keptHundredthsOfPercent) / 10_000) / 100;
 }

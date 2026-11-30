@@ -19,43 +19,28 @@ import {
 import { SERVICE_MODALITIES } from '../../../model/serviceModality';
 import type { ServiceTag } from '../../../model/serviceTag';
 
-interface IntegerRules {
-  empty: string | number;
-  invalid: string;
-  min: number;
-  max: number;
-}
+type WhenEmpty = { required: string } | { defaultValue: number };
 
-function integerField({ empty, invalid, min, max }: IntegerRules) {
-  return z
-    .string()
-    .trim()
-    .transform((raw, ctx): number => {
-      if (raw === '' && typeof empty === 'number') return empty;
-      const value = raw === '' ? null : parseInteger(raw, min, max);
-      if (value !== null) return value;
-
-      ctx.addIssue({ code: 'custom', message: raw === '' ? String(empty) : invalid });
-      return z.NEVER;
-    });
-}
-
-interface DecimalRules {
-  empty: string | number;
-  invalid: string;
+type NumberRules = WhenEmpty & {
   parse: (raw: string) => number | null;
-}
+  invalid: string;
+};
 
-function decimalField({ empty, invalid, parse }: DecimalRules) {
+function numberField({ parse, invalid, ...whenEmpty }: NumberRules) {
   return z
     .string()
     .trim()
     .transform((raw, ctx): number => {
-      if (raw === '' && typeof empty === 'number') return empty;
-      const value = raw === '' ? null : parse(raw);
+      if (raw === '') {
+        if ('defaultValue' in whenEmpty) return whenEmpty.defaultValue;
+        ctx.addIssue({ code: 'custom', message: whenEmpty.required });
+        return z.NEVER;
+      }
+
+      const value = parse(raw);
       if (value !== null) return value;
 
-      ctx.addIssue({ code: 'custom', message: raw === '' ? String(empty) : invalid });
+      ctx.addIssue({ code: 'custom', message: invalid });
       return z.NEVER;
     });
 }
@@ -70,32 +55,20 @@ const optionalText = (maxLength: number, message: string) =>
 const DURATION_RANGE = `de ${SERVICE_DURATION_MIN_MINUTES} a ${SERVICE_DURATION_MAX_MINUTES} minutos`;
 
 const durationField = (subject: string) =>
-  integerField({
-    empty: `Informe a duração ${subject}.`,
+  numberField({
+    required: `Informe a duração ${subject}.`,
     invalid: `A duração ${subject} deve ser um número inteiro ${DURATION_RANGE}.`,
-    min: SERVICE_DURATION_MIN_MINUTES,
-    max: SERVICE_DURATION_MAX_MINUTES,
+    parse: (raw) => parseInteger(raw, SERVICE_DURATION_MIN_MINUTES, SERVICE_DURATION_MAX_MINUTES),
   });
 
 const bufferField = (subject: string) =>
-  integerField({
-    empty: 0,
+  numberField({
+    defaultValue: 0,
     invalid: `${subject} deve ser um número inteiro de 0 a ${SERVICE_BUFFER_MAX_MINUTES} minutos.`,
-    min: 0,
-    max: SERVICE_BUFFER_MAX_MINUTES,
+    parse: (raw) => parseInteger(raw, 0, SERVICE_BUFFER_MAX_MINUTES),
   });
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const DURATION_FIELDS = ['minMinutes', 'defaultMinutes', 'maxMinutes'];
-const BUFFER_FIELDS = ['bufferBeforeMinutes', 'bufferAfterMinutes'];
-
-interface IssuesPayload {
-  issues: readonly { path?: readonly PropertyKey[] | undefined }[];
-}
-
-const noIssueOn = (fields: readonly string[]) => (payload: IssuesPayload) =>
-  payload.issues.every((issue) => !fields.includes(String(issue.path?.[0])));
 
 const serviceFormObject = z.object({
   name: z
@@ -124,13 +97,13 @@ const serviceFormObject = z.object({
   maxMinutes: durationField('máxima'),
   bufferBeforeMinutes: bufferField('O preparo'),
   bufferAfterMinutes: bufferField('O intervalo'),
-  price: decimalField({
-    empty: 'Informe o preço do serviço.',
+  price: numberField({
+    required: 'Informe o preço do serviço.',
     invalid: 'Informe um preço válido, em reais, com até 2 casas decimais.',
     parse: parseMoney,
   }),
-  maxDiscountPercentage: decimalField({
-    empty: 0,
+  maxDiscountPercentage: numberField({
+    defaultValue: 0,
     invalid: `O desconto máximo deve ficar entre 0 e ${SERVICE_MAX_DISCOUNT_PERCENTAGE}%, com até 2 casas decimais.`,
     parse: (raw) => parseDecimal(raw, SERVICE_MAX_DISCOUNT_PERCENTAGE),
   }),
@@ -147,26 +120,34 @@ const serviceFormObject = z.object({
 });
 
 export const serviceFormSchema = serviceFormObject
-  .refine((value) => value.minMinutes <= value.defaultMinutes, {
-    path: ['defaultMinutes'],
-    message: 'A duração padrão não pode ser menor que a mínima.',
-    when: noIssueOn(DURATION_FIELDS),
+  .superRefine((value, ctx) => {
+    if (value.minMinutes > value.defaultMinutes) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['defaultMinutes'],
+        message: 'A duração padrão não pode ser menor que a mínima.',
+      });
+    }
+    if (value.defaultMinutes > value.maxMinutes) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['maxMinutes'],
+        message: 'A duração máxima não pode ser menor que a padrão.',
+      });
+    }
+    const blocked = blockedMinutes({
+      durationMinutes: value.maxMinutes,
+      beforeMinutes: value.bufferBeforeMinutes,
+      afterMinutes: value.bufferAfterMinutes,
+    });
+    if (blocked > SERVICE_DURATION_MAX_MINUTES) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['bufferBeforeMinutes'],
+        message: `A duração máxima somada ao preparo e ao intervalo não pode passar de ${SERVICE_DURATION_MAX_MINUTES} minutos.`,
+      });
+    }
   })
-  .refine((value) => value.defaultMinutes <= value.maxMinutes, {
-    path: ['maxMinutes'],
-    message: 'A duração máxima não pode ser menor que a padrão.',
-    when: noIssueOn(DURATION_FIELDS),
-  })
-  .refine(
-    (value) =>
-      blockedMinutes(value.maxMinutes, value.bufferBeforeMinutes, value.bufferAfterMinutes) <=
-      SERVICE_DURATION_MAX_MINUTES,
-    {
-      path: ['bufferBeforeMinutes'],
-      message: `A duração máxima somada ao preparo e ao intervalo não pode passar de ${SERVICE_DURATION_MAX_MINUTES} minutos.`,
-      when: noIssueOn([...DURATION_FIELDS, ...BUFFER_FIELDS]),
-    },
-  )
   .refine(
     (value) =>
       !value.hasReturn ||
@@ -219,10 +200,10 @@ export function emptyServiceFormFieldValues(): ServiceFormFieldValues {
     description: '',
     categoryId: '',
     tags: [],
-    modality: ['inPerson'],
-    minMinutes: '30',
-    defaultMinutes: '45',
-    maxMinutes: '60',
+    modality: [],
+    minMinutes: '',
+    defaultMinutes: '',
+    maxMinutes: '',
     bufferBeforeMinutes: '0',
     bufferAfterMinutes: '0',
     price: '',
