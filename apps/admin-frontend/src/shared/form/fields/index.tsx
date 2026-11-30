@@ -4,6 +4,7 @@ export {
   type TextFieldProps,
   type TextareaFieldProps,
 } from './components/text-fields';
+export { UnitField, type UnitFieldProps } from './components/unit-field';
 export { MaskedField, type MaskedFieldProps } from './components/masked-field';
 export { DateField, type DateFieldProps } from './components/date-field';
 export { CpfField, type CpfFieldProps } from './components/cpf-field';

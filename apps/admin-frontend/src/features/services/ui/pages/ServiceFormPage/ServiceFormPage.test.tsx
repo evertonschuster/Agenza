@@ -1,0 +1,218 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Outlet, useLocation } from 'react-router';
+import { routerAt } from '@/test/renderRoutes';
+import { toast } from '@/shared/ui/toast';
+import type { Service } from '../../../model/service';
+import { ServiceFormPage } from './ServiceFormPage';
+
+const { mockCreate, mockListTags } = vi.hoisted(() => ({
+  mockCreate: vi.fn(),
+  mockListTags: vi.fn(),
+}));
+
+vi.mock('../../../api/servicesRepository', () => ({
+  servicesRepository: { create: mockCreate },
+}));
+
+vi.mock('@/features/tags/api/tagsRepository', () => ({
+  tagsRepository: { list: mockListTags, create: vi.fn() },
+}));
+
+const CATEGORY_ID = '0197f2a0-0000-7000-8000-0000000000c1';
+const TAG = { id: 't1', name: 'Popular', color: '#7c5cbf', description: null };
+
+const CREATED = { id: 's1', name: 'Sessão de fisioterapia' } as Service;
+
+function pageOf(items: unknown[]) {
+  return { ok: true, data: { items, totalCount: items.length, page: 1, pageSize: 20 } };
+}
+
+function LocationProbe() {
+  const location = useLocation();
+  return <div data-testid="location">{location.pathname}</div>;
+}
+
+function renderPage() {
+  return render(
+    routerAt(
+      [
+        {
+          element: (
+            <>
+              <Outlet />
+              <LocationProbe />
+            </>
+          ),
+          children: [
+            {
+              path: 'servicos',
+              handle: { crumb: 'Serviços' },
+              children: [
+                { index: true, element: <h1>Lista de serviços</h1> },
+                { path: 'novo', handle: { crumb: 'Novo serviço' }, element: <ServiceFormPage /> },
+              ],
+            },
+          ],
+        },
+      ],
+      ['/servicos/novo'],
+    ),
+  );
+}
+
+function lastPayload() {
+  return mockCreate.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+}
+
+describe('ServiceFormPage', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockCreate.mockResolvedValue({ ok: true, data: CREATED });
+    mockListTags.mockResolvedValue(pageOf([TAG]));
+  });
+
+  it('abre como página inteira, com todas as seções do cadastro', () => {
+    renderPage();
+
+    expect(screen.getByRole('heading', { name: 'Novo serviço', level: 1 })).toBeInTheDocument();
+    for (const label of ['Nome', 'Descrição', 'ID da categoria', 'Etiquetas']) {
+      expect(screen.getByLabelText(label)).toBeInTheDocument();
+    }
+    for (const title of ['Atendimento', 'Preço', 'Orientações para a pessoa', 'Retorno']) {
+      expect(screen.getByRole('region', { name: title })).toBeInTheDocument();
+    }
+    expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled();
+  });
+
+  it('não envia sem nome nem preço e mostra os dois erros nos campos', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    expect(await screen.findByText('O nome do serviço é obrigatório.')).toBeInTheDocument();
+    expect(screen.getByText('Informe o preço do serviço.')).toBeInTheDocument();
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it('cadastra, avisa e volta para a lista', async () => {
+    const user = userEvent.setup();
+    const toastSpy = vi.spyOn(toast, 'add');
+    renderPage();
+
+    await user.type(screen.getByLabelText('Nome'), 'Sessão de fisioterapia');
+    await user.type(screen.getByRole('textbox', { name: 'Preço' }), '120,50');
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/servicos'));
+    expect(lastPayload()).toMatchObject({
+      name: 'Sessão de fisioterapia',
+      pricing: { price: 120.5, maxDiscountPercentage: 0 },
+      categoryId: null,
+      tagIds: [],
+      modality: { attendsInPerson: true, attendsOnline: false },
+      returnSuggestionDays: null,
+    });
+    expect(toastSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Serviço cadastrado', type: 'success' }),
+    );
+    toastSpy.mockRestore();
+  });
+
+  it('envia o ID da categoria digitado e a etiqueta escolhida', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.type(screen.getByLabelText('Nome'), 'Massagem');
+    await user.type(screen.getByRole('textbox', { name: 'Preço' }), '180');
+    await user.type(screen.getByLabelText('ID da categoria'), CATEGORY_ID);
+    await user.click(screen.getByLabelText('Etiquetas'));
+    await user.click(await screen.findByRole('option', { name: 'Popular' }));
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    await waitFor(() => expect(mockCreate).toHaveBeenCalled());
+    expect(lastPayload()).toMatchObject({ categoryId: CATEGORY_ID, tagIds: ['t1'] });
+  });
+
+  it('mostra o campo de dias só quando o retorno está marcado e envia o valor', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    expect(screen.queryByLabelText('Sugerir retorno em')).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole('checkbox', { name: 'Sugerir retorno depois do atendimento' }),
+    );
+    await user.type(screen.getByLabelText('Sugerir retorno em'), '30');
+    await user.type(screen.getByLabelText('Nome'), 'Limpeza de pele');
+    await user.type(screen.getByRole('textbox', { name: 'Preço' }), '220');
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    await waitFor(() => expect(mockCreate).toHaveBeenCalled());
+    expect(lastPayload()).toMatchObject({ returnSuggestionDays: 30 });
+  });
+
+  it('atualiza o tempo de agenda ocupado conforme o preparo e o intervalo', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.clear(screen.getByLabelText('Preparo antes'));
+    await user.type(screen.getByLabelText('Preparo antes'), '5');
+    await user.clear(screen.getByLabelText('Intervalo depois'));
+    await user.type(screen.getByLabelText('Intervalo depois'), '10');
+
+    expect(screen.getByText(/Sua agenda fica ocupada por/)).toHaveTextContent('60 min');
+  });
+
+  it('mostra o menor valor com desconto a partir do preço e do desconto máximo', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.type(screen.getByRole('textbox', { name: 'Preço' }), '200');
+    await user.type(screen.getByLabelText('Desconto máximo'), '15');
+
+    expect(screen.getByText(/Menor valor com desconto/)).toHaveTextContent('R$ 170,00');
+  });
+
+  it('mostra o nome repetido no campo do nome e não sai da página', async () => {
+    const user = userEvent.setup();
+    mockCreate.mockResolvedValue({
+      ok: false,
+      error: {
+        status: 409,
+        code: 'Service.DuplicateName',
+        title: 'Conflito.',
+        errors: {
+          Name: [{ code: 'Service.DuplicateName', message: 'Já existe um serviço chamado X.' }],
+        },
+      },
+    });
+    renderPage();
+
+    await user.type(screen.getByLabelText('Nome'), 'X');
+    await user.type(screen.getByRole('textbox', { name: 'Preço' }), '10');
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    expect(await screen.findByText('Já existe um serviço chamado X.')).toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent('/servicos/novo');
+  });
+
+  it('cancela e volta para a lista sem enviar', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/servicos$/));
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it('mostra o caminho de volta para Serviços no cabeçalho', () => {
+    renderPage();
+
+    const trail = within(screen.getByRole('navigation', { name: 'Caminho de navegação' }));
+    expect(trail.getByRole('link', { name: 'Serviços' })).toHaveAttribute('href', '/servicos');
+  });
+});
