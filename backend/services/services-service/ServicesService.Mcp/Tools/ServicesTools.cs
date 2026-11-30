@@ -5,6 +5,9 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using ServicesService.Application.Services;
 using ServicesService.Application.Services.CreateService;
+using ServicesService.Application.Services.GetServiceById;
+using ServicesService.Application.Services.ListServices;
+using ServicesService.Application.Services.UpdateService;
 using ServicesService.Mcp.Extensions;
 
 namespace ServicesService.Mcp.Tools;
@@ -13,6 +16,59 @@ namespace ServicesService.Mcp.Tools;
 [McpServerToolType]
 public sealed class ServicesTools(IDispatcher dispatcher)
 {
+    [McpServerTool(
+        Name = "list_services",
+        Title = "Listar serviços",
+        ReadOnly = true,
+        Destructive = false,
+        Idempotent = true,
+        OpenWorld = false,
+        UseStructuredContent = true,
+        OutputSchemaType = typeof(PagedResult<ServiceResponse>))]
+    [Description(
+        "Lista os serviços da empresa autenticada, com busca opcional por trecho do nome, filtros de categoria e etiqueta e paginação. " +
+        "A busca ignora maiúsculas e minúsculas; não busca por código. Os filtros informados são combinados. " +
+        "Retorna serviços ativos e inativos, ordenados por nome e, em caso de empate, por ID. Não há filtro de situação. " +
+        "Cada item traz o cadastro completo, incluindo ID, código, situação, duração, preço, modalidade, categoria e etiquetas. " +
+        "Retorna os itens, o total correspondente aos filtros, a página e o tamanho da página. " +
+        "Sem parâmetros, usa a página 1 com 20 itens; o máximo é 100 itens por página. " +
+        "Uma busca sem correspondência ou uma página além dos resultados retorna lista vazia. " +
+        "Use o campo id do serviço para consultar ou editar; o código não substitui o ID. " +
+        "Não informe usuário ou empresa como entrada.")]
+    public async Task<CallToolResult> ListServices(
+        [Description("Filtros opcionais de nome, categoria, etiqueta e paginação. Omita para listar sem filtro com a paginação padrão.")]
+        ListServicesQuery? query = null,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await dispatcher.Query(query ?? new ListServicesQuery(), cancellationToken);
+        return result.ToToolResult();
+    }
+
+    [McpServerTool(
+        Name = "get_service_by_id",
+        Title = "Consultar serviço por ID",
+        ReadOnly = true,
+        Destructive = false,
+        Idempotent = true,
+        OpenWorld = false,
+        UseStructuredContent = true,
+        OutputSchemaType = typeof(ServiceResponse))]
+    [Description(
+        "Consulta um serviço ativo ou inativo da empresa autenticada pelo ID e retorna o cadastro completo: " +
+        "ID, código, nome, descrição, duração, preparo e intervalo, preço e desconto máximo, categoria, etiquetas, " +
+        "situação, modalidade, orientações ao paciente e retorno sugerido. " +
+        "Use o campo id retornado por list_services ou create_service, não o código. " +
+        "Se você só tiver o nome, procure com list_services; se houver mais de um resultado possível, esclareça qual serviço o usuário deseja. " +
+        "Um ID que não existe na empresa retorna não encontrado.")]
+    public async Task<CallToolResult> GetServiceById(
+        [Description("Identificador do serviço a consultar.")]
+        GetServiceByIdQuery query,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await dispatcher.Query(query, cancellationToken);
+        return result.ToToolResult();
+    }
+
     [McpServerTool(
         Name = "create_service",
         Title = "Criar serviço",
@@ -38,6 +94,41 @@ public sealed class ServicesTools(IDispatcher dispatcher)
     public async Task<CallToolResult> CreateService(
         [Description("Dados do serviço a criar. Duração, preço e modalidade são objetos com seus próprios campos.")]
         CreateServiceCommand command,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await dispatcher.Send(command, cancellationToken);
+        return result.ToToolResult();
+    }
+
+    [McpServerTool(
+        Name = "update_service",
+        Title = "Editar serviço",
+        ReadOnly = false,
+        Destructive = true,
+        Idempotent = true,
+        OpenWorld = false,
+        UseStructuredContent = true,
+        OutputSchemaType = typeof(ServiceResponse))]
+    [Description(
+        "Edita um serviço ativo ou inativo da empresa autenticada e retorna o cadastro salvo. " +
+        "Antes de editar, consulte get_service_by_id e envie o serviceId e os valores finais de todos os campos editáveis, " +
+        "repetindo os valores atuais dos campos que devem permanecer. Se só tiver o nome, comece com list_services. " +
+        "Nome, duração, preço e modalidade são obrigatórios. A edição não é parcial: descrição e categoria omitidas ou null são removidas; " +
+        "preparo e intervalo omitidos ou null voltam a zero; orientações omitidas ou null são removidas; " +
+        "retorno sugerido omitido ou null é removido. No objeto pricing, desconto máximo omitido ou null volta a zero. " +
+        "A exceção é tagIds: omitido ou null preserva as etiquetas atuais; [] remove todas; uma lista substitui todas pelas informadas. " +
+        "Use os IDs de list_tags, sem repetição. A categoria deve ter um ID conhecido; ainda não há consulta de categorias por esta conexão. " +
+        "Aplicam-se os mesmos limites da criação: nome até 80 caracteres, descrição até 500, duração mínima de 1 minuto, " +
+        "mínima <= padrão <= máxima e duração máxima somada ao preparo e ao intervalo até 1440 minutos. " +
+        "Ao menos uma modalidade deve ser verdadeira. Categoria ou etiqueta não encontrada recusa a edição; " +
+        "nome usado por outro serviço, inclusive inativo, retorna Service.DuplicateName. " +
+        "ID, código e situação não são alterados. Não informe usuário ou empresa. " +
+        "Um conflito Service.ConcurrentUpdate exige nova consulta e revisão dos valores antes de tentar novamente. " +
+        "A consulta não reserva uma versão para a edição: alterações concluídas entre a consulta e esta chamada podem ser sobrescritas. " +
+        "Após timeout ou perda da resposta, consulte o serviço antes de decidir por uma nova chamada.")]
+    public async Task<CallToolResult> UpdateService(
+        [Description("ID do serviço em serviceId e valores finais dos campos editáveis. Consulte o cadastro antes de montar o comando.")]
+        UpdateServiceCommand command,
         CancellationToken cancellationToken = default)
     {
         var result = await dispatcher.Send(command, cancellationToken);
