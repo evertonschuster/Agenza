@@ -54,6 +54,13 @@ const MASSAGEM = service({
   modality: { attendsInPerson: true, attendsOnline: true },
 });
 
+const ONLINE = service({
+  id: 's3',
+  code: 3,
+  name: 'Orientação online',
+  modality: { attendsInPerson: false, attendsOnline: true },
+});
+
 const SERVICES = [SESSAO, MASSAGEM];
 
 const FIRST_PAGE: ServiceListQuery = { search: '', page: 1, pageSize: 20 };
@@ -173,16 +180,37 @@ describe('ServiceListPage', () => {
     const headers = within(table)
       .getAllByRole('columnheader')
       .map((header) => header.textContent);
-    expect(headers).toEqual(['Nome', 'Categoria', 'Etiquetas', 'Duração', 'Preço', 'Situação']);
+    expect(headers).toEqual([
+      'Nome',
+      'Categoria',
+      'Etiquetas',
+      'Duração',
+      'Modalidade',
+      'Preço',
+      'Situação',
+    ]);
   });
 
-  it('mostra o código e a modalidade embaixo do nome', async () => {
+  it('mostra só o código embaixo do nome', async () => {
     renderPage(SERVICES);
 
     const sessao = await screen.findByRole('row', { name: /Sessão de fisioterapia/ });
     const massagem = screen.getByRole('row', { name: /Massagem relaxante/ });
-    expect(within(sessao).getByText('#1 · Presencial')).toBeInTheDocument();
-    expect(within(massagem).getByText('#2 · Presencial e online')).toBeInTheDocument();
+    expect(within(sessao).getByText('#1')).toBeInTheDocument();
+    expect(within(massagem).getByText('#2')).toBeInTheDocument();
+  });
+
+  it('mostra a modalidade de cada serviço na coluna Modalidade: Presencial, Online ou Ambos', async () => {
+    renderPage([SESSAO, MASSAGEM, ONLINE]);
+
+    const sessao = await screen.findByRole('row', { name: /Sessão de fisioterapia/ });
+    const massagem = screen.getByRole('row', { name: /Massagem relaxante/ });
+    const orientacao = screen.getByRole('row', { name: /Orientação online/ });
+    expect(within(sessao).getByText('Presencial')).toBeInTheDocument();
+    expect(within(massagem).getByText('Ambos', { exact: false })).toHaveTextContent(
+      'Ambos (presencial e online)',
+    );
+    expect(within(orientacao).getByText('Online')).toBeInTheDocument();
   });
 
   it('mostra a categoria e as etiquetas do serviço', async () => {

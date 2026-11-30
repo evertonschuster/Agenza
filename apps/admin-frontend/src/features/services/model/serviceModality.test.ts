@@ -1,20 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { serviceModalityLabel } from './serviceModality';
+import { serviceModalityKind } from './serviceModality';
 
-describe('serviceModalityLabel', () => {
-  it('diz Presencial quando só atende presencialmente', () => {
-    expect(serviceModalityLabel({ attendsInPerson: true, attendsOnline: false })).toBe(
-      'Presencial',
-    );
+describe('serviceModalityKind', () => {
+  it('diz inPerson quando só atende presencialmente', () => {
+    expect(serviceModalityKind({ attendsInPerson: true, attendsOnline: false })).toBe('inPerson');
   });
 
-  it('diz Online quando só atende online', () => {
-    expect(serviceModalityLabel({ attendsInPerson: false, attendsOnline: true })).toBe('Online');
+  it('diz online quando só atende online', () => {
+    expect(serviceModalityKind({ attendsInPerson: false, attendsOnline: true })).toBe('online');
   });
 
-  it('diz Presencial e online quando atende nos dois formatos', () => {
-    expect(serviceModalityLabel({ attendsInPerson: true, attendsOnline: true })).toBe(
-      'Presencial e online',
-    );
+  it('diz both quando atende nos dois formatos', () => {
+    expect(serviceModalityKind({ attendsInPerson: true, attendsOnline: true })).toBe('both');
   });
 });

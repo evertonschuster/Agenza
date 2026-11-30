@@ -4,7 +4,7 @@ import { OptionalText } from '@/shared/ui/optional-text';
 import { Skeleton } from '@/shared/ui/skeleton';
 import type { ListSectionColumn } from '@/widgets/list-section';
 import type { Service } from '../../../../model/service';
-import { serviceModalityLabel } from '../../../../model/serviceModality';
+import { ServiceModalityBadge } from '../../../components/ServiceModalityBadge/ServiceModalityBadge';
 import { ServiceStatusBadge } from '../../../components/ServiceStatusBadge/ServiceStatusBadge';
 import { ServiceDurationText } from './ServiceDurationText';
 
@@ -17,9 +17,7 @@ export function serviceColumns(): ListSectionColumn<Service>[] {
       cell: (service) => (
         <div className="space-y-0.5">
           <span className="font-medium">{service.name}</span>
-          <span className="block text-xs text-muted-foreground">
-            #{service.code} · {serviceModalityLabel(service.modality)}
-          </span>
+          <span className="block text-xs text-muted-foreground">#{service.code}</span>
         </div>
       ),
     },
@@ -51,6 +49,12 @@ export function serviceColumns(): ListSectionColumn<Service>[] {
       header: 'Duração',
       skeleton: <Skeleton className="h-5 w-24" />,
       cell: (service) => <ServiceDurationText duration={service.duration} />,
+    },
+    {
+      key: 'modality',
+      header: 'Modalidade',
+      skeleton: <Skeleton className="h-5 w-20 rounded-full" />,
+      cell: (service) => <ServiceModalityBadge modality={service.modality} />,
     },
     {
       key: 'price',

@@ -9,7 +9,12 @@ export const SERVICE_MODALITY_OPTIONS: readonly { value: ServiceModalityKey; lab
   { value: 'online', label: 'Online' },
 ];
 
-export function serviceModalityLabel({ attendsInPerson, attendsOnline }: ServiceModality): string {
-  if (attendsInPerson && attendsOnline) return 'Presencial e online';
-  return attendsOnline ? 'Online' : 'Presencial';
+export type ServiceModalityKind = ServiceModalityKey | 'both';
+
+export function serviceModalityKind({
+  attendsInPerson,
+  attendsOnline,
+}: ServiceModality): ServiceModalityKind {
+  if (attendsInPerson && attendsOnline) return 'both';
+  return attendsOnline ? 'online' : 'inPerson';
 }
