@@ -31,8 +31,8 @@ describe('serviceFormSchema', () => {
         description: '  Atendimento individual.  ',
         categoryId: '0197f2a0-0000-7000-8000-0000000000c1',
         tags: [
-          { id: 't1', name: 'Popular', color: '#7c5cbf' },
-          { id: 't2', name: 'Pacote', color: '#d98a1a' },
+          { id: 't1', name: 'Popular', color: '#7c5cbf', description: null },
+          { id: 't2', name: 'Pacote', color: '#d98a1a', description: null },
         ],
         modality: ['inPerson', 'online'],
         minMinutes: '40',

@@ -1,5 +1,5 @@
 import type { ServiceStatus } from './serviceStatus';
-import type { ServiceTag } from './serviceTag';
+import type { Tag } from '@/features/tags';
 
 export const SERVICE_NAME_MAX_LENGTH = 80;
 export const SERVICE_DESCRIPTION_MAX_LENGTH = 500;
@@ -47,7 +47,7 @@ export interface Service {
   pricing: ServicePricing;
   categoryId: string | null;
   categoryName: string | null;
-  tags: ServiceTag[];
+  tags: Pick<Tag, 'id' | 'name' | 'color'>[];
   status: ServiceStatus;
   modality: ServiceModality;
   patientGuidance: ServicePatientGuidance;

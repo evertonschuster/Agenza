@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Tag } from '@/features/tags';
 import type { FieldAliases } from '@/shared/form/applyApiProblem';
 import { parseDecimal } from '@/shared/values/decimal';
 import { parseInteger } from '@/shared/values/integer';
@@ -21,7 +22,6 @@ import {
   type ServiceInput,
 } from '../../../model/service';
 import { SERVICE_MODALITIES } from '../../../model/serviceModality';
-import type { ServiceTag } from '../../../model/serviceTag';
 
 const DURATION_RANGE = `de ${SERVICE_DURATION_MIN_MINUTES} a ${SERVICE_DURATION_MAX_MINUTES} minutos`;
 
@@ -61,7 +61,7 @@ const serviceFormObject = z.object({
     .trim()
     .refine((value) => value === '' || UUID.test(value), 'Informe um ID de categoria válido.')
     .transform((value) => value || null),
-  tags: z.array(z.custom<ServiceTag>()),
+  tags: z.array(z.custom<Tag>()),
   modality: z
     .array(z.enum(SERVICE_MODALITIES))
     .min(1, 'Escolha se o serviço é presencial, online ou os dois.'),

@@ -3,11 +3,11 @@ import {
   TagBadge,
   TagCreationDialog,
   tagsRepository,
+  type Tag,
 } from '@/features/tags';
 import { SearchSelectField, TextField, TextareaField } from '@/shared/form/fields';
 import { PageSection } from '@/widgets/page-section';
 import { SERVICE_DESCRIPTION_MAX_LENGTH, SERVICE_NAME_MAX_LENGTH } from '../../../../model/service';
-import type { ServiceTag } from '../../../../model/serviceTag';
 import type { ServiceFormFieldValues } from '../serviceForm';
 
 function ServiceBasicsSection() {
@@ -44,7 +44,7 @@ function ServiceBasicsSection() {
           autoComplete="off"
         />
 
-        <SearchSelectField<ServiceFormFieldValues, ServiceTag>
+        <SearchSelectField<ServiceFormFieldValues, Tag>
           name="tags"
           label="Etiquetas"
           hint="opcional"
