@@ -114,6 +114,11 @@ goes to the domain (a rule), a repository method (a read) or `<Entity>Response.F
 mapping). A few orchestration lines, or an input rule, repeated between create and edit are
 accepted.
 
+For reads by id, follow
+[GetClientByIdQueryHandler](../services/services-service/ServicesService.Application/Clients/GetClientById/GetClientByIdQueryHandler.cs):
+keep `Handle` as the requested entity's read-or-NotFound, related-data reads and response mapping.
+Keep related-data loading in private methods of that handler.
+
 **Inputs and outputs are explicit records.** Inputs are the command or query and its nested
 `<Thing>Input` records: primitives, strings, `DateOnly`, ids, shared string value objects and enums
 — no other domain type, no tenant. The output is `<Entity>Response.From<Entity>(entity, …)`, built
