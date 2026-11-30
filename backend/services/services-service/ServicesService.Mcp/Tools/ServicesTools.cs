@@ -5,8 +5,10 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using ServicesService.Application.Services;
 using ServicesService.Application.Services.CreateService;
+using ServicesService.Application.Services.DeactivateService;
 using ServicesService.Application.Services.GetServiceById;
 using ServicesService.Application.Services.ListServices;
+using ServicesService.Application.Services.ReactivateService;
 using ServicesService.Application.Services.UpdateService;
 using ServicesService.Mcp.Extensions;
 
@@ -129,6 +131,63 @@ public sealed class ServicesTools(IDispatcher dispatcher)
     public async Task<CallToolResult> UpdateService(
         [Description("ID do serviço em serviceId e valores finais dos campos editáveis. Consulte o cadastro antes de montar o comando.")]
         UpdateServiceCommand command,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await dispatcher.Send(command, cancellationToken);
+        return result.ToToolResult();
+    }
+
+    [McpServerTool(
+        Name = "deactivate_service",
+        Title = "Desativar serviço",
+        ReadOnly = false,
+        Destructive = false,
+        Idempotent = true,
+        OpenWorld = false,
+        UseStructuredContent = true,
+        OutputSchemaType = typeof(ServiceResponse))]
+    [Description(
+        "Desativa um serviço da empresa autenticada, mudando a situação para inactive, e retorna o cadastro completo atualizado. " +
+        "Preserva o ID, o código e os demais dados do serviço. A operação é reversível por reactivate_service. " +
+        "Use o campo id retornado por list_services ou get_service_by_id, não o código. " +
+        "Se só tiver o nome, procure com list_services; se houver mais de um serviço possível, esclareça qual o usuário deseja. " +
+        "Desativar um serviço que já está inativo não altera nada e retorna o cadastro atual. " +
+        "Um ID inexistente, excluído ou de outra empresa retorna Service.NotFound. " +
+        "Falha de gravação retorna conflito Service.SaveFailed; consulte novamente antes de tentar de novo. " +
+        "Após timeout ou perda da resposta, consulte get_service_by_id para verificar a situação antes de repetir a chamada. " +
+        "Não informe usuário, empresa ou outros campos do cadastro. Desative apenas quando o usuário pedir explicitamente.")]
+    public async Task<CallToolResult> DeactivateService(
+        [Description("Identificador do serviço a desativar. Informe somente serviceId em formato UUID.")]
+        DeactivateServiceCommand command,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await dispatcher.Send(command, cancellationToken);
+        return result.ToToolResult();
+    }
+
+    [McpServerTool(
+        Name = "reactivate_service",
+        Title = "Reativar serviço",
+        ReadOnly = false,
+        Destructive = false,
+        Idempotent = true,
+        OpenWorld = false,
+        UseStructuredContent = true,
+        OutputSchemaType = typeof(ServiceResponse))]
+    [Description(
+        "Reativa um serviço da empresa autenticada, mudando a situação para active, e retorna o cadastro completo atualizado. " +
+        "Preserva o ID, o código e os demais dados do serviço. A operação é reversível por deactivate_service. " +
+        "Use o campo id retornado por list_services ou get_service_by_id, não o código. " +
+        "Se só tiver o nome, procure com list_services, que também retorna serviços inativos; não há filtro de situação. " +
+        "Se houver mais de um serviço possível, esclareça qual o usuário deseja. " +
+        "Reativar um serviço que já está ativo não altera nada e retorna o cadastro atual. " +
+        "Um ID inexistente, excluído ou de outra empresa retorna Service.NotFound. " +
+        "Falha de gravação retorna conflito Service.SaveFailed; consulte novamente antes de tentar de novo. " +
+        "Após timeout ou perda da resposta, consulte get_service_by_id para verificar a situação antes de repetir a chamada. " +
+        "Não informe usuário, empresa ou outros campos do cadastro. Reative apenas quando o usuário pedir explicitamente.")]
+    public async Task<CallToolResult> ReactivateService(
+        [Description("Identificador do serviço a reativar. Informe somente serviceId em formato UUID.")]
+        ReactivateServiceCommand command,
         CancellationToken cancellationToken = default)
     {
         var result = await dispatcher.Send(command, cancellationToken);
