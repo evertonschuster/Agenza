@@ -76,7 +76,18 @@ export const router = createBrowserRouter([
           {
             path: 'servicos',
             handle: crumb('Serviços'),
-            lazy: () => import('./pages/Services').then((m) => ({ Component: m.Services })),
+            children: [
+              {
+                index: true,
+                lazy: () => import('./pages/Services').then((m) => ({ Component: m.Services })),
+              },
+              {
+                path: 'novo',
+                handle: crumb('Novo serviço'),
+                lazy: () =>
+                  import('@/features/services').then((m) => ({ Component: m.ServiceFormPage })),
+              },
+            ],
           },
           {
             path: 'tags',

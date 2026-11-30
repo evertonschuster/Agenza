@@ -4,6 +4,7 @@ export {
   type TextFieldProps,
   type TextareaFieldProps,
 } from './components/text-fields';
+export { UnitField, type UnitFieldProps } from './components/unit-field';
 export { MaskedField, type MaskedFieldProps } from './components/masked-field';
 export { DateField, type DateFieldProps } from './components/date-field';
 export { CpfField, type CpfFieldProps } from './components/cpf-field';
@@ -17,6 +18,11 @@ export {
   type SelectFieldOption,
   type SelectFieldProps,
 } from './components/select-field';
+export {
+  CheckboxGroupField,
+  type CheckboxGroupFieldProps,
+} from './components/checkbox-group-field';
+export { CheckboxField, type CheckboxFieldProps } from './components/checkbox-field';
 export { SearchField, type SearchFieldProps } from './components/search-field';
 export { SearchSelectField, type SearchSelectFieldProps } from './components/search-select-field';
 export { FormErrorBanner } from './components/form-error-banner';

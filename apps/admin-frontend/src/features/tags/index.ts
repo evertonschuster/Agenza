@@ -6,3 +6,4 @@ export { tagsRepository } from './api/tagsRepository';
 export { TagBadge } from './ui/components/TagBadge/TagBadge';
 export { TagCreationDialog } from './ui/dialogs/TagCreationDialog/TagCreationDialog';
 export { TAG_SEARCH_MAX_LENGTH } from './model/tag';
+export type { Tag, TagSummary } from './model/tag';

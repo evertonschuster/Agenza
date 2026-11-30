@@ -2,11 +2,19 @@ import { useId } from 'react';
 import { Label } from '@/shared/ui/label';
 import type { FormFieldControlProps, FormFieldProps } from '../form-field.types';
 
-export function FormField({ label, hint, error, labelHtmlFor = true, children }: FormFieldProps) {
+export function FormField({
+  label,
+  hint,
+  error,
+  labelHtmlFor = true,
+  describedBy: extraIds = [],
+  children,
+}: FormFieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
-  const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(' ') || undefined;
+  const describedBy =
+    [hint && hintId, ...extraIds, error && errorId].filter(Boolean).join(' ') || undefined;
   const controlProps: FormFieldControlProps = {
     id,
     'aria-invalid': !!error,

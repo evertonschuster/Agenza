@@ -1,34 +1,34 @@
-import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
-import { toast } from '@/shared/ui/toast';
+import { describe, expect, it } from 'vitest';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { renderRoutes } from '@/test/renderRoutes';
 import { Services } from './Services';
 
 function renderPage() {
   renderRoutes(
-    [{ path: 'servicos', handle: { crumb: 'Serviços' }, element: <Services /> }],
+    [
+      { path: 'servicos', handle: { crumb: 'Serviços' }, element: <Services /> },
+      { path: 'servicos/novo', element: <p>Formulário do serviço</p> },
+    ],
     '/servicos',
   );
 }
 
 describe('Services', () => {
-  it('renders the title and the primary action', () => {
+  it('mostra o título e a ação principal', () => {
     renderPage();
 
     expect(screen.getByRole('heading', { name: 'Serviços' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Novo serviço' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Novo serviço' })).toBeInTheDocument();
   });
 
-  it('explains that service creation is unavailable when Novo serviço is clicked', () => {
-    const toastAddSpy = vi.spyOn(toast, 'add');
+  it('abre o formulário de novo serviço ao clicar em Novo serviço', async () => {
+    const user = userEvent.setup();
     renderPage();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Novo serviço' }));
+    await user.click(screen.getByRole('link', { name: 'Novo serviço' }));
 
-    expect(toastAddSpy).toHaveBeenCalledWith({
-      title: 'Em breve',
-      description: 'A criação de serviços ainda não está disponível.',
-    });
-    toastAddSpy.mockRestore();
+    expect(screen.getByTestId('location')).toHaveTextContent('/servicos/novo');
+    expect(screen.getByText('Formulário do serviço')).toBeInTheDocument();
   });
 });

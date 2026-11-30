@@ -10,3 +10,9 @@ export interface Tag {
 }
 
 export type TagInput = Pick<Tag, 'name' | 'color' | 'description'>;
+
+export interface TagSummary {
+  id: string;
+  name: string;
+  color: string;
+}

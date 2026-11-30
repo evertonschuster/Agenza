@@ -1,10 +1,10 @@
 import type { ComponentProps } from 'react';
 import { SearchIcon } from 'lucide-react';
-import { useFormContext, type FieldValues, type Path } from 'react-hook-form';
+import { Controller, useFormContext, type FieldValues, type Path } from 'react-hook-form';
 import { cn } from '@/shared/lib/utils';
-import { FormField } from '@/shared/ui/form-field';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/shared/ui/input-group';
 import type { FieldLabelPlacement, FormFieldOwnedProps, RegisterOwnedProps } from '../fields.types';
+import { ControlledField } from './controlled-field';
 
 export type SearchFieldProps<T extends FieldValues> = {
   name: Path<T>;
@@ -24,36 +24,66 @@ export function SearchField<T extends FieldValues>({
   hint,
   ...inputProps
 }: SearchFieldProps<T>) {
-  const { register, getFieldState, formState } = useFormContext<T>();
-  const { error } = getFieldState(name, formState);
-  const groupClassName = cn('pointer-coarse:h-11', className);
-
   if (labelPlacement === 'inline') {
-    return (
-      <InputGroup className={groupClassName}>
-        <InputGroupAddon>
-          <SearchIcon aria-hidden="true" />
-        </InputGroupAddon>
-        <InputGroupInput
-          {...register(name)}
-          {...inputProps}
-          aria-label={label}
-          aria-invalid={!!error}
-        />
-      </InputGroup>
-    );
+    return <InlineSearchField<T> name={name} label={label} className={className} {...inputProps} />;
   }
 
   return (
-    <FormField label={label} hint={hint} error={error?.message}>
-      {(controlProps) => (
-        <InputGroup className={groupClassName}>
+    <ControlledField<T> name={name} label={label} hint={hint}>
+      {(field, controlProps) => (
+        <InputGroup className={cn('pointer-coarse:h-11', className)}>
           <InputGroupAddon>
             <SearchIcon aria-hidden="true" />
           </InputGroupAddon>
-          <InputGroupInput {...controlProps} {...register(name)} {...inputProps} />
+          <InputGroupInput
+            {...controlProps}
+            {...inputProps}
+            ref={field.ref}
+            name={field.name}
+            value={typeof field.value === 'string' ? field.value : ''}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+          />
         </InputGroup>
       )}
-    </FormField>
+    </ControlledField>
+  );
+}
+
+type InlineSearchFieldProps<T extends FieldValues> = Omit<
+  SearchFieldProps<T>,
+  'labelPlacement' | 'hint'
+>;
+
+function InlineSearchField<T extends FieldValues>({
+  name,
+  label,
+  className,
+  ...inputProps
+}: InlineSearchFieldProps<T>) {
+  const { control } = useFormContext<T>();
+
+  return (
+    <Controller<T>
+      name={name}
+      control={control}
+      render={({ field, fieldState }) => (
+        <InputGroup className={cn('pointer-coarse:h-11', className)}>
+          <InputGroupAddon>
+            <SearchIcon aria-hidden="true" />
+          </InputGroupAddon>
+          <InputGroupInput
+            {...inputProps}
+            ref={field.ref}
+            name={field.name}
+            value={typeof field.value === 'string' ? field.value : ''}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            aria-label={label}
+            aria-invalid={!!fieldState.error}
+          />
+        </InputGroup>
+      )}
+    />
   );
 }

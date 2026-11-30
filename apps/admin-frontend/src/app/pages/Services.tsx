@@ -1,23 +1,16 @@
 import { Plus } from 'lucide-react';
-import { ActionButton } from '@/shared/ui/action-button';
-import { toast } from '@/shared/ui/toast';
+import { NEW_SERVICE_PATH } from '@/shared/routes/servicePaths';
+import { ActionLink } from '@/shared/ui/action-link';
 import { PageHeader } from '@/widgets/page-header';
-
-function announceComingSoon(): void {
-  toast.add({
-    title: 'Em breve',
-    description: 'A criação de serviços ainda não está disponível.',
-  });
-}
 
 export function Services() {
   return (
     <PageHeader
       description="A lista dos seus serviços, com categorias e etiquetas, vai aparecer aqui."
       actions={
-        <ActionButton icon={Plus} onClick={announceComingSoon}>
+        <ActionLink to={NEW_SERVICE_PATH} icon={Plus}>
           Novo serviço
-        </ActionButton>
+        </ActionLink>
       }
     />
   );
