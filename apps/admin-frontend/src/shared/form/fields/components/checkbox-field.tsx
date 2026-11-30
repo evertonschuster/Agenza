@@ -12,7 +12,7 @@ export function CheckboxField<T extends FieldValues>({
   label,
   hint,
   checkboxLabel,
-}: CheckboxFieldProps<T>) {
+}: Readonly<CheckboxFieldProps<T>>) {
   return (
     <ControlledField name={name} label={label} hint={hint} labelHtmlFor={false}>
       {(field, controlProps) => (

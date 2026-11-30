@@ -14,7 +14,7 @@ export function CheckboxGroupField<T extends FieldValues>({
   hint,
   options,
   'aria-label': ariaLabel = label,
-}: CheckboxGroupFieldProps<T>) {
+}: Readonly<CheckboxGroupFieldProps<T>>) {
   return (
     <ControlledField name={name} label={label} hint={hint} labelHtmlFor={false}>
       {(field, controlProps) => (
