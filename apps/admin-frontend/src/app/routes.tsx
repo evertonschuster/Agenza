@@ -79,7 +79,8 @@ export const router = createBrowserRouter([
             children: [
               {
                 index: true,
-                lazy: () => import('./pages/Services').then((m) => ({ Component: m.Services })),
+                lazy: () =>
+                  import('@/features/services').then((m) => ({ Component: m.ServiceListPage })),
               },
               {
                 path: 'novo',
