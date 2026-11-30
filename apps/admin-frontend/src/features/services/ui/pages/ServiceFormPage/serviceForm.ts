@@ -3,7 +3,7 @@ import type { FieldAliases } from '@/shared/form/applyApiProblem';
 import { parseDecimal } from '@/shared/values/decimal';
 import { parseInteger } from '@/shared/values/integer';
 import { parseMoney } from '@/shared/values/money';
-import { numberValue } from '@/shared/values/numberValue';
+import { numberOrNullValue, numberValue } from '@/shared/values/numberValue';
 import { optionalText, requiredText } from '@/shared/values/text';
 import {
   SERVICE_BUFFER_MAX_MINUTES,
@@ -83,7 +83,9 @@ const serviceFormObject = z.object({
   guidanceBefore: optionalText(GUIDANCE_RULES),
   guidanceAfter: optionalText(GUIDANCE_RULES),
   hasReturn: z.boolean(),
-  returnSuggestionDays: z.string().trim(),
+  returnSuggestionDays: numberOrNullValue((raw) =>
+    parseInteger(raw, SERVICE_RETURN_MIN_DAYS, SERVICE_RETURN_MAX_DAYS),
+  ),
 });
 
 export const serviceFormSchema = serviceFormObject
@@ -115,16 +117,10 @@ export const serviceFormSchema = serviceFormObject
       });
     }
   })
-  .refine(
-    (value) =>
-      !value.hasReturn ||
-      parseInteger(value.returnSuggestionDays, SERVICE_RETURN_MIN_DAYS, SERVICE_RETURN_MAX_DAYS) !==
-        null,
-    {
-      path: ['returnSuggestionDays'],
-      message: `Informe de ${SERVICE_RETURN_MIN_DAYS} a ${SERVICE_RETURN_MAX_DAYS} dias para o retorno.`,
-    },
-  )
+  .refine((value) => !value.hasReturn || value.returnSuggestionDays !== null, {
+    path: ['returnSuggestionDays'],
+    message: `Informe de ${SERVICE_RETURN_MIN_DAYS} a ${SERVICE_RETURN_MAX_DAYS} dias para o retorno.`,
+  })
   .transform((value): ServiceInput => ({
     name: value.name,
     description: value.description,
@@ -145,9 +141,7 @@ export const serviceFormSchema = serviceFormObject
       afterMinutes: value.bufferAfterMinutes,
     },
     patientGuidance: { before: value.guidanceBefore, after: value.guidanceAfter },
-    returnSuggestionDays: value.hasReturn
-      ? parseInteger(value.returnSuggestionDays, SERVICE_RETURN_MIN_DAYS, SERVICE_RETURN_MAX_DAYS)
-      : null,
+    returnSuggestionDays: value.hasReturn ? value.returnSuggestionDays : null,
   }));
 
 export type ServiceFormFieldValues = z.input<typeof serviceFormSchema>;

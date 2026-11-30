@@ -25,3 +25,10 @@ export function numberValue({ parse, invalid, ...whenEmpty }: NumberValueRules) 
       return z.NEVER;
     });
 }
+
+export function numberOrNullValue(parse: (raw: string) => number | null) {
+  return z
+    .string()
+    .trim()
+    .transform((raw) => (raw === '' ? null : parse(raw)));
+}

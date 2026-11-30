@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseDecimal } from './decimal';
 import { parseInteger } from './integer';
-import { numberValue } from './numberValue';
+import { numberOrNullValue, numberValue } from './numberValue';
 
 const required = numberValue({
   required: 'Informe a quantidade.',
@@ -51,5 +51,23 @@ describe('numberValue', () => {
 
   it('recusa três casas decimais', () => {
     expect(messageOf(withDefault, '1,555')).toBe('O desconto deve ficar entre 0 e 100.');
+  });
+});
+
+describe('numberOrNullValue', () => {
+  const days = numberOrNullValue((raw) => parseInteger(raw, 1, 730));
+
+  it('devolve o número quando o texto é válido, mesmo com espaços nas pontas', () => {
+    expect(days.parse(' 30 ')).toBe(30);
+  });
+
+  it('devolve null quando o campo está vazio', () => {
+    expect(days.parse('')).toBeNull();
+    expect(days.parse('   ')).toBeNull();
+  });
+
+  it('devolve null, sem erro, quando o texto não é aceito pelo parser', () => {
+    expect(days.safeParse('abc')).toMatchObject({ success: true, data: null });
+    expect(days.safeParse('731')).toMatchObject({ success: true, data: null });
   });
 });
