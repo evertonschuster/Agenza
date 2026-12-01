@@ -2,27 +2,45 @@ import { FormProvider } from 'react-hook-form';
 import { FormErrorBanner } from '@/shared/form/fields';
 import { DiscardChangesDialog } from '@/widgets/discard-changes-dialog';
 import { PageFormFooter } from '@/widgets/form-footer';
-import { PageHeader } from '@/widgets/page-header';
 import { ServiceAttendanceSection } from './components/ServiceAttendanceSection';
 import { ServiceBasicsSection } from './components/ServiceBasicsSection';
+import { ServiceFormHeader } from './components/ServiceFormHeader';
+import { ServiceFormSkeleton } from './components/ServiceFormSkeleton';
 import { ServiceGuidanceSection } from './components/ServiceGuidanceSection';
 import { ServicePricingSection } from './components/ServicePricingSection';
 import { ServiceReturnSection } from './components/ServiceReturnSection';
 import { useServiceFormPage } from './useServiceFormPage';
+import { ServiceFormStatus } from './useServiceFormPage.types';
 
 export function ServiceFormPage() {
-  const { methods, isSaving, canSubmit, onSubmit, onCancel, leaveGuard } = useServiceFormPage();
+  const {
+    status,
+    serviceStatus,
+    serviceCode,
+    methods,
+    isSaving,
+    canSubmit,
+    onSubmit,
+    onCancel,
+    leaveGuard,
+  } = useServiceFormPage();
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
-      <PageHeader />
+      <ServiceFormHeader serviceStatus={serviceStatus} serviceCode={serviceCode} />
       <FormProvider {...methods}>
         <form onSubmit={onSubmit} noValidate className="space-y-6">
-          <ServiceBasicsSection />
-          <ServiceAttendanceSection />
-          <ServicePricingSection />
-          <ServiceGuidanceSection />
-          <ServiceReturnSection />
+          {status === ServiceFormStatus.Loading ? (
+            <ServiceFormSkeleton />
+          ) : (
+            <>
+              <ServiceBasicsSection />
+              <ServiceAttendanceSection />
+              <ServicePricingSection />
+              <ServiceGuidanceSection />
+              <ServiceReturnSection />
+            </>
+          )}
           <FormErrorBanner />
           <PageFormFooter isSaving={isSaving} canSubmit={canSubmit} onCancel={onCancel} />
         </form>

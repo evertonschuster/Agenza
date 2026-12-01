@@ -2,9 +2,15 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ServiceInput } from '../model/service';
 import { servicesRepository } from './servicesRepository';
 
-const { mockGet, mockPost } = vi.hoisted(() => ({ mockGet: vi.fn(), mockPost: vi.fn() }));
+const { mockGet, mockPost, mockPut } = vi.hoisted(() => ({
+  mockGet: vi.fn(),
+  mockPost: vi.fn(),
+  mockPut: vi.fn(),
+}));
 
-vi.mock('@/shared/api/servicesApi', () => ({ servicesApi: { get: mockGet, post: mockPost } }));
+vi.mock('@/shared/api/servicesApi', () => ({
+  servicesApi: { get: mockGet, post: mockPost, put: mockPut },
+}));
 
 const INPUT: ServiceInput = {
   name: 'Sessão de fisioterapia',
@@ -89,5 +95,48 @@ describe('servicesRepository.create', () => {
     mockPost.mockResolvedValue({ ok: false, error });
 
     await expect(servicesRepository.create(INPUT)).resolves.toEqual({ ok: false, error });
+  });
+});
+
+describe('servicesRepository.get', () => {
+  it('busca o serviço pelo id, no endpoint do serviço', async () => {
+    mockGet.mockResolvedValue({ ok: true, data: { id: 's1' } });
+    const { signal } = new AbortController();
+
+    const result = await servicesRepository.get('s1', signal);
+
+    expect(mockGet).toHaveBeenCalledWith('/api/v{version}/services/{id}', {
+      path: { id: 's1' },
+      signal,
+    });
+    expect(result).toEqual({ ok: true, data: { id: 's1' } });
+  });
+
+  it('devolve a falha da API como valor, sem lançar', async () => {
+    const error = { status: 404, code: 'Service.NotFound', title: 'Não encontrado.' };
+    mockGet.mockResolvedValue({ ok: false, error });
+
+    await expect(servicesRepository.get('s1')).resolves.toEqual({ ok: false, error });
+  });
+});
+
+describe('servicesRepository.update', () => {
+  it('envia o serviço inteiro pelo PUT, com o id na rota e no corpo', async () => {
+    mockPut.mockResolvedValue({ ok: true, data: { id: 's1' } });
+
+    const result = await servicesRepository.update('s1', INPUT);
+
+    expect(mockPut).toHaveBeenCalledWith('/api/v{version}/services/{id}', {
+      path: { id: 's1' },
+      body: { serviceId: 's1', ...INPUT },
+    });
+    expect(result).toEqual({ ok: true, data: { id: 's1' } });
+  });
+
+  it('devolve a falha da API como valor, sem lançar', async () => {
+    const error = { status: 409, code: 'Service.DuplicateName', title: 'Nome em uso.' };
+    mockPut.mockResolvedValue({ ok: false, error });
+
+    await expect(servicesRepository.update('s1', INPUT)).resolves.toEqual({ ok: false, error });
   });
 });

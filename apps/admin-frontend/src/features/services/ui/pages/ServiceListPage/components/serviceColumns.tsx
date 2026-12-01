@@ -1,5 +1,9 @@
+import { PencilIcon } from 'lucide-react';
+import { Link } from 'react-router';
 import { TagBadge } from '@/features/tags';
 import { formatCurrency } from '@/shared/format/currency';
+import { editServicePath } from '@/shared/routes/servicePaths';
+import { ActionLink } from '@/shared/ui/action-link';
 import { ActiveStatusBadge } from '@/shared/ui/active-status-badge';
 import { OptionalText } from '@/shared/ui/optional-text';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -17,7 +21,12 @@ export function serviceColumns(): ListSectionColumn<Service>[] {
       skeleton: <Skeleton className="h-5 w-48" />,
       cell: (service) => (
         <div className="space-y-0.5">
-          <span className="font-medium">{service.name}</span>
+          <Link
+            to={editServicePath(service.id)}
+            className="rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            {service.name}
+          </Link>
           <span className="block text-xs text-muted-foreground">#{service.code}</span>
         </div>
       ),
@@ -77,6 +86,21 @@ export function serviceColumns(): ListSectionColumn<Service>[] {
           status={service.status}
           labels={SERVICE_STATUS_LABELS}
           className="align-top"
+        />
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Ações',
+      align: 'end',
+      skeleton: <Skeleton className="size-7" />,
+      cell: (service) => (
+        <ActionLink
+          to={editServicePath(service.id)}
+          icon={PencilIcon}
+          variant="ghost"
+          size="icon-sm"
+          aria-label={`Editar ${service.name}`}
         />
       ),
     },

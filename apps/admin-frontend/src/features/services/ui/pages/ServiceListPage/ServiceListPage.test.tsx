@@ -5,7 +5,7 @@ import { useLocation } from 'react-router';
 import { routerAt } from '@/test/renderRoutes';
 import { pending } from '@/test/pending';
 import type { Service } from '../../../model/service';
-import { serviceCreated } from '../../../model/serviceEvents';
+import { serviceCreated, serviceUpdated } from '../../../model/serviceEvents';
 import type { ServiceList } from '../../../model/serviceList';
 import type { ServiceListQuery } from '../../../model/serviceListFilters';
 import { ServiceListPage } from './ServiceListPage';
@@ -188,6 +188,7 @@ describe('ServiceListPage', () => {
       'Modalidade',
       'Preço',
       'Situação',
+      'Ações',
     ]);
   });
 
@@ -257,6 +258,66 @@ describe('ServiceListPage', () => {
 
     expect(within(sessao).getByText('Ativo')).toHaveAttribute('data-variant', 'success');
     expect(within(massagem).getByText('Inativo')).toHaveAttribute('data-variant', 'muted');
+  });
+
+  it('leva o nome de cada serviço para a edição, em /servicos/:id/editar', async () => {
+    renderPage(SERVICES);
+
+    expect(await screen.findByRole('link', { name: 'Sessão de fisioterapia' })).toHaveAttribute(
+      'href',
+      '/servicos/s1/editar',
+    );
+    expect(screen.getByRole('link', { name: 'Massagem relaxante' })).toHaveAttribute(
+      'href',
+      '/servicos/s2/editar',
+    );
+  });
+
+  it('oferece o lápis de editar em cada serviço, ativo ou inativo', async () => {
+    renderPage(SERVICES);
+
+    const edit = await screen.findByRole('link', { name: 'Editar Sessão de fisioterapia' });
+    expect(edit).toHaveAttribute('href', '/servicos/s1/editar');
+    expect(edit.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('link', { name: 'Editar Massagem relaxante' })).toHaveAttribute(
+      'href',
+      '/servicos/s2/editar',
+    );
+  });
+
+  it('não leva o endereço da lista para os links de editar', async () => {
+    serve(SERVICES);
+    renderServiceListPage(['/servicos?search=sessão']);
+    await screen.findByText('Sessão de fisioterapia');
+
+    expect(screen.getByRole('link', { name: 'Editar Sessão de fisioterapia' })).toHaveAttribute(
+      'href',
+      '/servicos/s1/editar',
+    );
+  });
+
+  it('refaz a busca, uma vez, quando um serviço é atualizado, mantendo as linhas até a resposta', async () => {
+    serve(SERVICES);
+    const { container } = renderServiceListPage();
+    await screen.findByText('Massagem relaxante');
+    const refetched = pending<ReturnType<typeof listOf>>();
+    mockList.mockImplementationOnce(() => refetched.promise);
+
+    act(() => {
+      serviceUpdated.publish({ id: 's2' });
+      expect(mockList).toHaveBeenCalledTimes(2);
+      expect(mockList).toHaveBeenLastCalledWith(FIRST_PAGE, expect.any(AbortSignal));
+    });
+
+    expect(screen.getByText('Massagem relaxante')).toBeInTheDocument();
+    expect(container.querySelector('[aria-busy="true"]')).toBeNull();
+
+    await act(async () => {
+      refetched.resolve(listOf([SESSAO]));
+      await refetched.promise;
+    });
+
+    expect(screen.queryByText('Massagem relaxante')).not.toBeInTheDocument();
   });
 
   it('refaz a busca com os filtros da tela, uma vez, quando um serviço é criado, mantendo as linhas até a resposta', async () => {

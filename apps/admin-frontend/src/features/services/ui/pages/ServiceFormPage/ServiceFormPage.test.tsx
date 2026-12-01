@@ -3,17 +3,20 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Outlet, useLocation } from 'react-router';
 import { routerAt } from '@/test/renderRoutes';
+import { pending } from '@/test/pending';
 import { toast } from '@/shared/ui/toast';
 import type { Service } from '../../../model/service';
 import { ServiceFormPage } from './ServiceFormPage';
 
-const { mockCreate, mockListTags } = vi.hoisted(() => ({
+const { mockCreate, mockGet, mockUpdate, mockListTags } = vi.hoisted(() => ({
   mockCreate: vi.fn(),
+  mockGet: vi.fn(),
+  mockUpdate: vi.fn(),
   mockListTags: vi.fn(),
 }));
 
 vi.mock('../../../api/servicesRepository', () => ({
-  servicesRepository: { create: mockCreate },
+  servicesRepository: { create: mockCreate, get: mockGet, update: mockUpdate },
 }));
 
 vi.mock('@/features/tags/api/tagsRepository', () => ({
@@ -25,6 +28,23 @@ const TAG = { id: 't1', name: 'Popular', color: '#7c5cbf', description: null };
 
 const CREATED = { id: 's1', name: 'Sessão de fisioterapia' } as Service;
 
+const EXISTING: Service = {
+  id: 's1',
+  code: 7,
+  name: 'Sessão de fisioterapia',
+  description: 'Atendimento individual.',
+  duration: { minMinutes: 40, defaultMinutes: 50, maxMinutes: 60 },
+  scheduleBuffer: { beforeMinutes: 5, afterMinutes: 10 },
+  pricing: { price: 120.5, maxDiscountPercentage: 15 },
+  categoryId: CATEGORY_ID,
+  categoryName: 'Fisioterapia',
+  tags: [{ id: 't1', name: 'Popular', color: '#7c5cbf' }],
+  status: 'active',
+  modality: { attendsInPerson: true, attendsOnline: true },
+  patientGuidance: { before: 'Use roupa confortável.', after: null },
+  returnSuggestionDays: 7,
+};
+
 function pageOf(items: unknown[]) {
   return { ok: true, data: { items, totalCount: items.length, page: 1, pageSize: 20 } };
 }
@@ -34,7 +54,7 @@ function LocationProbe() {
   return <div data-testid="location">{location.pathname}</div>;
 }
 
-function renderPage() {
+function renderPage(entry = '/servicos/novo') {
   return render(
     routerAt(
       [
@@ -52,12 +72,17 @@ function renderPage() {
               children: [
                 { index: true, element: <h1>Lista de serviços</h1> },
                 { path: 'novo', handle: { crumb: 'Novo serviço' }, element: <ServiceFormPage /> },
+                {
+                  path: ':id/editar',
+                  handle: { crumb: 'Editar serviço' },
+                  element: <ServiceFormPage />,
+                },
               ],
             },
           ],
         },
       ],
-      ['/servicos/novo'],
+      [entry],
     ),
   );
 }
@@ -345,5 +370,208 @@ describe('ServiceFormPage', () => {
 
     const trail = within(screen.getByRole('navigation', { name: 'Caminho de navegação' }));
     expect(trail.getByRole('link', { name: 'Serviços' })).toHaveAttribute('href', '/servicos');
+  });
+});
+
+describe('ServiceFormPage ao editar', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockGet.mockResolvedValue({ ok: true, data: EXISTING });
+    mockUpdate.mockResolvedValue({ ok: true, data: EXISTING });
+    mockListTags.mockResolvedValue(pageOf([TAG]));
+  });
+
+  it('pede o serviço da rota ao backend e mostra o título Editar serviço', async () => {
+    renderPage('/servicos/s1/editar');
+
+    expect(await screen.findByDisplayValue('Sessão de fisioterapia')).toBeInTheDocument();
+    expect(mockGet).toHaveBeenCalledWith('s1', expect.any(AbortSignal));
+    expect(screen.getByRole('heading', { name: 'Editar serviço', level: 1 })).toBeInTheDocument();
+  });
+
+  it('mostra o esqueleto e não deixa salvar enquanto o serviço carrega', async () => {
+    const loading = pending<{ ok: true; data: Service }>();
+    mockGet.mockImplementationOnce(() => loading.promise);
+
+    renderPage('/servicos/s1/editar');
+
+    expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled();
+    expect(screen.queryByLabelText('Nome')).not.toBeInTheDocument();
+    expect(document.querySelectorAll('[aria-busy="true"]')).toHaveLength(1);
+
+    loading.resolve({ ok: true, data: EXISTING });
+
+    expect(await screen.findByLabelText('Nome')).toHaveValue('Sessão de fisioterapia');
+    expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled();
+  });
+
+  it('desenha o esqueleto com as mesmas seções do formulário, já com os títulos no lugar', async () => {
+    const loading = pending<{ ok: true; data: Service }>();
+    mockGet.mockImplementationOnce(() => loading.promise);
+
+    renderPage('/servicos/s1/editar');
+
+    for (const title of ['Atendimento', 'Preço', 'Orientações para a pessoa', 'Retorno']) {
+      expect(screen.getByRole('region', { name: title })).toBeInTheDocument();
+    }
+    expect(
+      screen.getByText('Texto simples, para a pessoa ler antes e depois do atendimento.'),
+    ).toBeVisible();
+    expect(document.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(20);
+
+    loading.resolve({ ok: true, data: EXISTING });
+    await screen.findByLabelText('Nome');
+    expect(document.querySelector('[aria-busy="true"]')).toBeNull();
+  });
+
+  it('preenche todos os campos com o serviço, com vírgula decimal e duas casas no preço', async () => {
+    renderPage('/servicos/s1/editar');
+
+    expect(await screen.findByLabelText('Nome')).toHaveValue('Sessão de fisioterapia');
+    expect(screen.getByLabelText('Descrição')).toHaveValue('Atendimento individual.');
+    expect(screen.getByLabelText('ID da categoria')).toHaveValue(CATEGORY_ID);
+    expect(screen.getByLabelText('Duração mínima')).toHaveValue('40');
+    expect(screen.getByLabelText('Duração padrão')).toHaveValue('50');
+    expect(screen.getByLabelText('Duração máxima')).toHaveValue('60');
+    expect(screen.getByLabelText('Preparo antes')).toHaveValue('5');
+    expect(screen.getByLabelText('Intervalo depois')).toHaveValue('10');
+    expect(screen.getByRole('textbox', { name: 'Preço' })).toHaveValue('120,50');
+    expect(screen.getByLabelText('Desconto máximo')).toHaveValue('15');
+    expect(screen.getByLabelText('Antes do atendimento')).toHaveValue('Use roupa confortável.');
+    expect(screen.getByLabelText('Sugerir retorno em')).toHaveValue('7');
+    expect(screen.getByRole('checkbox', { name: 'Presencial' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Online' })).toBeChecked();
+    expect(screen.getByText('Popular')).toBeInTheDocument();
+  });
+
+  it('mostra o código do serviço ao lado do título, só para ler', async () => {
+    renderPage('/servicos/s1/editar');
+
+    const code = await screen.findByText('#7');
+    expect(code).toHaveTextContent('Código #7');
+    expect(screen.queryByRole('textbox', { name: /Código/ })).not.toBeInTheDocument();
+  });
+
+  it('não mostra código ao cadastrar um serviço novo', () => {
+    renderPage('/servicos/novo');
+
+    expect(screen.queryByText(/^#\d+/)).not.toBeInTheDocument();
+  });
+
+  it('mostra a situação do serviço ao lado do título', async () => {
+    renderPage('/servicos/s1/editar');
+
+    expect(await screen.findByText('Ativo')).toHaveAttribute('data-variant', 'success');
+  });
+
+  it('mostra o selo de inativo para um serviço inativo, que também pode ser editado', async () => {
+    mockGet.mockResolvedValue({ ok: true, data: { ...EXISTING, status: 'inactive' } });
+
+    renderPage('/servicos/s1/editar');
+
+    expect(await screen.findByText('Inativo')).toHaveAttribute('data-variant', 'muted');
+    expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled();
+  });
+
+  it('salva pelo update, com o id da rota e o corpo inteiro, avisa e volta para a lista', async () => {
+    const user = userEvent.setup();
+    const toastSpy = vi.spyOn(toast, 'add');
+    renderPage('/servicos/s1/editar');
+    const name = await screen.findByLabelText('Nome');
+
+    await user.clear(name);
+    await user.type(name, 'Sessão de fisioterapia pélvica');
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/servicos$/));
+    expect(mockUpdate).toHaveBeenCalledWith('s1', {
+      name: 'Sessão de fisioterapia pélvica',
+      description: 'Atendimento individual.',
+      duration: { minMinutes: 40, defaultMinutes: 50, maxMinutes: 60 },
+      pricing: { price: 120.5, maxDiscountPercentage: 15 },
+      categoryId: CATEGORY_ID,
+      tagIds: ['t1'],
+      modality: { attendsInPerson: true, attendsOnline: true },
+      scheduleBuffer: { beforeMinutes: 5, afterMinutes: 10 },
+      patientGuidance: { before: 'Use roupa confortável.', after: null },
+      returnSuggestionDays: 7,
+    });
+    expect(mockCreate).not.toHaveBeenCalled();
+    expect(toastSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Serviço atualizado', type: 'success' }),
+    );
+    toastSpy.mockRestore();
+  });
+
+  it('avisa antes de sair com alterações não salvas e fica na página ao escolher ficar', async () => {
+    const user = userEvent.setup();
+    renderPage('/servicos/s1/editar');
+    const name = await screen.findByLabelText('Nome');
+
+    await user.type(name, ' nova');
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Descartar alterações?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Continuar editando' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByTestId('location')).toHaveTextContent('/servicos/s1/editar');
+    expect(screen.getByLabelText('Nome')).toHaveValue('Sessão de fisioterapia nova');
+  });
+
+  it('sai sem avisar quando nada foi alterado depois de carregar', async () => {
+    const user = userEvent.setup();
+    renderPage('/servicos/s1/editar');
+    await screen.findByLabelText('Nome');
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/servicos$/));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('mostra no banner o nome repetido e não sai da página', async () => {
+    const user = userEvent.setup();
+    mockUpdate.mockResolvedValue({
+      ok: false,
+      error: {
+        status: 409,
+        code: 'Service.DuplicateName',
+        title: "Já existe um serviço chamado 'X'.",
+      },
+    });
+    renderPage('/servicos/s1/editar');
+    const name = await screen.findByLabelText('Nome');
+
+    await user.clear(name);
+    await user.type(name, 'X');
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    expect(await screen.findByText("Já existe um serviço chamado 'X'.")).toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent('/servicos/s1/editar');
+  });
+
+  it('avisa e volta para a lista quando o serviço não abre', async () => {
+    const serverErrorSpy = vi.spyOn(toast, 'serverError');
+    mockGet.mockResolvedValue({
+      ok: false,
+      error: { status: 404, code: 'Service.NotFound', title: 'Serviço não encontrado.' },
+    });
+
+    renderPage('/servicos/s1/editar');
+
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/servicos$/));
+    expect(serverErrorSpy).toHaveBeenCalledWith(
+      'Não foi possível abrir o serviço',
+      expect.objectContaining({ code: 'Service.NotFound' }),
+    );
+    serverErrorSpy.mockRestore();
+  });
+
+  it('não pede nenhum serviço ao cadastrar um novo', async () => {
+    renderPage('/servicos/novo');
+
+    expect(await screen.findByLabelText('Nome')).toHaveValue('');
+    expect(mockGet).not.toHaveBeenCalled();
   });
 });

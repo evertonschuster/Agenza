@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import type { Service } from '../../../model/service';
 import {
   emptyServiceFormFieldValues,
   serviceFormSchema,
+  toServiceFormFieldValues,
   type ServiceFormFieldValues,
 } from './serviceForm';
 
@@ -31,8 +33,8 @@ describe('serviceFormSchema', () => {
         description: '  Atendimento individual.  ',
         categoryId: '0197f2a0-0000-7000-8000-0000000000c1',
         tags: [
-          { id: 't1', name: 'Popular', color: '#7c5cbf', description: null },
-          { id: 't2', name: 'Pacote', color: '#d98a1a', description: null },
+          { id: 't1', name: 'Popular', color: '#7c5cbf' },
+          { id: 't2', name: 'Pacote', color: '#d98a1a' },
         ],
         modality: ['inPerson', 'online'],
         minMinutes: '40',
@@ -204,5 +206,140 @@ describe('serviceFormSchema', () => {
     expect(messageOf({ guidanceBefore: 'a'.repeat(1001) }, 'guidanceBefore')).toBe(
       'As orientações devem ter no máximo 1000 caracteres.',
     );
+  });
+});
+
+function existing(overrides: Partial<Service> = {}): Service {
+  return {
+    id: 's1',
+    code: 7,
+    name: 'Sessão de fisioterapia',
+    description: 'Atendimento individual.',
+    duration: { minMinutes: 40, defaultMinutes: 50, maxMinutes: 60 },
+    scheduleBuffer: { beforeMinutes: 5, afterMinutes: 10 },
+    pricing: { price: 120.5, maxDiscountPercentage: 12.5 },
+    categoryId: '0197f2a0-0000-7000-8000-0000000000c1',
+    categoryName: 'Fisioterapia',
+    tags: [{ id: 't1', name: 'Popular', color: '#7c5cbf' }],
+    status: 'active',
+    modality: { attendsInPerson: true, attendsOnline: true },
+    patientGuidance: { before: 'Use roupa confortável.', after: 'Aplique gelo.' },
+    returnSuggestionDays: 7,
+    ...overrides,
+  };
+}
+
+describe('toServiceFormFieldValues', () => {
+  it('converte o serviço em texto de formulário, com vírgula decimal e duas casas no preço', () => {
+    expect(toServiceFormFieldValues(existing())).toEqual({
+      name: 'Sessão de fisioterapia',
+      description: 'Atendimento individual.',
+      categoryId: '0197f2a0-0000-7000-8000-0000000000c1',
+      tags: [{ id: 't1', name: 'Popular', color: '#7c5cbf' }],
+      modality: ['inPerson', 'online'],
+      minMinutes: '40',
+      defaultMinutes: '50',
+      maxMinutes: '60',
+      bufferBeforeMinutes: '5',
+      bufferAfterMinutes: '10',
+      price: '120,50',
+      maxDiscountPercentage: '12,5',
+      guidanceBefore: 'Use roupa confortável.',
+      guidanceAfter: 'Aplique gelo.',
+      hasReturn: true,
+      returnSuggestionDays: '7',
+      code: 7,
+      status: 'active',
+    });
+  });
+
+  it('deixa vazio o que o serviço não tem: descrição, categoria, desconto, orientações e retorno', () => {
+    const values = toServiceFormFieldValues(
+      existing({
+        description: null,
+        categoryId: null,
+        categoryName: null,
+        pricing: { price: 80 },
+        patientGuidance: {},
+        returnSuggestionDays: null,
+        tags: [],
+      }),
+    );
+
+    expect(values).toMatchObject({
+      description: '',
+      categoryId: '',
+      price: '80,00',
+      maxDiscountPercentage: '',
+      guidanceBefore: '',
+      guidanceAfter: '',
+      hasReturn: false,
+      returnSuggestionDays: '',
+      tags: [],
+    });
+  });
+
+  it('trata preparo e intervalo ausentes como zero', () => {
+    const values = toServiceFormFieldValues(existing({ scheduleBuffer: {} }));
+
+    expect(values.bufferBeforeMinutes).toBe('0');
+    expect(values.bufferAfterMinutes).toBe('0');
+  });
+
+  it('marca só a modalidade que o serviço atende', () => {
+    const online = existing({ modality: { attendsInPerson: false, attendsOnline: true } });
+    const inPerson = existing({ modality: { attendsInPerson: true, attendsOnline: false } });
+
+    expect(toServiceFormFieldValues(online).modality).toEqual(['online']);
+    expect(toServiceFormFieldValues(inPerson).modality).toEqual(['inPerson']);
+  });
+
+  it('guarda o código do serviço, que o cabeçalho mostra e a pessoa não edita', () => {
+    expect(toServiceFormFieldValues(existing({ code: 42 })).code).toBe(42);
+  });
+
+  it('guarda a situação do serviço, que o cabeçalho usa para mostrar o selo', () => {
+    expect(toServiceFormFieldValues(existing({ status: 'inactive' })).status).toBe('inactive');
+  });
+
+  it('volta ao mesmo serviço depois de passar pelo esquema, sem perder nada ao salvar', () => {
+    const result = serviceFormSchema.safeParse(toServiceFormFieldValues(existing()));
+
+    expect(result.data).toEqual({
+      name: 'Sessão de fisioterapia',
+      description: 'Atendimento individual.',
+      duration: { minMinutes: 40, defaultMinutes: 50, maxMinutes: 60 },
+      pricing: { price: 120.5, maxDiscountPercentage: 12.5 },
+      categoryId: '0197f2a0-0000-7000-8000-0000000000c1',
+      tagIds: ['t1'],
+      modality: { attendsInPerson: true, attendsOnline: true },
+      scheduleBuffer: { beforeMinutes: 5, afterMinutes: 10 },
+      patientGuidance: { before: 'Use roupa confortável.', after: 'Aplique gelo.' },
+      returnSuggestionDays: 7,
+    });
+  });
+
+  it('volta ao mesmo serviço mesmo sem desconto, sem orientações e sem retorno', () => {
+    const result = serviceFormSchema.safeParse(
+      toServiceFormFieldValues(
+        existing({
+          description: null,
+          categoryId: null,
+          pricing: { price: 1234.5 },
+          patientGuidance: {},
+          returnSuggestionDays: null,
+          tags: [],
+        }),
+      ),
+    );
+
+    expect(result.data).toMatchObject({
+      description: null,
+      categoryId: null,
+      pricing: { price: 1234.5, maxDiscountPercentage: 0 },
+      patientGuidance: { before: null, after: null },
+      returnSuggestionDays: null,
+      tagIds: [],
+    });
   });
 });

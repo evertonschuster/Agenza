@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Tag } from '@/features/tags';
+import type { TagSummary } from '@/features/tags';
 import type { FieldAliases } from '@/shared/form/applyApiProblem';
 import { parseDecimal } from '@/shared/values/decimal';
 import { parseInteger } from '@/shared/values/integer';
@@ -19,9 +19,11 @@ import {
   fitsInOneDay,
   isDefaultAtLeastMin,
   isMaxAtLeastDefault,
+  type Service,
   type ServiceInput,
 } from '../../../model/service';
 import { SERVICE_MODALITIES } from '../../../model/serviceModality';
+import type { ServiceStatus } from '../../../model/serviceStatus';
 
 const DURATION_RANGE = `de ${SERVICE_DURATION_MIN_MINUTES} a ${SERVICE_DURATION_MAX_MINUTES} minutos`;
 
@@ -61,7 +63,7 @@ const serviceFormObject = z.object({
     .trim()
     .refine((value) => value === '' || UUID.test(value), 'Informe um ID de categoria válido.')
     .transform((value) => value || null),
-  tags: z.array(z.custom<Tag>()),
+  tags: z.array(z.custom<TagSummary>()),
   modality: z
     .array(z.enum(SERVICE_MODALITIES))
     .min(1, 'Escolha se o serviço é presencial, online ou os dois.'),
@@ -144,7 +146,10 @@ export const serviceFormSchema = serviceFormObject
     returnSuggestionDays: value.hasReturn ? value.returnSuggestionDays : null,
   }));
 
-export type ServiceFormFieldValues = z.input<typeof serviceFormSchema>;
+export type ServiceFormFieldValues = z.input<typeof serviceFormSchema> & {
+  code?: number;
+  status?: ServiceStatus;
+};
 export type ServiceFormValues = z.output<typeof serviceFormSchema>;
 
 export const SERVICE_FORM_FIELD_ALIASES: FieldAliases<ServiceFormFieldValues> = {
@@ -173,5 +178,36 @@ export function emptyServiceFormFieldValues(): ServiceFormFieldValues {
     guidanceAfter: '',
     hasReturn: false,
     returnSuggestionDays: '',
+  };
+}
+
+const toDecimalText = (value: number) => String(value).replace('.', ',');
+
+export function toServiceFormFieldValues(service: Service): ServiceFormFieldValues {
+  const { duration, scheduleBuffer, pricing, modality, patientGuidance } = service;
+  const maxDiscount = pricing.maxDiscountPercentage ?? 0;
+
+  return {
+    name: service.name,
+    description: service.description ?? '',
+    categoryId: service.categoryId ?? '',
+    tags: service.tags,
+    modality: SERVICE_MODALITIES.filter((kind) =>
+      kind === 'inPerson' ? modality.attendsInPerson : modality.attendsOnline,
+    ),
+    minMinutes: String(duration.minMinutes),
+    defaultMinutes: String(duration.defaultMinutes),
+    maxMinutes: String(duration.maxMinutes),
+    bufferBeforeMinutes: String(scheduleBuffer.beforeMinutes ?? 0),
+    bufferAfterMinutes: String(scheduleBuffer.afterMinutes ?? 0),
+    price: pricing.price.toFixed(2).replace('.', ','),
+    maxDiscountPercentage: maxDiscount === 0 ? '' : toDecimalText(maxDiscount),
+    guidanceBefore: patientGuidance.before ?? '',
+    guidanceAfter: patientGuidance.after ?? '',
+    hasReturn: service.returnSuggestionDays !== null,
+    returnSuggestionDays:
+      service.returnSuggestionDays === null ? '' : String(service.returnSuggestionDays),
+    code: service.code,
+    status: service.status,
   };
 }
