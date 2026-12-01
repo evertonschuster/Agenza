@@ -78,9 +78,18 @@ export const router = createBrowserRouter([
             handle: crumb('Serviços'),
             children: [
               {
-                index: true,
                 lazy: () =>
                   import('@/features/services').then((m) => ({ Component: m.ServiceListPage })),
+                children: [
+                  { index: true, element: null },
+                  {
+                    path: ':id/excluir',
+                    lazy: () =>
+                      import('@/features/services').then((m) => ({
+                        Component: m.ServiceDeletePage,
+                      })),
+                  },
+                ],
               },
               {
                 path: 'novo',

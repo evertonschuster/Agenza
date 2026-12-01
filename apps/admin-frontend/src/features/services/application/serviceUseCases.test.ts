@@ -1,15 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ServiceInput } from '../model/service';
-import { serviceCreated, serviceUpdated } from '../model/serviceEvents';
-import { createService, updateService } from './serviceUseCases';
+import { serviceCreated, serviceDeleted, serviceUpdated } from '../model/serviceEvents';
+import { createService, deleteService, updateService } from './serviceUseCases';
 
-const { mockCreate, mockUpdate } = vi.hoisted(() => ({
+const { mockCreate, mockUpdate, mockDelete } = vi.hoisted(() => ({
   mockCreate: vi.fn(),
   mockUpdate: vi.fn(),
+  mockDelete: vi.fn(),
 }));
 
 vi.mock('../api/servicesRepository', () => ({
-  servicesRepository: { create: mockCreate, update: mockUpdate },
+  servicesRepository: { create: mockCreate, update: mockUpdate, delete: mockDelete },
 }));
 
 const INPUT: ServiceInput = {
@@ -100,5 +101,42 @@ describe('updateService', () => {
 
     expect(result).toEqual(failure);
     expect(updated).not.toHaveBeenCalled();
+  });
+});
+
+describe('deleteService', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    unsubscribers.splice(0).forEach((unsubscribe) => unsubscribe());
+  });
+
+  it('exclui o id pelo repositório e anuncia a exclusão', async () => {
+    mockDelete.mockResolvedValue({ ok: true, data: undefined });
+    const deleted = vi.fn();
+    unsubscribers.push(serviceDeleted.subscribe(deleted));
+
+    const result = await deleteService('s1');
+
+    expect(mockDelete).toHaveBeenCalledWith('s1');
+    expect(result).toEqual({ ok: true, data: undefined });
+    expect(deleted).toHaveBeenCalledWith({ id: 's1' });
+  });
+
+  it('devolve a falha como valor e não anuncia nada', async () => {
+    const blocked = {
+      ok: false,
+      error: { status: 409, code: 'Service.HasAppointments', title: 'Tem agendamentos.' },
+    };
+    mockDelete.mockResolvedValue(blocked);
+    const deleted = vi.fn();
+    unsubscribers.push(serviceDeleted.subscribe(deleted));
+
+    const result = await deleteService('s1');
+
+    expect(result).toEqual(blocked);
+    expect(deleted).not.toHaveBeenCalled();
   });
 });

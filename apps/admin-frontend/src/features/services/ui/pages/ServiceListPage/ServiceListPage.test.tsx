@@ -5,7 +5,7 @@ import { useLocation } from 'react-router';
 import { routerAt } from '@/test/renderRoutes';
 import { pending } from '@/test/pending';
 import type { Service } from '../../../model/service';
-import { serviceCreated, serviceUpdated } from '../../../model/serviceEvents';
+import { serviceCreated, serviceDeleted, serviceUpdated } from '../../../model/serviceEvents';
 import type { ServiceList } from '../../../model/serviceList';
 import type { ServiceListQuery } from '../../../model/serviceListFilters';
 import { ServiceListPage } from './ServiceListPage';
@@ -294,6 +294,33 @@ describe('ServiceListPage', () => {
       'href',
       '/servicos/s1/editar',
     );
+  });
+
+  it('oferece a lixeira de excluir em cada serviço, ativo ou inativo', async () => {
+    renderPage(SERVICES);
+
+    const remove = await screen.findByRole('link', { name: 'Excluir Sessão de fisioterapia' });
+    expect(remove).toHaveAttribute('href', '/servicos/s1/excluir');
+    expect(remove.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('link', { name: 'Excluir Massagem relaxante' })).toHaveAttribute(
+      'href',
+      '/servicos/s2/excluir',
+    );
+  });
+
+  it('refaz a busca, uma vez, quando um serviço é excluído, tirando-o da lista', async () => {
+    serve(SERVICES);
+    renderServiceListPage();
+    await screen.findByText('Massagem relaxante');
+    mockList.mockResolvedValueOnce(listOf([SESSAO]));
+
+    act(() => {
+      serviceDeleted.publish({ id: 's2' });
+    });
+
+    await waitFor(() => expect(screen.queryByText('Massagem relaxante')).not.toBeInTheDocument());
+    expect(mockList).toHaveBeenCalledTimes(2);
+    expect(mockList).toHaveBeenLastCalledWith(FIRST_PAGE, expect.any(AbortSignal));
   });
 
   it('refaz a busca, uma vez, quando um serviço é atualizado, mantendo as linhas até a resposta', async () => {

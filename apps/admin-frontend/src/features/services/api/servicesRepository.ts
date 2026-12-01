@@ -29,4 +29,8 @@ function update(id: string, input: ServiceInput): Promise<ApiResult<Service>> {
   });
 }
 
-export const servicesRepository = { list, get, create, update };
+function deleteService(id: string): Promise<ApiResult<void>> {
+  return servicesApi.del('/api/v{version}/services/{id}', { path: { id } });
+}
+
+export const servicesRepository = { list, get, create, update, delete: deleteService };
