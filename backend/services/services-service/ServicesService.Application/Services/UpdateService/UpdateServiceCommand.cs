@@ -14,7 +14,7 @@ public sealed record UpdateServiceCommand(
     ServiceDuration Duration,
     [property: Description("Precificação final: price é o preço obrigatório em reais, de 0 a 99999999.99; maxDiscountPercentage é o desconto máximo permitido, de 0 a 100 por cento. Ambos aceitam até 2 casas decimais. Desconto ausente ou null volta a zero. Envie números JSON, sem símbolos de moeda.")]
     Pricing Pricing,
-    [property: Description("ID da categoria final em formato UUID. Use somente um ID conhecido; não há consulta de categorias nesta conexão. Ausente ou null remove a categoria atual.")]
+    [property: Description("ID da categoria final em formato UUID. Use um ID de list_categories. Ausente ou null remove a categoria atual.")]
     Guid? CategoryId,
     [property: Description("IDs das etiquetas finais em formato UUID, sem repetição. Use os IDs de list_tags. Ausente ou null preserva as etiquetas atuais; [] remove todas; uma lista substitui todas pelas informadas.")]
     IReadOnlyList<Guid>? TagIds,
