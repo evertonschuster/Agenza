@@ -4,6 +4,20 @@ import { MemoryRouter } from 'react-router';
 import { SidebarNav } from './SidebarNav';
 
 describe('SidebarNav', () => {
+  it('oferece categorias e marca seu destino como ativo', () => {
+    render(
+      <MemoryRouter initialEntries={['/categorias']}>
+        <SidebarNav compact={false} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('link', { name: 'Categorias' })).toHaveAttribute('href', '/categorias');
+    expect(screen.getByRole('link', { name: 'Categorias' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
   it('marks the active destination with aria-current="page"', () => {
     render(
       <MemoryRouter initialEntries={['/servicos']}>
