@@ -6,6 +6,7 @@ import { ServiceAttendanceSection } from './components/ServiceAttendanceSection'
 import { ServiceBasicsSection } from './components/ServiceBasicsSection';
 import { ServiceFormHeader } from './components/ServiceFormHeader';
 import { ServiceFormSkeleton } from './components/ServiceFormSkeleton';
+import { ServiceStatusDialog } from './components/ServiceStatusDialog';
 import { ServiceGuidanceSection } from './components/ServiceGuidanceSection';
 import { ServicePricingSection } from './components/ServicePricingSection';
 import { ServiceReturnSection } from './components/ServiceReturnSection';
@@ -15,8 +16,8 @@ import { ServiceFormStatus } from './useServiceFormPage.types';
 export function ServiceFormPage() {
   const {
     status,
-    serviceStatus,
     serviceCode,
+    statusChange,
     methods,
     isSaving,
     canSubmit,
@@ -27,7 +28,11 @@ export function ServiceFormPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
-      <ServiceFormHeader serviceStatus={serviceStatus} serviceCode={serviceCode} />
+      <ServiceFormHeader
+        isSaving={isSaving}
+        serviceCode={serviceCode}
+        statusChange={statusChange}
+      />
       <FormProvider {...methods}>
         <form onSubmit={onSubmit} noValidate className="space-y-6">
           {status === ServiceFormStatus.Loading ? (
@@ -45,6 +50,7 @@ export function ServiceFormPage() {
           <PageFormFooter isSaving={isSaving} canSubmit={canSubmit} onCancel={onCancel} />
         </form>
       </FormProvider>
+      {statusChange?.isConfirming && <ServiceStatusDialog statusChange={statusChange} />}
       <DiscardChangesDialog
         open={leaveGuard.isBlocked}
         onStay={leaveGuard.stay}

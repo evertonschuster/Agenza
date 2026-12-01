@@ -140,3 +140,36 @@ describe('servicesRepository.update', () => {
     await expect(servicesRepository.update('s1', INPUT)).resolves.toEqual({ ok: false, error });
   });
 });
+
+describe('servicesRepository.deactivate e reactivate', () => {
+  it('faz POST nas rotas de desativar e reativar daquele serviço, sem corpo, e devolve o serviço', async () => {
+    mockPost.mockResolvedValue({ ok: true, data: { id: 's1' } });
+
+    await expect(servicesRepository.deactivate('s1')).resolves.toEqual({
+      ok: true,
+      data: { id: 's1' },
+    });
+    await expect(servicesRepository.reactivate('s1')).resolves.toEqual({
+      ok: true,
+      data: { id: 's1' },
+    });
+
+    expect(mockPost).toHaveBeenNthCalledWith(1, '/api/v{version}/services/{id}/deactivate', {
+      path: { id: 's1' },
+    });
+    expect(mockPost).toHaveBeenNthCalledWith(2, '/api/v{version}/services/{id}/reactivate', {
+      path: { id: 's1' },
+    });
+  });
+
+  it('devolve a recusa da API como valor, sem lançar', async () => {
+    const error = {
+      status: 409,
+      code: 'Service.HasUpcomingAppointments',
+      title: 'Tem agendamentos.',
+    };
+    mockPost.mockResolvedValue({ ok: false, error });
+
+    await expect(servicesRepository.deactivate('s1')).resolves.toEqual({ ok: false, error });
+  });
+});

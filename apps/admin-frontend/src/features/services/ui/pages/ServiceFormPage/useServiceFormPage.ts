@@ -1,4 +1,4 @@
-import { useEffect, useRef, type SubmitEvent } from 'react';
+import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { useParams } from 'react-router';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -17,13 +17,19 @@ import {
   type ServiceFormFieldValues,
   type ServiceFormValues,
 } from './serviceForm';
-import { ServiceFormStatus, type UseServiceFormPageResult } from './useServiceFormPage.types';
+import type { ServiceStatus } from '../../../model/serviceStatus';
+import {
+  ServiceFormStatus,
+  type ServiceStatusChange,
+  type UseServiceFormPageResult,
+} from './useServiceFormPage.types';
 
 export function useServiceFormPage(): UseServiceFormPageResult {
   const { id } = useParams();
   const backToList = useCloseRoute(SERVICES_PATH);
   const isMountedRef = useRef(true);
   const isEdit = id !== undefined;
+  const [isConfirming, setIsConfirming] = useState(false);
 
   const methods = useForm<ServiceFormFieldValues, unknown, ServiceFormValues>({
     resolver: zodResolver(serviceFormSchema),
@@ -88,10 +94,26 @@ export function useServiceFormPage(): UseServiceFormPageResult {
     if (canSubmit) void methods.handleSubmit(onValid)(event);
   }
 
+  function statusChangeOf(serviceId: string, current: ServiceStatus): ServiceStatusChange {
+    return {
+      name: methods.formState.defaultValues?.name ?? '',
+      status: current,
+      isConfirming,
+      onOpen: () => setIsConfirming(true),
+      onOpenChange: setIsConfirming,
+      onConfirm: () =>
+        current === 'active'
+          ? servicesRepository.deactivate(serviceId)
+          : servicesRepository.reactivate(serviceId),
+      onChanged: (changed) => methods.setValue('status', changed.status),
+    };
+  }
+
   return {
     status: isLoading ? ServiceFormStatus.Loading : ServiceFormStatus.Ready,
-    serviceStatus,
     serviceCode,
+    statusChange:
+      isEdit && serviceStatus !== undefined ? statusChangeOf(id, serviceStatus) : undefined,
     methods,
     isSaving,
     canSubmit,

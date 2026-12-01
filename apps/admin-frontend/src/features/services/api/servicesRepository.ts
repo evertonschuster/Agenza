@@ -29,4 +29,12 @@ function update(id: string, input: ServiceInput): Promise<ApiResult<Service>> {
   });
 }
 
-export const servicesRepository = { list, get, create, update };
+function deactivate(id: string): Promise<ApiResult<Service>> {
+  return servicesApi.post('/api/v{version}/services/{id}/deactivate', { path: { id } });
+}
+
+function reactivate(id: string): Promise<ApiResult<Service>> {
+  return servicesApi.post('/api/v{version}/services/{id}/reactivate', { path: { id } });
+}
+
+export const servicesRepository = { list, get, create, update, deactivate, reactivate };
