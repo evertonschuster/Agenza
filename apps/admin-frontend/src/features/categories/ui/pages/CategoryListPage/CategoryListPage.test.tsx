@@ -81,6 +81,10 @@ describe('CategoryListPage', () => {
       '/categorias/c1/editar',
     );
     expect(screen.queryByRole('navigation', { name: 'Paginação' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Excluir Fisioterapia' })).toHaveAttribute(
+      'href',
+      '/categorias/c1/excluir',
+    );
   });
 
   it('mostra o carregamento até receber a primeira resposta', async () => {

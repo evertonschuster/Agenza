@@ -84,6 +84,52 @@ describe('CategoryFormPage', () => {
     );
   });
 
+  it('impede dois envios no mesmo instante, antes de atualizar o estado visual', async () => {
+    const saved = pending<ApiResult<Category>>();
+    mockCreate.mockReturnValue(saved.promise);
+    renderAt('/categorias/nova');
+    await fillName('Pilates');
+    const form = screen.getByLabelText('Nome').closest('form')!;
+
+    act(() => {
+      fireEvent.submit(form);
+      fireEvent.submit(form);
+    });
+
+    await waitFor(() => expect(mockCreate).toHaveBeenCalled());
+    expect(mockCreate).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      saved.resolve(success({ id: 'c3', name: 'Pilates' }));
+      await saved.promise;
+    });
+  });
+
+  it('libera um novo envio após corrigir a validação e um conflito da API', async () => {
+    const user = userEvent.setup();
+    mockCreate
+      .mockResolvedValueOnce({
+        ok: false,
+        error: { code: 'Category.DuplicateName', title: 'Nome já utilizado.' },
+      })
+      .mockResolvedValueOnce(success({ id: 'c3', name: 'Pilates individual' }));
+    renderAt('/categorias/nova');
+    await screen.findByLabelText('Nome');
+
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+    await screen.findByText('O nome da categoria é obrigatório.');
+    expect(mockCreate).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText('Nome'), 'Pilates');
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+    await screen.findByText('Nome já utilizado.');
+    await user.clear(screen.getByLabelText('Nome'));
+    await user.type(screen.getByLabelText('Nome'), 'Pilates individual');
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/categorias'));
+    expect(mockCreate).toHaveBeenCalledTimes(2);
+    expect(mockCreate).toHaveBeenLastCalledWith({ name: 'Pilates individual' });
+  });
+
   it('abre o cadastro por URL direta com somente o nome vazio e em foco', async () => {
     renderAt('/categorias/nova');
 

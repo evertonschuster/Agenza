@@ -1,4 +1,4 @@
-import { useEffect, useState, type SubmitEvent } from 'react';
+import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { useParams } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -22,6 +22,7 @@ export function useCategoryFormPage(): UseCategoryFormPageResult {
   const close = useCloseRoute(CATEGORIES_PATH);
   const [loadedId, setLoadedId] = useState<string>();
   const isMountedRef = useIsMounted();
+  const submitting = useRef(false);
   const isEdit = id !== undefined;
   const isLoading = isEdit && loadedId !== id;
 
@@ -74,7 +75,13 @@ export function useCategoryFormPage(): UseCategoryFormPageResult {
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (canSubmit) void methods.handleSubmit(onValid)(event);
+    if (!canSubmit || submitting.current) return;
+    submitting.current = true;
+    void methods
+      .handleSubmit(onValid)(event)
+      .finally(() => {
+        submitting.current = false;
+      });
   }
 
   return {
@@ -84,7 +91,7 @@ export function useCategoryFormPage(): UseCategoryFormPageResult {
     canSubmit,
     methods,
     onOpenChange: (open) => {
-      if (!open && !isSaving) close();
+      if (!open && !isSaving && !submitting.current) close();
     },
     onSubmit: submit,
   };
