@@ -1,11 +1,11 @@
 import type { ApiResult } from '@/shared/api/servicesFacade';
 import { categoriesRepository } from '../api/categoriesRepository';
 import type { Category, CategoryInput } from '../model/category';
-import { categoryDeleted, categorySaved } from '../model/categoryEvents';
+import { categoryCreated, categoryDeleted, categoryUpdated } from '../model/categoryEvents';
 
 export async function createCategory(input: CategoryInput): Promise<ApiResult<Category>> {
   const result = await categoriesRepository.create(input);
-  if (result.ok) categorySaved.publish({ id: result.data.id });
+  if (result.ok) categoryCreated.publish({ id: result.data.id });
   return result;
 }
 
@@ -14,7 +14,7 @@ export async function updateCategory(
   input: CategoryInput,
 ): Promise<ApiResult<Category>> {
   const result = await categoriesRepository.update(id, input);
-  if (result.ok) categorySaved.publish({ id: result.data.id });
+  if (result.ok) categoryUpdated.publish({ id: result.data.id });
   return result;
 }
 

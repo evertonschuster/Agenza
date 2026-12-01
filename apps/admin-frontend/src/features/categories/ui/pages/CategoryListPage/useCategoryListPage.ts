@@ -6,7 +6,7 @@ import { useTopic } from '@/shared/pubsub/useTopic';
 import { ListSectionStatus } from '@/widgets/list-section';
 import { categoriesRepository } from '../../../api/categoriesRepository';
 import type { Category } from '../../../model/category';
-import { categoryDeleted, categorySaved } from '../../../model/categoryEvents';
+import { categoryCreated, categoryDeleted, categoryUpdated } from '../../../model/categoryEvents';
 import {
   INITIAL_CATEGORY_LIST_FILTERS,
   type CategoryListFilters,
@@ -64,7 +64,8 @@ export function useCategoryListPage(): UseCategoryListPageResult {
     send(requested.current);
   }
 
-  useTopic(categorySaved, refetch);
+  useTopic(categoryCreated, refetch);
+  useTopic(categoryUpdated, refetch);
   useTopic(categoryDeleted, refetch);
 
   const list =

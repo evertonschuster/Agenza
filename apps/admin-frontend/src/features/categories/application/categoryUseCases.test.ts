@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { categoryDeleted, categorySaved } from '../model/categoryEvents';
+import { categoryCreated, categoryDeleted, categoryUpdated } from '../model/categoryEvents';
 import { createCategory, deleteCategory, updateCategory } from './categoryUseCases';
 
 const { mockCreate, mockUpdate, mockDelete } = vi.hoisted(() => ({
@@ -45,25 +45,54 @@ describe('operações de categorias', () => {
   });
 
   it.each([
-    ['cadastro', mockCreate, () => createCategory(INPUT), [INPUT]],
-    ['edição', mockUpdate, () => updateCategory('c1', INPUT), ['c1', INPUT]],
-  ] as const)('publica a categoria salva após o sucesso no %s', async (_name, mock, run, args) => {
-    const saved = vi.fn();
-    unsubscribers.push(categorySaved.subscribe(saved));
-    const result = { ok: true, data: CATEGORY };
-    mock.mockResolvedValue(result);
+    [
+      'cadastro',
+      mockCreate,
+      () => createCategory(INPUT),
+      [INPUT],
+      categoryCreated,
+      categoryUpdated,
+    ],
+    [
+      'edição',
+      mockUpdate,
+      () => updateCategory('c1', INPUT),
+      ['c1', INPUT],
+      categoryUpdated,
+      categoryCreated,
+    ],
+  ] as const)(
+    'publica somente o evento correspondente após o sucesso no %s',
+    async (_name, mock, run, args, topic, otherTopic) => {
+      const published = vi.fn();
+      const otherPublished = vi.fn();
+      const deleted = vi.fn();
+      unsubscribers.push(
+        topic.subscribe(published),
+        otherTopic.subscribe(otherPublished),
+        categoryDeleted.subscribe(deleted),
+      );
+      const result = { ok: true, data: CATEGORY };
+      mock.mockResolvedValue(result);
 
-    expect(await run()).toBe(result);
-    expect(mock).toHaveBeenCalledExactlyOnceWith(...args);
-    expect(saved).toHaveBeenCalledExactlyOnceWith({ id: 'c1' });
-  });
+      expect(await run()).toBe(result);
+      expect(mock).toHaveBeenCalledExactlyOnceWith(...args);
+      expect(published).toHaveBeenCalledExactlyOnceWith({ id: 'c1' });
+      expect(otherPublished).not.toHaveBeenCalled();
+      expect(deleted).not.toHaveBeenCalled();
+    },
+  );
 
   it.each([
     ['cadastro', mockCreate, () => createCategory(INPUT)],
     ['edição', mockUpdate, () => updateCategory('c1', INPUT)],
   ] as const)('preserva a falha e não publica evento no %s', async (_name, mock, run) => {
-    const saved = vi.fn();
-    unsubscribers.push(categorySaved.subscribe(saved));
+    const published = vi.fn();
+    unsubscribers.push(
+      categoryCreated.subscribe(published),
+      categoryUpdated.subscribe(published),
+      categoryDeleted.subscribe(published),
+    );
     const result = {
       ok: false,
       error: { code: 'Category.DuplicateName', title: 'Nome já utilizado.' },
@@ -71,6 +100,6 @@ describe('operações de categorias', () => {
     mock.mockResolvedValue(result);
 
     expect(await run()).toBe(result);
-    expect(saved).not.toHaveBeenCalled();
+    expect(published).not.toHaveBeenCalled();
   });
 });
