@@ -147,6 +147,7 @@ export const serviceFormSchema = serviceFormObject
   }));
 
 export type ServiceFormFieldValues = z.input<typeof serviceFormSchema> & {
+  code?: number;
   status?: ServiceStatus;
 };
 export type ServiceFormValues = z.output<typeof serviceFormSchema>;
@@ -206,6 +207,7 @@ export function toServiceFormFieldValues(service: Service): ServiceFormFieldValu
     hasReturn: service.returnSuggestionDays !== null,
     returnSuggestionDays:
       service.returnSuggestionDays === null ? '' : String(service.returnSuggestionDays),
+    code: service.code,
     status: service.status,
   };
 }

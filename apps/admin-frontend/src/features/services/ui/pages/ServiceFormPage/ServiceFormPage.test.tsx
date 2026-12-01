@@ -424,6 +424,20 @@ describe('ServiceFormPage ao editar', () => {
     expect(screen.getByText('Popular')).toBeInTheDocument();
   });
 
+  it('mostra o código do serviço ao lado do título, só para ler', async () => {
+    renderPage('/servicos/s1/editar');
+
+    const code = await screen.findByText('#7');
+    expect(code).toHaveTextContent('Código #7');
+    expect(screen.queryByRole('textbox', { name: /Código/ })).not.toBeInTheDocument();
+  });
+
+  it('não mostra código ao cadastrar um serviço novo', () => {
+    renderPage('/servicos/novo');
+
+    expect(screen.queryByText(/^#\d+/)).not.toBeInTheDocument();
+  });
+
   it('mostra a situação do serviço ao lado do título', async () => {
     renderPage('/servicos/s1/editar');
 

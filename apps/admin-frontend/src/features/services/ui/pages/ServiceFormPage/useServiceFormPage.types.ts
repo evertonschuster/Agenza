@@ -14,6 +14,7 @@ export type ServiceFormStatus = (typeof ServiceFormStatus)[keyof typeof ServiceF
 export interface UseServiceFormPageResult {
   status: ServiceFormStatus;
   serviceStatus: ServiceStatus | undefined;
+  serviceCode: number | undefined;
   methods: UseFormReturn<ServiceFormFieldValues, unknown, ServiceFormValues>;
   isSaving: boolean;
   canSubmit: boolean;

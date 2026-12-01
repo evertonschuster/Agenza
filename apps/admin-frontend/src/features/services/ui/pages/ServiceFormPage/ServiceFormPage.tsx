@@ -13,12 +13,21 @@ import { useServiceFormPage } from './useServiceFormPage';
 import { ServiceFormStatus } from './useServiceFormPage.types';
 
 export function ServiceFormPage() {
-  const { status, serviceStatus, methods, isSaving, canSubmit, onSubmit, onCancel, leaveGuard } =
-    useServiceFormPage();
+  const {
+    status,
+    serviceStatus,
+    serviceCode,
+    methods,
+    isSaving,
+    canSubmit,
+    onSubmit,
+    onCancel,
+    leaveGuard,
+  } = useServiceFormPage();
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
-      <ServiceFormHeader serviceStatus={serviceStatus} />
+      <ServiceFormHeader serviceStatus={serviceStatus} serviceCode={serviceCode} />
       <FormProvider {...methods}>
         <form onSubmit={onSubmit} noValidate className="space-y-6">
           {status === ServiceFormStatus.Loading ? (

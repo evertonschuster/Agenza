@@ -30,6 +30,7 @@ export function useServiceFormPage(): UseServiceFormPageResult {
     defaultValues: emptyServiceFormFieldValues(),
   });
   const serviceStatus = useWatch({ control: methods.control, name: 'status' });
+  const serviceCode = useWatch({ control: methods.control, name: 'code' });
   const isLoading = isEdit && serviceStatus === undefined;
   const isSaving = methods.formState.isSubmitting;
   const canSubmit = !isLoading && !isSaving;
@@ -90,6 +91,7 @@ export function useServiceFormPage(): UseServiceFormPageResult {
   return {
     status: isLoading ? ServiceFormStatus.Loading : ServiceFormStatus.Ready,
     serviceStatus,
+    serviceCode,
     methods,
     isSaving,
     canSubmit,

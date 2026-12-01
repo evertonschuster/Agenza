@@ -248,6 +248,7 @@ describe('toServiceFormFieldValues', () => {
       guidanceAfter: 'Aplique gelo.',
       hasReturn: true,
       returnSuggestionDays: '7',
+      code: 7,
       status: 'active',
     });
   });
@@ -291,6 +292,10 @@ describe('toServiceFormFieldValues', () => {
 
     expect(toServiceFormFieldValues(online).modality).toEqual(['online']);
     expect(toServiceFormFieldValues(inPerson).modality).toEqual(['inPerson']);
+  });
+
+  it('guarda o código do serviço, que o cabeçalho mostra e a pessoa não edita', () => {
+    expect(toServiceFormFieldValues(existing({ code: 42 })).code).toBe(42);
   });
 
   it('guarda a situação do serviço, que o cabeçalho usa para mostrar o selo', () => {
