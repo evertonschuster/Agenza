@@ -1,31 +1,38 @@
 import { useEffect, useRef, type SubmitEvent } from 'react';
-import { useForm } from 'react-hook-form';
+import { useParams } from 'react-router';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { applyApiProblem } from '@/shared/form/applyApiProblem';
 import { useCloseRoute } from '@/shared/hooks/useCloseRoute';
 import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard';
 import { SERVICES_PATH } from '@/shared/routes/servicePaths';
 import { toast } from '@/shared/ui/toast';
-import { createService } from '../../../application/serviceUseCases';
+import { servicesRepository } from '../../../api/servicesRepository';
+import { createService, updateService } from '../../../application/serviceUseCases';
 import {
   SERVICE_FORM_FIELD_ALIASES,
   emptyServiceFormFieldValues,
   serviceFormSchema,
+  toServiceFormFieldValues,
   type ServiceFormFieldValues,
   type ServiceFormValues,
 } from './serviceForm';
-import type { UseServiceFormPageResult } from './useServiceFormPage.types';
+import { ServiceFormStatus, type UseServiceFormPageResult } from './useServiceFormPage.types';
 
 export function useServiceFormPage(): UseServiceFormPageResult {
+  const { id } = useParams();
   const backToList = useCloseRoute(SERVICES_PATH);
   const isMountedRef = useRef(true);
+  const isEdit = id !== undefined;
 
   const methods = useForm<ServiceFormFieldValues, unknown, ServiceFormValues>({
     resolver: zodResolver(serviceFormSchema),
     defaultValues: emptyServiceFormFieldValues(),
   });
+  const serviceStatus = useWatch({ control: methods.control, name: 'status' });
+  const isLoading = isEdit && serviceStatus === undefined;
   const isSaving = methods.formState.isSubmitting;
-  const canSubmit = !isSaving;
+  const canSubmit = !isLoading && !isSaving;
   const leaveGuard = useUnsavedChangesGuard(methods.formState.isDirty);
 
   useEffect(() => {
@@ -35,13 +42,36 @@ export function useServiceFormPage(): UseServiceFormPageResult {
     };
   }, []);
 
+  useEffect(() => {
+    if (!id) return;
+    const controller = new AbortController();
+
+    void servicesRepository.get(id, controller.signal).then((result) => {
+      if (controller.signal.aborted) return;
+
+      if (result.ok) {
+        methods.reset(toServiceFormFieldValues(result.data));
+        return;
+      }
+
+      toast.serverError('Não foi possível abrir o serviço', result.error);
+      backToList();
+    });
+
+    return () => {
+      controller.abort();
+    };
+  }, [id, methods, backToList]);
+
   async function onValid(values: ServiceFormValues) {
-    const result = await createService(values);
+    const result = isEdit ? await updateService(id, values) : await createService(values);
 
     if (result.ok) {
       toast.add({
-        title: 'Serviço cadastrado',
-        description: `O serviço ${result.data.name} foi criado.`,
+        title: isEdit ? 'Serviço atualizado' : 'Serviço cadastrado',
+        description: isEdit
+          ? `O serviço ${result.data.name} foi atualizado.`
+          : `O serviço ${result.data.name} foi criado.`,
         type: 'success',
       });
       leaveGuard.allowLeaving();
@@ -57,5 +87,14 @@ export function useServiceFormPage(): UseServiceFormPageResult {
     if (canSubmit) void methods.handleSubmit(onValid)(event);
   }
 
-  return { methods, isSaving, canSubmit, onSubmit: submit, onCancel: backToList, leaveGuard };
+  return {
+    status: isLoading ? ServiceFormStatus.Loading : ServiceFormStatus.Ready,
+    serviceStatus,
+    methods,
+    isSaving,
+    canSubmit,
+    onSubmit: submit,
+    onCancel: backToList,
+    leaveGuard,
+  };
 }

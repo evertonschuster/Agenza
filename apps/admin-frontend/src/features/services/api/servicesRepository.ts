@@ -14,8 +14,19 @@ function list(
   });
 }
 
+function get(id: string, signal?: AbortSignal): Promise<ApiResult<Service>> {
+  return servicesApi.get('/api/v{version}/services/{id}', { path: { id }, signal });
+}
+
 function create(input: ServiceInput): Promise<ApiResult<Service>> {
   return servicesApi.post('/api/v{version}/services', { body: input });
 }
 
-export const servicesRepository = { list, create };
+function update(id: string, input: ServiceInput): Promise<ApiResult<Service>> {
+  return servicesApi.put('/api/v{version}/services/{id}', {
+    path: { id },
+    body: { serviceId: id, ...input },
+  });
+}
+
+export const servicesRepository = { list, get, create, update };

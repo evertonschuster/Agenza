@@ -4,7 +4,7 @@ import { useSearchParamsState } from '@/shared/hooks/useSearchParamsState';
 import { useTopic } from '@/shared/pubsub/useTopic';
 import { usePaginatedList } from '@/widgets/paginated-list-section';
 import { servicesRepository } from '../../../api/servicesRepository';
-import { serviceCreated } from '../../../model/serviceEvents';
+import { serviceCreated, serviceUpdated } from '../../../model/serviceEvents';
 import {
   INITIAL_SERVICE_LIST_FILTERS,
   INITIAL_SERVICE_LIST_QUERY,
@@ -21,6 +21,7 @@ export function useServiceListPage(): UseServiceListPageResult {
   const filterForm = useForm<ServiceListFilters>({ defaultValues: filters });
 
   useTopic(serviceCreated, refetch);
+  useTopic(serviceUpdated, refetch);
 
   function onFiltersSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();

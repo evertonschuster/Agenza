@@ -88,6 +88,12 @@ export const router = createBrowserRouter([
                 lazy: () =>
                   import('@/features/services').then((m) => ({ Component: m.ServiceFormPage })),
               },
+              {
+                path: ':id/editar',
+                handle: crumb('Editar serviço'),
+                lazy: () =>
+                  import('@/features/services').then((m) => ({ Component: m.ServiceFormPage })),
+              },
             ],
           },
           {

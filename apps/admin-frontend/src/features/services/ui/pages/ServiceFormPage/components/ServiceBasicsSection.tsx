@@ -3,7 +3,7 @@ import {
   TagBadge,
   TagCreationDialog,
   tagsRepository,
-  type Tag,
+  type TagSummary,
 } from '@/features/tags';
 import { SearchSelectField, TextField, TextareaField } from '@/shared/form/fields';
 import { PageSection } from '@/widgets/page-section';
@@ -44,7 +44,7 @@ function ServiceBasicsSection() {
           autoComplete="off"
         />
 
-        <SearchSelectField<ServiceFormFieldValues, Tag>
+        <SearchSelectField<ServiceFormFieldValues, TagSummary>
           name="tags"
           label="Etiquetas"
           hint="opcional"

@@ -1,11 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ServiceInput } from '../model/service';
-import { serviceCreated } from '../model/serviceEvents';
-import { createService } from './serviceUseCases';
+import { serviceCreated, serviceUpdated } from '../model/serviceEvents';
+import { createService, updateService } from './serviceUseCases';
 
-const { mockCreate } = vi.hoisted(() => ({ mockCreate: vi.fn() }));
+const { mockCreate, mockUpdate } = vi.hoisted(() => ({
+  mockCreate: vi.fn(),
+  mockUpdate: vi.fn(),
+}));
 
-vi.mock('../api/servicesRepository', () => ({ servicesRepository: { create: mockCreate } }));
+vi.mock('../api/servicesRepository', () => ({
+  servicesRepository: { create: mockCreate, update: mockUpdate },
+}));
 
 const INPUT: ServiceInput = {
   name: 'Massagem relaxante',
@@ -56,5 +61,44 @@ describe('createService', () => {
 
     expect(result).toEqual(failure);
     expect(created).not.toHaveBeenCalled();
+  });
+});
+
+describe('updateService', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    unsubscribers.splice(0).forEach((unsubscribe) => unsubscribe());
+  });
+
+  it('atualiza pelo repositório com o id e anuncia a atualização, não uma criação', async () => {
+    mockUpdate.mockResolvedValue({ ok: true, data: { id: 's1', ...INPUT } });
+    const updated = vi.fn();
+    const created = vi.fn();
+    unsubscribers.push(serviceUpdated.subscribe(updated), serviceCreated.subscribe(created));
+
+    const result = await updateService('s1', INPUT);
+
+    expect(mockUpdate).toHaveBeenCalledWith('s1', INPUT);
+    expect(result.ok).toBe(true);
+    expect(updated).toHaveBeenCalledWith({ id: 's1' });
+    expect(created).not.toHaveBeenCalled();
+  });
+
+  it('devolve a falha como valor e não anuncia nada', async () => {
+    const failure = {
+      ok: false,
+      error: { status: 409, code: 'Service.DuplicateName', title: 'Nome em uso.' },
+    };
+    mockUpdate.mockResolvedValue(failure);
+    const updated = vi.fn();
+    unsubscribers.push(serviceUpdated.subscribe(updated));
+
+    const result = await updateService('s1', INPUT);
+
+    expect(result).toEqual(failure);
+    expect(updated).not.toHaveBeenCalled();
   });
 });
