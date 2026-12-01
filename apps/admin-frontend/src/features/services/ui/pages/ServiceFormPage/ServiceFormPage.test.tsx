@@ -397,11 +397,31 @@ describe('ServiceFormPage ao editar', () => {
 
     expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled();
     expect(screen.queryByLabelText('Nome')).not.toBeInTheDocument();
+    expect(document.querySelectorAll('[aria-busy="true"]')).toHaveLength(1);
 
     loading.resolve({ ok: true, data: EXISTING });
 
     expect(await screen.findByLabelText('Nome')).toHaveValue('Sessão de fisioterapia');
     expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled();
+  });
+
+  it('desenha o esqueleto com as mesmas seções do formulário, já com os títulos no lugar', async () => {
+    const loading = pending<{ ok: true; data: Service }>();
+    mockGet.mockImplementationOnce(() => loading.promise);
+
+    renderPage('/servicos/s1/editar');
+
+    for (const title of ['Atendimento', 'Preço', 'Orientações para a pessoa', 'Retorno']) {
+      expect(screen.getByRole('region', { name: title })).toBeInTheDocument();
+    }
+    expect(
+      screen.getByText('Texto simples, para a pessoa ler antes e depois do atendimento.'),
+    ).toBeVisible();
+    expect(document.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(20);
+
+    loading.resolve({ ok: true, data: EXISTING });
+    await screen.findByLabelText('Nome');
+    expect(document.querySelector('[aria-busy="true"]')).toBeNull();
   });
 
   it('preenche todos os campos com o serviço, com vírgula decimal e duas casas no preço', async () => {

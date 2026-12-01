@@ -9,10 +9,11 @@ import { SearchSelectField, TextField, TextareaField } from '@/shared/form/field
 import { PageSection } from '@/widgets/page-section';
 import { SERVICE_DESCRIPTION_MAX_LENGTH, SERVICE_NAME_MAX_LENGTH } from '../../../../model/service';
 import type { ServiceFormFieldValues } from '../serviceForm';
+import { SERVICE_FORM_SECTIONS } from '../serviceFormSections';
 
 function ServiceBasicsSection() {
   return (
-    <PageSection title="Dados do serviço" hideTitle>
+    <PageSection title={SERVICE_FORM_SECTIONS.basics.title} hideTitle>
       <div className="grid gap-4 md:grid-cols-2">
         <div className="md:col-span-2">
           <TextField<ServiceFormFieldValues>

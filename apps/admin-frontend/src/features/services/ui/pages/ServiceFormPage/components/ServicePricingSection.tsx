@@ -7,6 +7,7 @@ import { parseMoney } from '@/shared/values/money';
 import { PageSection } from '@/widgets/page-section';
 import { SERVICE_MAX_DISCOUNT_PERCENTAGE, lowestPrice } from '../../../../model/service';
 import type { ServiceFormFieldValues } from '../serviceForm';
+import { SERVICE_FORM_SECTIONS } from '../serviceFormSections';
 
 function LowestPricePreview() {
   const { control } = useFormContext<ServiceFormFieldValues>();
@@ -50,7 +51,7 @@ function LowestPricePreview() {
 
 function ServicePricingSection() {
   return (
-    <PageSection title="Preço">
+    <PageSection title={SERVICE_FORM_SECTIONS.pricing.title}>
       <div className="space-y-4">
         <div className="grid gap-4 md:grid-cols-2">
           <UnitField<ServiceFormFieldValues>

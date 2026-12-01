@@ -9,6 +9,7 @@ import {
 } from '../../../../model/service';
 import { SERVICE_MODALITY_OPTIONS } from '../../../../model/serviceModality';
 import type { ServiceFormFieldValues } from '../serviceForm';
+import { SERVICE_FORM_SECTIONS } from '../serviceFormSections';
 
 const minutesOrZero = (raw: string) => parseInteger(raw, 0, SERVICE_DURATION_MAX_MINUTES) ?? 0;
 
@@ -54,8 +55,8 @@ function BlockedTimePreview() {
 function ServiceAttendanceSection() {
   return (
     <PageSection
-      title="Atendimento"
-      description="O que a pessoa vê ao agendar, e o tempo que fica reservado na sua agenda."
+      title={SERVICE_FORM_SECTIONS.attendance.title}
+      description={SERVICE_FORM_SECTIONS.attendance.description}
     >
       <div className="space-y-4">
         <CheckboxGroupField<ServiceFormFieldValues>
