@@ -34,7 +34,7 @@ export function useServiceDeletePage(): UseServiceDeletePageResult {
   }, [id, close]);
 
   return {
-    service,
+    service: service?.id === id ? service : undefined,
     onOpenChange: (open) => {
       if (!open) close();
     },

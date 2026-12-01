@@ -146,6 +146,26 @@ describe('ServiceDeletePage', () => {
     expect(screen.getByRole('button', { name: 'Excluir' })).toBeEnabled();
   });
 
+  it('não nomeia nem deixa excluir o serviço anterior quando o id da rota muda e o novo ainda carrega', async () => {
+    const router = createMemoryRouter(routes(), { initialEntries: ['/servicos/s1/excluir'] });
+    render(<RouterProvider router={router} />);
+    expect(await screen.findByText(SESSAO_CONFIRMATION)).toBeInTheDocument();
+    const loading = pending<{ ok: true; data: Service }>();
+    mockGet.mockReturnValue(loading.promise);
+
+    await act(() => router.navigate('/servicos/s2/excluir'));
+
+    expect(screen.queryByText(SESSAO_CONFIRMATION)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Excluir' })).toBeDisabled();
+
+    loading.resolve({ ok: true, data: MASSAGEM });
+
+    expect(
+      await screen.findByText('Tem certeza que deseja excluir Massagem relaxante?'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Excluir' })).toBeEnabled();
+  });
+
   it('aborta a requisição em andamento quando o diálogo some', async () => {
     mockGet.mockReturnValue(new Promise(() => {}));
     const { unmount } = renderAt(['/servicos/s1/excluir']);
