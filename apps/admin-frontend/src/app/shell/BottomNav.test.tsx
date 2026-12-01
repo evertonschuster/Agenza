@@ -5,6 +5,22 @@ import { MemoryRouter } from 'react-router';
 import { BottomNav } from './BottomNav';
 
 describe('BottomNav', () => {
+  it('oferece categorias no menu Mais e fecha o menu ao navegar', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <BottomNav />
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Mais' }));
+    const categories = screen.getByRole('link', { name: 'Categorias' });
+    expect(categories).toHaveAttribute('href', '/categorias');
+    await user.click(categories);
+
+    expect(screen.queryByRole('link', { name: 'Categorias' })).not.toBeInTheDocument();
+  });
+
   it('shows the four primary destinations directly and marks the active one', () => {
     render(
       <MemoryRouter initialEntries={['/pessoas']}>

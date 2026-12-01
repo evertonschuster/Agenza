@@ -37,6 +37,16 @@ function renderPalette() {
 }
 
 describe('CommandPalette', () => {
+  it('navega para categorias pela busca global', async () => {
+    const user = userEvent.setup();
+    renderPalette();
+
+    await user.type(screen.getByPlaceholderText('Buscar destinos e comandos...'), 'categoria');
+    await user.click(screen.getByRole('option', { name: 'Categorias' }));
+
+    expect(screen.getByTestId('location')).toHaveTextContent('/categorias');
+  });
+
   it('lists the navigation destinations when opened by the shell', () => {
     renderPalette();
 

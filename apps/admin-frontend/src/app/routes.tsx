@@ -91,6 +91,12 @@ export const router = createBrowserRouter([
             ],
           },
           {
+            path: 'categorias',
+            handle: crumb('Categorias'),
+            lazy: () =>
+              import('@/features/categories').then((m) => ({ Component: m.CategoryListPage })),
+          },
+          {
             path: 'tags',
             handle: crumb('Etiquetas'),
             lazy: () => import('@/features/tags').then((m) => ({ Component: m.TagListPage })),

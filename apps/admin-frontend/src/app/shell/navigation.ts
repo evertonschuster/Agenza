@@ -1,5 +1,14 @@
 import type { LucideIcon } from 'lucide-react';
-import { CalendarDays, Home, MessageCircle, Settings, Tag, Users, Wrench } from 'lucide-react';
+import {
+  CalendarDays,
+  Folder,
+  Home,
+  MessageCircle,
+  Settings,
+  Tag,
+  Users,
+  Wrench,
+} from 'lucide-react';
 
 export interface NavDestination {
   label: string;
@@ -14,6 +23,7 @@ export const NAV_DESTINATIONS: NavDestination[] = [
   { label: 'Pessoas', href: '/pessoas', icon: Users, comingSoon: false },
   { label: 'Conversas', href: '/conversas', icon: MessageCircle, comingSoon: true },
   { label: 'Serviços', href: '/servicos', icon: Wrench, comingSoon: false },
+  { label: 'Categorias', href: '/categorias', icon: Folder, comingSoon: false },
   { label: 'Etiquetas', href: '/tags', icon: Tag, comingSoon: false },
   { label: 'Ajustes', href: '/ajustes', icon: Settings, comingSoon: true },
 ];
