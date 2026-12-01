@@ -95,6 +95,18 @@ export const router = createBrowserRouter([
             handle: crumb('Categorias'),
             lazy: () =>
               import('@/features/categories').then((m) => ({ Component: m.CategoryListPage })),
+            children: [
+              {
+                path: 'nova',
+                lazy: () =>
+                  import('@/features/categories').then((m) => ({ Component: m.CategoryFormPage })),
+              },
+              {
+                path: ':id/editar',
+                lazy: () =>
+                  import('@/features/categories').then((m) => ({ Component: m.CategoryFormPage })),
+              },
+            ],
           },
           {
             path: 'tags',
