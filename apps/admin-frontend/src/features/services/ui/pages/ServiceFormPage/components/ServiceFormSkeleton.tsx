@@ -32,11 +32,11 @@ function PreviewSkeleton() {
 }
 
 function ServiceFormSkeleton() {
-  const { basics, attendance, pricing, guidance, returnVisit } = SERVICE_FORM_SECTIONS;
+  const { attendance, pricing, guidance, returnVisit } = SERVICE_FORM_SECTIONS;
 
   return (
     <div aria-busy="true" aria-live="polite" className="space-y-6">
-      <PageSection title={basics.title} hideTitle>
+      <PageSection title="Dados do serviço" hideTitle>
         <div className="grid gap-4 md:grid-cols-2">
           <FieldSkeleton label="w-12" className="md:col-span-2" />
           <FieldSkeleton label="w-20" control="h-16" className="md:col-span-2" />

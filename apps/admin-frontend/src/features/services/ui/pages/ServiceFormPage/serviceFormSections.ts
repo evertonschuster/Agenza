@@ -1,5 +1,4 @@
 export const SERVICE_FORM_SECTIONS = {
-  basics: { title: 'Dados do serviço' },
   attendance: {
     title: 'Atendimento',
     description: 'O que a pessoa vê ao agendar, e o tempo que fica reservado na sua agenda.',
