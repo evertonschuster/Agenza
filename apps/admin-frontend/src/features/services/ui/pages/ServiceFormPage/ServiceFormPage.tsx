@@ -6,12 +6,13 @@ import { ServiceAttendanceSection } from './components/ServiceAttendanceSection'
 import { ServiceBasicsSection } from './components/ServiceBasicsSection';
 import { ServiceFormHeader } from './components/ServiceFormHeader';
 import { ServiceFormSkeleton } from './components/ServiceFormSkeleton';
-import { ServiceStatusDialog } from './components/ServiceStatusDialog';
+import { ActiveStatusChangeDialog } from '@/widgets/active-status-change';
 import { ServiceGuidanceSection } from './components/ServiceGuidanceSection';
 import { ServicePricingSection } from './components/ServicePricingSection';
 import { ServiceReturnSection } from './components/ServiceReturnSection';
 import { useServiceFormPage } from './useServiceFormPage';
 import { ServiceFormStatus } from './useServiceFormPage.types';
+import { SERVICE_STATUS_DIALOG_COPY } from './serviceStatusChange';
 
 export function ServiceFormPage() {
   const {
@@ -50,7 +51,7 @@ export function ServiceFormPage() {
           <PageFormFooter isSaving={isSaving} canSubmit={canSubmit} onCancel={onCancel} />
         </form>
       </FormProvider>
-      {statusChange?.isConfirming && <ServiceStatusDialog statusChange={statusChange} />}
+      <ActiveStatusChangeDialog change={statusChange} copy={SERVICE_STATUS_DIALOG_COPY} />
       <DiscardChangesDialog
         open={leaveGuard.isBlocked}
         onStay={leaveGuard.stay}
