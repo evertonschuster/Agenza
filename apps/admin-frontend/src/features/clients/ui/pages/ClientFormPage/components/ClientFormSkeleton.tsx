@@ -1,7 +1,7 @@
 import { cn } from '@/shared/lib/utils';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { PageSection } from '@/widgets/page-section';
-import { CLIENT_FORM_SECTIONS } from '../clientFormSections';
+import { ADULT_AGE_IN_YEARS } from '@/shared/values/birthDate';
 
 interface FieldSkeletonProps {
   label?: string;
@@ -19,8 +19,6 @@ function FieldSkeleton({ label = 'w-24', control = 'h-8', className }: FieldSkel
 }
 
 function ClientFormSkeleton() {
-  const { guardians, referenceContacts } = CLIENT_FORM_SECTIONS;
-
   return (
     <div aria-busy="true" aria-live="polite" className="space-y-6">
       <PageSection title="Dados da pessoa" hideTitle>
@@ -36,16 +34,16 @@ function ClientFormSkeleton() {
       </PageSection>
 
       <PageSection
-        title={guardians.title}
-        description={guardians.description}
+        title="Responsáveis"
+        description={`Quem responde pela pessoa. Obrigatório para menores de ${ADULT_AGE_IN_YEARS} anos.`}
         action={<Skeleton className="h-7 w-40" />}
       >
         <span className="sr-only">Carregando</span>
       </PageSection>
 
       <PageSection
-        title={referenceContacts.title}
-        description={referenceContacts.description}
+        title="Pessoas de referência"
+        description="Familiares, amigos ou pessoas de apoio. Registrar não dá acesso aos dados nem envia mensagens."
         action={<Skeleton className="h-7 w-56" />}
       >
         <span className="sr-only">Carregando</span>
