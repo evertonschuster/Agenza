@@ -4,6 +4,7 @@ import { FieldError } from '@/shared/form/fields';
 import { Button } from '@/shared/ui/button';
 import { PageSection } from '@/widgets/page-section';
 import { MAX_REFERENCE_CONTACTS } from '../../../../model/client';
+import { CLIENT_FORM_SECTIONS } from '../clientFormSections';
 import { emptyReferenceContact, type ClientFormFieldValues } from '../clientForm';
 import { ClientReferenceContactItem } from './ClientReferenceContactItem';
 
@@ -16,8 +17,8 @@ function ClientReferenceContactsSection() {
 
   return (
     <PageSection
-      title="Pessoas de referência"
-      description="Familiares, amigos ou pessoas de apoio. Registrar não dá acesso aos dados nem envia mensagens."
+      title={CLIENT_FORM_SECTIONS.referenceContacts.title}
+      description={CLIENT_FORM_SECTIONS.referenceContacts.description}
       action={
         <Button
           type="button"
@@ -27,7 +28,7 @@ function ClientReferenceContactsSection() {
           onClick={() => append(emptyReferenceContact())}
         >
           <PlusIcon aria-hidden="true" />
-          Adicionar pessoa de referência
+          {CLIENT_FORM_SECTIONS.referenceContacts.addLabel}
         </Button>
       }
     >

@@ -1116,7 +1116,24 @@ describe('ClientFormPage, editing a person', () => {
       expect(screen.queryByLabelText('Nome completo')).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled();
       expect(screen.queryByRole('button', { name: 'Desativar pessoa' })).not.toBeInTheDocument();
+      expect(document.querySelectorAll('[aria-busy="true"]')).toHaveLength(1);
       expect(mockGet).toHaveBeenCalledWith('c1', expect.any(AbortSignal));
+    });
+
+    it('draws the skeleton with the same sections as the form, titles already in place', async () => {
+      const loading = deferred<unknown>();
+      mockGet.mockReturnValue(loading.promise);
+      renderEditPage();
+
+      for (const title of ['Dados da pessoa', 'Responsáveis', 'Pessoas de referência']) {
+        expect(screen.getByRole('region', { name: title })).toBeInTheDocument();
+      }
+      expect(screen.getByText(/Quem responde pela pessoa/)).toBeVisible();
+      expect(document.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(10);
+
+      loading.resolve({ ok: true, data: EXISTING });
+      await screen.findByLabelText('Nome completo');
+      expect(document.querySelector('[aria-busy="true"]')).toBeNull();
     });
 
     it('fills the same form with what is saved: birth date and CPF as dd/mm/aaaa and masked, contacts included', async () => {

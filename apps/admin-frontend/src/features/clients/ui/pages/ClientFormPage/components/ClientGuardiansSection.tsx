@@ -4,6 +4,7 @@ import { FieldError } from '@/shared/form/fields';
 import { Button } from '@/shared/ui/button';
 import { PageSection } from '@/widgets/page-section';
 import { ADULT_AGE_IN_YEARS } from '@/shared/values/birthDate';
+import { CLIENT_FORM_SECTIONS } from '../clientFormSections';
 import { MAX_GUARDIANS, needsGuardian } from '../../../../model/client';
 import { emptyGuardian, type ClientFormFieldValues } from '../clientForm';
 import { ClientGuardianItem } from './ClientGuardianItem';
@@ -20,8 +21,8 @@ function ClientGuardiansSection() {
 
   return (
     <PageSection
-      title="Responsáveis"
-      description={`Quem responde pela pessoa. Obrigatório para menores de ${ADULT_AGE_IN_YEARS} anos.`}
+      title={CLIENT_FORM_SECTIONS.guardians.title}
+      description={CLIENT_FORM_SECTIONS.guardians.description}
       action={
         <Button
           type="button"
@@ -31,7 +32,7 @@ function ClientGuardiansSection() {
           onClick={() => append(emptyGuardian())}
         >
           <PlusIcon aria-hidden="true" />
-          Adicionar responsável
+          {CLIENT_FORM_SECTIONS.guardians.addLabel}
         </Button>
       }
     >
