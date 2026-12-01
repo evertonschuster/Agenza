@@ -1,9 +1,14 @@
+import { UserCheckIcon, UserXIcon } from 'lucide-react';
 import { ActiveStatusBadge } from '@/shared/ui/active-status-badge';
-import { ActiveStatusChangeButton } from '@/widgets/active-status-change';
+import { ActiveStatusChangeButton, type ActiveStatusActions } from '@/widgets/active-status-change';
 import { PageHeader } from '@/widgets/page-header';
 import { CLIENT_STATUS_LABELS } from '../../../../model/clientStatus';
-import { CLIENT_STATUS_ACTIONS } from '../clientStatusChange';
 import type { ClientFormHeaderProps } from './ClientFormHeader.types';
+
+const CLIENT_STATUS_ACTIONS: ActiveStatusActions = {
+  active: { label: 'Desativar pessoa', icon: UserXIcon },
+  inactive: { label: 'Reativar pessoa', icon: UserCheckIcon },
+};
 
 function ClientFormHeader({ isSaving, statusChange }: ClientFormHeaderProps) {
   if (!statusChange) return <PageHeader />;

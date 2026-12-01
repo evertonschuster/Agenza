@@ -1,9 +1,14 @@
+import { PowerIcon, PowerOffIcon } from 'lucide-react';
 import { ActiveStatusBadge } from '@/shared/ui/active-status-badge';
-import { ActiveStatusChangeButton } from '@/widgets/active-status-change';
+import { ActiveStatusChangeButton, type ActiveStatusActions } from '@/widgets/active-status-change';
 import { PageHeader } from '@/widgets/page-header';
 import { SERVICE_STATUS_LABELS } from '../../../../model/serviceStatus';
-import { SERVICE_STATUS_ACTIONS } from '../serviceStatusChange';
 import type { ServiceFormHeaderProps } from './ServiceFormHeader.types';
+
+const SERVICE_STATUS_ACTIONS: ActiveStatusActions = {
+  active: { label: 'Desativar serviço', icon: PowerOffIcon },
+  inactive: { label: 'Reativar serviço', icon: PowerIcon },
+};
 
 function ServiceFormHeader({ isSaving, serviceCode, statusChange }: ServiceFormHeaderProps) {
   if (!statusChange) return <PageHeader />;

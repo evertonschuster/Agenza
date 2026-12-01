@@ -1,13 +1,5 @@
 import { PowerIcon, PowerOffIcon } from 'lucide-react';
-import type {
-  ActiveStatusActions,
-  ActiveStatusDialogCopyByStatus,
-} from '@/widgets/active-status-change';
-
-export const SERVICE_STATUS_ACTIONS: ActiveStatusActions = {
-  active: { label: 'Desativar serviço', icon: PowerOffIcon },
-  inactive: { label: 'Reativar serviço', icon: PowerIcon },
-};
+import type { ActiveStatusDialogCopyByStatus } from '@/widgets/active-status-change';
 
 export const SERVICE_STATUS_DIALOG_COPY: ActiveStatusDialogCopyByStatus = {
   active: (name) => ({

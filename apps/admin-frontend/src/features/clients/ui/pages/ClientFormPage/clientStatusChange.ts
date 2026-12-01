@@ -1,13 +1,5 @@
 import { UserCheckIcon, UserXIcon } from 'lucide-react';
-import type {
-  ActiveStatusActions,
-  ActiveStatusDialogCopyByStatus,
-} from '@/widgets/active-status-change';
-
-export const CLIENT_STATUS_ACTIONS: ActiveStatusActions = {
-  active: { label: 'Desativar pessoa', icon: UserXIcon },
-  inactive: { label: 'Reativar pessoa', icon: UserCheckIcon },
-};
+import type { ActiveStatusDialogCopyByStatus } from '@/widgets/active-status-change';
 
 export const CLIENT_STATUS_DIALOG_COPY: ActiveStatusDialogCopyByStatus = {
   active: (name) => ({
