@@ -3,14 +3,13 @@ import { CheckboxField, UnitField } from '@/shared/form/fields';
 import { PageSection } from '@/widgets/page-section';
 import { SERVICE_RETURN_MAX_DAYS, SERVICE_RETURN_MIN_DAYS } from '../../../../model/service';
 import type { ServiceFormFieldValues } from '../serviceForm';
-import { SERVICE_FORM_SECTIONS } from '../serviceFormSections';
 
 function ServiceReturnSection() {
   const { control } = useFormContext<ServiceFormFieldValues>();
   const hasReturn = useWatch({ control, name: 'hasReturn' });
 
   return (
-    <PageSection title={SERVICE_FORM_SECTIONS.returnVisit.title}>
+    <PageSection title="Retorno">
       <div className="space-y-4">
         <CheckboxField<ServiceFormFieldValues>
           name="hasReturn"

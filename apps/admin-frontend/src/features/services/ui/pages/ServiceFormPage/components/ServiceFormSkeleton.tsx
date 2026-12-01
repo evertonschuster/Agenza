@@ -1,7 +1,6 @@
 import { cn } from '@/shared/lib/utils';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { PageSection } from '@/widgets/page-section';
-import { SERVICE_FORM_SECTIONS } from '../serviceFormSections';
 
 interface FieldSkeletonProps {
   readonly label?: string;
@@ -32,8 +31,6 @@ function PreviewSkeleton() {
 }
 
 function ServiceFormSkeleton() {
-  const { attendance, pricing, guidance, returnVisit } = SERVICE_FORM_SECTIONS;
-
   return (
     <div aria-busy="true" aria-live="polite" className="space-y-6">
       <PageSection title="Dados do serviço" hideTitle>
@@ -45,7 +42,10 @@ function ServiceFormSkeleton() {
         </div>
       </PageSection>
 
-      <PageSection title={attendance.title} description={attendance.description}>
+      <PageSection
+        title="Atendimento"
+        description="O que a pessoa vê ao agendar, e o tempo que fica reservado na sua agenda."
+      >
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Skeleton className="h-4 w-28" />
@@ -67,7 +67,7 @@ function ServiceFormSkeleton() {
         </div>
       </PageSection>
 
-      <PageSection title={pricing.title}>
+      <PageSection title="Preço">
         <div className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <FieldSkeleton label="w-12" />
@@ -77,14 +77,17 @@ function ServiceFormSkeleton() {
         </div>
       </PageSection>
 
-      <PageSection title={guidance.title} description={guidance.description}>
+      <PageSection
+        title="Orientações para a pessoa"
+        description="Texto simples, para a pessoa ler antes e depois do atendimento."
+      >
         <div className="space-y-4">
           <FieldSkeleton label="w-36" control="h-16" />
           <FieldSkeleton label="w-36" control="h-16" />
         </div>
       </PageSection>
 
-      <PageSection title={returnVisit.title}>
+      <PageSection title="Retorno">
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Skeleton className="h-4 w-16" />
