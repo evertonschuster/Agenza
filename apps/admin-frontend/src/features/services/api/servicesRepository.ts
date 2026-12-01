@@ -37,4 +37,16 @@ function reactivate(id: string): Promise<ApiResult<Service>> {
   return servicesApi.post('/api/v{version}/services/{id}/reactivate', { path: { id } });
 }
 
-export const servicesRepository = { list, get, create, update, deactivate, reactivate };
+function deleteService(id: string): Promise<ApiResult<void>> {
+  return servicesApi.del('/api/v{version}/services/{id}', { path: { id } });
+}
+
+export const servicesRepository = {
+  list,
+  get,
+  create,
+  update,
+  deactivate,
+  reactivate,
+  delete: deleteService,
+};

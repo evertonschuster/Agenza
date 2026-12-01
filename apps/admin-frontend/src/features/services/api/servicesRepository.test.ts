@@ -2,14 +2,15 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ServiceInput } from '../model/service';
 import { servicesRepository } from './servicesRepository';
 
-const { mockGet, mockPost, mockPut } = vi.hoisted(() => ({
+const { mockGet, mockPost, mockPut, mockDel } = vi.hoisted(() => ({
   mockGet: vi.fn(),
   mockPost: vi.fn(),
   mockPut: vi.fn(),
+  mockDel: vi.fn(),
 }));
 
 vi.mock('@/shared/api/servicesApi', () => ({
-  servicesApi: { get: mockGet, post: mockPost, put: mockPut },
+  servicesApi: { get: mockGet, post: mockPost, put: mockPut, del: mockDel },
 }));
 
 const INPUT: ServiceInput = {
@@ -171,5 +172,22 @@ describe('servicesRepository.deactivate e reactivate', () => {
     mockPost.mockResolvedValue({ ok: false, error });
 
     await expect(servicesRepository.deactivate('s1')).resolves.toEqual({ ok: false, error });
+  });
+});
+
+describe('servicesRepository.delete', () => {
+  it('exclui o serviço pelo DELETE /services/{id}, sem corpo', async () => {
+    mockDel.mockResolvedValue({ ok: true, data: undefined });
+
+    await expect(servicesRepository.delete('s1')).resolves.toEqual({ ok: true, data: undefined });
+
+    expect(mockDel).toHaveBeenCalledWith('/api/v{version}/services/{id}', { path: { id: 's1' } });
+  });
+
+  it('devolve a recusa da exclusão ao pé da letra, sem lançar', async () => {
+    const error = { status: 409, code: 'Service.HasAppointments', title: 'Tem agendamentos.' };
+    mockDel.mockResolvedValue({ ok: false, error });
+
+    await expect(servicesRepository.delete('s1')).resolves.toEqual({ ok: false, error });
   });
 });

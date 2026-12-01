@@ -78,9 +78,18 @@ export const router = createBrowserRouter([
             handle: crumb('Serviços'),
             children: [
               {
-                index: true,
                 lazy: () =>
                   import('@/features/services').then((m) => ({ Component: m.ServiceListPage })),
+                children: [
+                  { index: true, element: null },
+                  {
+                    path: ':id/excluir',
+                    lazy: () =>
+                      import('@/features/services').then((m) => ({
+                        Component: m.ServiceDeletePage,
+                      })),
+                  },
+                ],
               },
               {
                 path: 'novo',
@@ -93,6 +102,31 @@ export const router = createBrowserRouter([
                 handle: crumb('Editar serviço'),
                 lazy: () =>
                   import('@/features/services').then((m) => ({ Component: m.ServiceFormPage })),
+              },
+            ],
+          },
+          {
+            path: 'categorias',
+            handle: crumb('Categorias'),
+            lazy: () =>
+              import('@/features/categories').then((m) => ({ Component: m.CategoryListPage })),
+            children: [
+              {
+                path: 'nova',
+                lazy: () =>
+                  import('@/features/categories').then((m) => ({ Component: m.CategoryFormPage })),
+              },
+              {
+                path: ':id/editar',
+                lazy: () =>
+                  import('@/features/categories').then((m) => ({ Component: m.CategoryFormPage })),
+              },
+              {
+                path: ':id/excluir',
+                lazy: () =>
+                  import('@/features/categories').then((m) => ({
+                    Component: m.CategoryDeletePage,
+                  })),
               },
             ],
           },

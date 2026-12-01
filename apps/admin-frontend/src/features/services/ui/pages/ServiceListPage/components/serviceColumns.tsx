@@ -1,8 +1,8 @@
-import { PencilIcon } from 'lucide-react';
+import { PencilIcon, Trash2Icon } from 'lucide-react';
 import { Link } from 'react-router';
 import { TagBadge } from '@/features/tags';
 import { formatCurrency } from '@/shared/format/currency';
-import { editServicePath } from '@/shared/routes/servicePaths';
+import { deleteServicePath, editServicePath } from '@/shared/routes/servicePaths';
 import { ActionLink } from '@/shared/ui/action-link';
 import { ActiveStatusBadge } from '@/shared/ui/active-status-badge';
 import { OptionalText } from '@/shared/ui/optional-text';
@@ -93,15 +93,29 @@ export function serviceColumns(): ListSectionColumn<Service>[] {
       key: 'actions',
       header: 'Ações',
       align: 'end',
-      skeleton: <Skeleton className="size-7" />,
+      skeleton: (
+        <div className="flex items-center gap-1">
+          <Skeleton className="size-7" />
+          <Skeleton className="size-7" />
+        </div>
+      ),
       cell: (service) => (
-        <ActionLink
-          to={editServicePath(service.id)}
-          icon={PencilIcon}
-          variant="ghost"
-          size="icon-sm"
-          aria-label={`Editar ${service.name}`}
-        />
+        <div className="flex items-center gap-1">
+          <ActionLink
+            to={editServicePath(service.id)}
+            icon={PencilIcon}
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Editar ${service.name}`}
+          />
+          <ActionLink
+            to={deleteServicePath(service.id)}
+            icon={Trash2Icon}
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Excluir ${service.name}`}
+          />
+        </div>
       ),
     },
   ];
