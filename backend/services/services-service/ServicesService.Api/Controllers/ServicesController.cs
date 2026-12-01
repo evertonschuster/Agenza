@@ -6,6 +6,7 @@ using ServicesService.Application.Services;
 using ServicesService.Application.Services.CreateService;
 using ServicesService.Application.Services.DeactivateService;
 using ServicesService.Application.Services.DeleteService;
+using ServicesService.Application.Services.GetServiceById;
 using ServicesService.Application.Services.ListServices;
 using ServicesService.Application.Services.ReactivateService;
 using ServicesService.Application.Services.UpdateService;
@@ -41,6 +42,16 @@ public class ServicesController : AgenzaControllerBase
     {
         var result = await _dispatcher.Send(command, cancellationToken);
         return result.ToActionResult(this, service => Created($"/api/v1/services/{service.Id}", service));
+    }
+
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType<ApiResponse<ServiceResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await _dispatcher.Query(new GetServiceByIdQuery(id), cancellationToken);
+        return result.ToActionResult(this, service => Ok(service));
     }
 
     [HttpPut("{id:guid}")]
