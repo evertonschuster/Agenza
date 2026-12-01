@@ -1,12 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ApiResult } from '@/shared/api/servicesFacade';
 import type { ActiveStatus } from '@/shared/ui/active-status-badge';
-import type { ConfirmDialogProps } from '@/widgets/confirm-dialog';
-
-interface ConfirmDialogCopy {
-  confirmation: ConfirmDialogProps<unknown>['confirmation'];
-  success: NonNullable<ConfirmDialogProps<unknown>['success']>;
-}
 
 interface ActiveStatusChange<T> {
   name: string;
@@ -32,10 +26,15 @@ interface ActiveStatusAction {
   icon: LucideIcon;
 }
 
-type ActiveStatusActions = Readonly<Record<ActiveStatus, ActiveStatusAction>>;
+type ActiveStatusActions = Partial<Record<ActiveStatus, Partial<ActiveStatusAction>>>;
 
-interface ActiveStatusDialogCopy extends ConfirmDialogCopy {
-  blockedTitle: string;
+interface ActiveStatusDialogCopy {
+  title: string;
+  description: string;
+  success: { title: string; description: string };
+  icon?: LucideIcon;
+  confirmLabel?: string;
+  blockedTitle?: string;
 }
 
 type ActiveStatusDialogCopyByStatus = Readonly<
@@ -44,7 +43,7 @@ type ActiveStatusDialogCopyByStatus = Readonly<
 
 interface ActiveStatusChangeButtonProps {
   change: Pick<ActiveStatusChange<unknown>, 'status' | 'onOpen'>;
-  actions: ActiveStatusActions;
+  actions?: ActiveStatusActions;
   disabled?: boolean;
 }
 

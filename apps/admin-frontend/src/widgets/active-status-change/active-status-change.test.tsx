@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { PowerIcon, PowerOffIcon } from 'lucide-react';
+import { StarIcon } from 'lucide-react';
 import type { ApiResult } from '@/shared/api/servicesFacade';
 import type { ActiveStatus } from '@/shared/ui/active-status-badge';
 import { toast } from '@/shared/ui/toast';
@@ -19,32 +19,31 @@ interface Thing {
 }
 
 const ACTIONS: ActiveStatusActions = {
-  active: { label: 'Desativar coisa', icon: PowerOffIcon },
-  inactive: { label: 'Reativar coisa', icon: PowerIcon },
+  active: { label: 'Desativar coisa' },
+  inactive: { label: 'Reativar coisa' },
 };
 
 const COPY: ActiveStatusDialogCopyByStatus = {
   active: (name) => ({
-    confirmation: {
-      title: 'Desativar coisa?',
-      description: `${name} deixa de aparecer.`,
-      icon: PowerOffIcon,
-      confirmLabel: 'Desativar',
-    },
-    blockedTitle: 'Não é possível desativar',
+    title: 'Desativar coisa?',
+    description: `${name} deixa de aparecer.`,
     success: { title: 'Coisa desativada', description: `A coisa ${name} foi desativada.` },
   }),
   inactive: (name) => ({
-    confirmation: {
-      title: 'Reativar coisa?',
-      description: `${name} volta a aparecer.`,
-      icon: PowerIcon,
-      confirmLabel: 'Reativar',
-      confirmVariant: 'default',
-    },
-    blockedTitle: 'Não é possível reativar',
+    title: 'Reativar coisa?',
+    description: `${name} volta a aparecer.`,
     success: { title: 'Coisa reativada', description: `A coisa ${name} foi reativada.` },
   }),
+};
+
+const CUSTOM_COPY: ActiveStatusDialogCopyByStatus = {
+  active: (name) => ({
+    ...COPY.active(name),
+    icon: StarIcon,
+    confirmLabel: 'Sim, desativar',
+    blockedTitle: 'Não dá para desativar agora',
+  }),
+  inactive: (name) => COPY.inactive(name),
 };
 
 const { mockDeactivate, mockReactivate, mockChanged } = vi.hoisted(() => ({
@@ -57,9 +56,17 @@ interface HarnessProps {
   status?: ActiveStatus | undefined;
   id?: string | undefined;
   isSaving?: boolean;
+  actions?: ActiveStatusActions | undefined;
+  copy?: ActiveStatusDialogCopyByStatus;
 }
 
-function Harness({ status = 'active', id = 't1', isSaving = false }: Readonly<HarnessProps>) {
+function Harness({
+  status = 'active',
+  id = 't1',
+  isSaving = false,
+  actions = ACTIONS,
+  copy = COPY,
+}: Readonly<HarnessProps>) {
   const change = useActiveStatusChange<Thing>({
     id,
     name: 'Alfa',
@@ -71,8 +78,8 @@ function Harness({ status = 'active', id = 't1', isSaving = false }: Readonly<Ha
 
   return (
     <>
-      {change && <ActiveStatusChangeButton change={change} actions={ACTIONS} disabled={isSaving} />}
-      <ActiveStatusChangeDialog change={change} copy={COPY} />
+      {change && <ActiveStatusChangeButton change={change} actions={actions} disabled={isSaving} />}
+      <ActiveStatusChangeDialog change={change} copy={copy} />
     </>
   );
 }
@@ -113,6 +120,37 @@ describe('ActiveStatusChangeButton e ActiveStatusChangeDialog', () => {
 
     rerender(<Harness status="inactive" isSaving />);
     expect(screen.getByRole('button', { name: 'Reativar coisa' })).toBeDisabled();
+  });
+
+  it('usa Desativar e Reativar quando nenhuma ação é passada', () => {
+    const { rerender } = render(<Harness status="active" actions={{}} />);
+    expect(screen.getByRole('button', { name: 'Desativar' })).toBeInTheDocument();
+
+    rerender(<Harness status="inactive" actions={{}} />);
+    expect(screen.getByRole('button', { name: 'Reativar' })).toBeInTheDocument();
+  });
+
+  it('usa os textos padrão do diálogo e só troca o que a entidade personaliza', async () => {
+    const user = userEvent.setup();
+    mockDeactivate.mockResolvedValue({
+      ok: false,
+      error: { status: 409, code: 'Thing.Blocked', title: 'Motivo.' },
+    });
+    render(<Harness status="active" copy={CUSTOM_COPY} />);
+
+    await user.click(screen.getByRole('button', { name: 'Desativar coisa' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('heading', { name: 'Desativar coisa?' })).toBeInTheDocument();
+    const confirm = within(dialog).getByRole('button', { name: 'Sim, desativar' });
+    expect(confirm).toHaveAttribute('data-variant', 'destructive');
+
+    await user.click(confirm);
+
+    expect(
+      await within(await screen.findByRole('dialog')).findByRole('heading', {
+        name: 'Não dá para desativar agora',
+      }),
+    ).toBeInTheDocument();
   });
 
   it('não desenha o diálogo antes de o botão ser clicado', () => {
