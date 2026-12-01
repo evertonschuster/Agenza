@@ -2,9 +2,11 @@ import { useEffect, useEffectEvent, useRef, useState, type SubmitEvent } from 'r
 import { useForm } from 'react-hook-form';
 import type { ApiResult } from '@/shared/api/servicesFacade';
 import { useSearchParamsState } from '@/shared/hooks/useSearchParamsState';
+import { useTopic } from '@/shared/pubsub/useTopic';
 import { ListSectionStatus } from '@/widgets/list-section';
 import { categoriesRepository } from '../../../api/categoriesRepository';
 import type { Category } from '../../../model/category';
+import { categoryCreated, categoryDeleted, categoryUpdated } from '../../../model/categoryEvents';
 import {
   INITIAL_CATEGORY_LIST_FILTERS,
   type CategoryListFilters,
@@ -16,6 +18,7 @@ export function useCategoryListPage(): UseCategoryListPageResult {
   const filterForm = useForm<CategoryListFilters>({ defaultValues: filters });
   const [result, setResult] = useState<ApiResult<Category[]> | null>(null);
   const inFlight = useRef<AbortController | null>(null);
+  const requested = useRef(filters);
 
   function send(query: CategoryListFilters) {
     inFlight.current?.abort();
@@ -35,6 +38,7 @@ export function useCategoryListPage(): UseCategoryListPageResult {
   }, []);
 
   function request(query: CategoryListFilters) {
+    requested.current = query;
     setFilters(query);
     setResult(null);
     send(query);
@@ -55,6 +59,14 @@ export function useCategoryListPage(): UseCategoryListPageResult {
   function onRetry() {
     request(filters);
   }
+
+  function refetch() {
+    send(requested.current);
+  }
+
+  useTopic(categoryCreated, refetch);
+  useTopic(categoryUpdated, refetch);
+  useTopic(categoryDeleted, refetch);
 
   const list =
     result === null

@@ -60,21 +60,31 @@ describe('CategoryListPage', () => {
     mockList.mockResolvedValue(success());
   });
 
-  it('lista somente o nome das categorias, sem ações de fases futuras nem paginação', async () => {
+  it('lista o nome e oferece cadastro e edição de categorias', async () => {
     render(pageAt());
 
     expect(await screen.findByRole('table', { name: 'Categorias' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Categorias' })).toBeInTheDocument();
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
       'Nome',
+      'Ações',
     ]);
     expect(screen.getByText('Fisioterapia')).toBeInTheDocument();
     expect(screen.getByText('Massoterapia')).toBeInTheDocument();
     expect(mockList).toHaveBeenCalledExactlyOnceWith({ search: '' }, expect.any(AbortSignal));
-    expect(
-      screen.queryByRole('link', { name: /Nova categoria|Editar|Excluir/ }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Nova categoria' })).toHaveAttribute(
+      'href',
+      '/categorias/nova',
+    );
+    expect(screen.getByRole('link', { name: 'Editar Fisioterapia' })).toHaveAttribute(
+      'href',
+      '/categorias/c1/editar',
+    );
     expect(screen.queryByRole('navigation', { name: 'Paginação' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Excluir Fisioterapia' })).toHaveAttribute(
+      'href',
+      '/categorias/c1/excluir',
+    );
   });
 
   it('mostra o carregamento até receber a primeira resposta', async () => {
@@ -94,12 +104,14 @@ describe('CategoryListPage', () => {
     expect(container.querySelector('[aria-busy="true"]')).not.toBeInTheDocument();
   });
 
-  it('distingue o catálogo vazio de uma falha e não oferece cadastro ainda indisponível', async () => {
+  it('distingue o catálogo vazio de uma falha e orienta o primeiro cadastro', async () => {
     mockList.mockResolvedValue(success([]));
     render(pageAt());
 
     expect(await screen.findByText('Nenhuma categoria ainda')).toBeInTheDocument();
-    expect(screen.getByText('As categorias cadastradas aparecerão aqui.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Use o botão Nova categoria para cadastrar a primeira.'),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
