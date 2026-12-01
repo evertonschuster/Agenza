@@ -4,9 +4,9 @@ import { PageSection } from '@/widgets/page-section';
 import { ADULT_AGE_IN_YEARS } from '@/shared/values/birthDate';
 
 interface FieldSkeletonProps {
-  label?: string;
-  control?: string;
-  className?: string;
+  readonly label?: string;
+  readonly control?: string;
+  readonly className?: string;
 }
 
 function FieldSkeleton({ label = 'w-24', control = 'h-8', className }: FieldSkeletonProps) {
