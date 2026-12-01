@@ -106,6 +106,13 @@ export const router = createBrowserRouter([
                 lazy: () =>
                   import('@/features/categories').then((m) => ({ Component: m.CategoryFormPage })),
               },
+              {
+                path: ':id/excluir',
+                lazy: () =>
+                  import('@/features/categories').then((m) => ({
+                    Component: m.CategoryDeletePage,
+                  })),
+              },
             ],
           },
           {

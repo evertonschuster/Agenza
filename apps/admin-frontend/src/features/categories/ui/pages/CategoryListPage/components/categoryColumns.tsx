@@ -2,6 +2,7 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import type { ListSectionColumn } from '@/widgets/list-section';
 import type { Category } from '../../../../model/category';
 import { CategoryEditLink } from './CategoryEditLink';
+import { CategoryDeleteLink } from './CategoryDeleteLink';
 
 export function categoryColumns(): ListSectionColumn<Category>[] {
   return [
@@ -15,8 +16,18 @@ export function categoryColumns(): ListSectionColumn<Category>[] {
       key: 'actions',
       header: 'Ações',
       align: 'end',
-      skeleton: <Skeleton className="size-7" />,
-      cell: (category) => <CategoryEditLink category={category} />,
+      skeleton: (
+        <div className="flex items-center gap-1">
+          <Skeleton className="size-7" />
+          <Skeleton className="size-7" />
+        </div>
+      ),
+      cell: (category) => (
+        <div className="flex items-center gap-1">
+          <CategoryEditLink category={category} />
+          <CategoryDeleteLink category={category} />
+        </div>
+      ),
     },
   ];
 }
