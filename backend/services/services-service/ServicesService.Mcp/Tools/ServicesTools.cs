@@ -88,7 +88,7 @@ public sealed class ServicesTools(IDispatcher dispatcher)
         "Na modalidade, informe attendsInPerson e attendsOnline; ao menos um deve ser verdadeiro. " +
         "A descrição é opcional e tem até 500 caracteres. Omita os dados opcionais que não tiver, sem inventar valores. " +
         "Para etiquetas, use os IDs de list_tags, sem repetição. A categoria é opcional: use somente um ID conhecido; " +
-        "ainda não há consulta de categorias por esta conexão. " +
+        "use list_categories para obter o ID. " +
         "Um nome já cadastrado na empresa, inclusive em serviço inativo, retorna conflito; a comparação ignora maiúsculas, " +
         "minúsculas e espaços nas extremidades. Categoria ou etiqueta não encontrada recusa a criação. " +
         "Esta ferramenta não é idempotente: não repita automaticamente a chamada após timeout ou perda da resposta. " +
@@ -119,7 +119,7 @@ public sealed class ServicesTools(IDispatcher dispatcher)
         "preparo e intervalo omitidos ou null voltam a zero; orientações omitidas ou null são removidas; " +
         "retorno sugerido omitido ou null é removido. No objeto pricing, desconto máximo omitido ou null volta a zero. " +
         "A exceção é tagIds: omitido ou null preserva as etiquetas atuais; [] remove todas; uma lista substitui todas pelas informadas. " +
-        "Use os IDs de list_tags, sem repetição. A categoria deve ter um ID conhecido; ainda não há consulta de categorias por esta conexão. " +
+        "Use os IDs de list_tags, sem repetição. A categoria deve ter um ID conhecido; use list_categories para obter o ID. " +
         "Aplicam-se os mesmos limites da criação: nome até 80 caracteres, descrição até 500, duração mínima de 1 minuto, " +
         "mínima <= padrão <= máxima e duração máxima somada ao preparo e ao intervalo até 1440 minutos. " +
         "Ao menos uma modalidade deve ser verdadeira. Categoria ou etiqueta não encontrada recusa a edição; " +
