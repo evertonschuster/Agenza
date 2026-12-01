@@ -1,13 +1,8 @@
 import { ActiveStatusBadge } from '@/shared/ui/active-status-badge';
-import { ActiveStatusChangeButton, type ActiveStatusActions } from '@/widgets/active-status-change';
+import { ActiveStatusChangeButton } from '@/widgets/active-status-change';
 import { PageHeader } from '@/widgets/page-header';
 import { SERVICE_STATUS_LABELS } from '../../../../model/serviceStatus';
 import type { ServiceFormHeaderProps } from './ServiceFormHeader.types';
-
-const SERVICE_STATUS_ACTIONS: ActiveStatusActions = {
-  active: { label: 'Desativar serviço' },
-  inactive: { label: 'Reativar serviço' },
-};
 
 function ServiceFormHeader({ isSaving, serviceCode, statusChange }: ServiceFormHeaderProps) {
   if (!statusChange) return <PageHeader />;
@@ -24,13 +19,7 @@ function ServiceFormHeader({ isSaving, serviceCode, statusChange }: ServiceFormH
           <ActiveStatusBadge status={statusChange.status} labels={SERVICE_STATUS_LABELS} />
         </>
       }
-      actions={
-        <ActiveStatusChangeButton
-          change={statusChange}
-          actions={SERVICE_STATUS_ACTIONS}
-          disabled={isSaving}
-        />
-      }
+      actions={<ActiveStatusChangeButton change={statusChange} disabled={isSaving} />}
     />
   );
 }

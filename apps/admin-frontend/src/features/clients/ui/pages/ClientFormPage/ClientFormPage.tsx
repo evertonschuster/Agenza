@@ -6,10 +6,17 @@ import { ClientFormSkeleton } from './components/ClientFormSkeleton';
 import { ClientGuardiansSection } from './components/ClientGuardiansSection';
 import { ClientPersonSection } from './components/ClientPersonSection';
 import { ClientReferenceContactsSection } from './components/ClientReferenceContactsSection';
-import { ActiveStatusChangeDialog } from '@/widgets/active-status-change';
+import {
+  ActiveStatusChangeDialog,
+  type ActiveStatusDialogOverrides,
+} from '@/widgets/active-status-change';
 import { useClientFormPage } from './useClientFormPage';
 import { ClientFormStatus } from './useClientFormPage.types';
-import { CLIENT_STATUS_DIALOG_COPY } from './clientStatusChange';
+
+const STATUS_DIALOG_OVERRIDES: ActiveStatusDialogOverrides = {
+  active: (name) => ({ successDescription: `O cadastro de ${name} foi desativado.` }),
+  inactive: (name) => ({ successDescription: `O cadastro de ${name} foi reativado.` }),
+};
 
 export function ClientFormPage() {
   const { status, methods, isSaving, canSubmit, statusChange, onSubmit, onCancel } =
@@ -33,7 +40,7 @@ export function ClientFormPage() {
           <PageFormFooter isSaving={isSaving} canSubmit={canSubmit} onCancel={onCancel} />
         </form>
       </FormProvider>
-      <ActiveStatusChangeDialog change={statusChange} copy={CLIENT_STATUS_DIALOG_COPY} />
+      <ActiveStatusChangeDialog change={statusChange} overrides={STATUS_DIALOG_OVERRIDES} />
     </div>
   );
 }

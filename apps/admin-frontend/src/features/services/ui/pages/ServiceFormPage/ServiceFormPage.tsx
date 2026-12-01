@@ -12,7 +12,6 @@ import { ServicePricingSection } from './components/ServicePricingSection';
 import { ServiceReturnSection } from './components/ServiceReturnSection';
 import { useServiceFormPage } from './useServiceFormPage';
 import { ServiceFormStatus } from './useServiceFormPage.types';
-import { SERVICE_STATUS_DIALOG_COPY } from './serviceStatusChange';
 
 export function ServiceFormPage() {
   const {
@@ -51,7 +50,7 @@ export function ServiceFormPage() {
           <PageFormFooter isSaving={isSaving} canSubmit={canSubmit} onCancel={onCancel} />
         </form>
       </FormProvider>
-      <ActiveStatusChangeDialog change={statusChange} copy={SERVICE_STATUS_DIALOG_COPY} />
+      <ActiveStatusChangeDialog change={statusChange} />
       <DiscardChangesDialog
         open={leaveGuard.isBlocked}
         onStay={leaveGuard.stay}

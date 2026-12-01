@@ -2,8 +2,15 @@ import type { LucideIcon } from 'lucide-react';
 import type { ApiResult } from '@/shared/api/servicesFacade';
 import type { ActiveStatus } from '@/shared/ui/active-status-badge';
 
+interface ActiveStatusSubject {
+  noun: string;
+  nounPlural: string;
+  gender: 'masculine' | 'feminine';
+}
+
 interface ActiveStatusChange<T> {
   name: string;
+  subject: ActiveStatusSubject;
   status: ActiveStatus;
   isConfirming: boolean;
   onOpen: () => void;
@@ -15,6 +22,7 @@ interface ActiveStatusChange<T> {
 interface UseActiveStatusChangeOptions<T> {
   id: string | undefined;
   name: string;
+  subject: ActiveStatusSubject;
   status: ActiveStatus | undefined;
   deactivate: (id: string) => Promise<ApiResult<T>>;
   reactivate: (id: string) => Promise<ApiResult<T>>;
@@ -31,25 +39,26 @@ type ActiveStatusActions = Partial<Record<ActiveStatus, Partial<ActiveStatusActi
 interface ActiveStatusDialogCopy {
   title: string;
   description: string;
-  success: { title: string; description: string };
-  icon?: LucideIcon;
-  confirmLabel?: string;
-  blockedTitle?: string;
+  icon: LucideIcon;
+  confirmLabel: string;
+  blockedTitle: string;
+  successTitle: string;
+  successDescription: string;
 }
 
-type ActiveStatusDialogCopyByStatus = Readonly<
-  Record<ActiveStatus, (name: string) => ActiveStatusDialogCopy>
+type ActiveStatusDialogOverrides = Partial<
+  Record<ActiveStatus, (name: string) => Partial<ActiveStatusDialogCopy>>
 >;
 
 interface ActiveStatusChangeButtonProps {
-  change: Pick<ActiveStatusChange<unknown>, 'status' | 'onOpen'>;
+  change: Pick<ActiveStatusChange<unknown>, 'status' | 'subject' | 'onOpen'>;
   actions?: ActiveStatusActions;
   disabled?: boolean;
 }
 
 interface ActiveStatusChangeDialogProps<T> {
   change: ActiveStatusChange<T> | undefined;
-  copy: ActiveStatusDialogCopyByStatus;
+  overrides?: ActiveStatusDialogOverrides;
 }
 
 export type {
@@ -59,6 +68,7 @@ export type {
   ActiveStatusChangeButtonProps,
   ActiveStatusChangeDialogProps,
   ActiveStatusDialogCopy,
-  ActiveStatusDialogCopyByStatus,
+  ActiveStatusDialogOverrides,
+  ActiveStatusSubject,
   UseActiveStatusChangeOptions,
 };

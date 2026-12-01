@@ -10,7 +10,8 @@ import {
   ActiveStatusChangeDialog,
   useActiveStatusChange,
   type ActiveStatusActions,
-  type ActiveStatusDialogCopyByStatus,
+  type ActiveStatusDialogOverrides,
+  type ActiveStatusSubject,
 } from '.';
 
 interface Thing {
@@ -18,33 +19,8 @@ interface Thing {
   status: ActiveStatus;
 }
 
-const ACTIONS: ActiveStatusActions = {
-  active: { label: 'Desativar coisa' },
-  inactive: { label: 'Reativar coisa' },
-};
-
-const COPY: ActiveStatusDialogCopyByStatus = {
-  active: (name) => ({
-    title: 'Desativar coisa?',
-    description: `${name} deixa de aparecer.`,
-    success: { title: 'Coisa desativada', description: `A coisa ${name} foi desativada.` },
-  }),
-  inactive: (name) => ({
-    title: 'Reativar coisa?',
-    description: `${name} volta a aparecer.`,
-    success: { title: 'Coisa reativada', description: `A coisa ${name} foi reativada.` },
-  }),
-};
-
-const CUSTOM_COPY: ActiveStatusDialogCopyByStatus = {
-  active: (name) => ({
-    ...COPY.active(name),
-    icon: StarIcon,
-    confirmLabel: 'Sim, desativar',
-    blockedTitle: 'Não dá para desativar agora',
-  }),
-  inactive: (name) => COPY.inactive(name),
-};
+const FEMININE: ActiveStatusSubject = { noun: 'coisa', nounPlural: 'coisas', gender: 'feminine' };
+const MASCULINE: ActiveStatusSubject = { noun: 'item', nounPlural: 'itens', gender: 'masculine' };
 
 const { mockDeactivate, mockReactivate, mockChanged } = vi.hoisted(() => ({
   mockDeactivate: vi.fn(),
@@ -55,21 +31,24 @@ const { mockDeactivate, mockReactivate, mockChanged } = vi.hoisted(() => ({
 interface HarnessProps {
   status?: ActiveStatus | undefined;
   id?: string | undefined;
+  subject?: ActiveStatusSubject;
   isSaving?: boolean;
-  actions?: ActiveStatusActions | undefined;
-  copy?: ActiveStatusDialogCopyByStatus;
+  actions?: ActiveStatusActions;
+  overrides?: ActiveStatusDialogOverrides;
 }
 
 function Harness({
   status = 'active',
   id = 't1',
+  subject = FEMININE,
   isSaving = false,
-  actions = ACTIONS,
-  copy = COPY,
+  actions,
+  overrides,
 }: Readonly<HarnessProps>) {
   const change = useActiveStatusChange<Thing>({
     id,
     name: 'Alfa',
+    subject,
     status,
     deactivate: mockDeactivate,
     reactivate: mockReactivate,
@@ -78,8 +57,14 @@ function Harness({
 
   return (
     <>
-      {change && <ActiveStatusChangeButton change={change} actions={actions} disabled={isSaving} />}
-      <ActiveStatusChangeDialog change={change} copy={copy} />
+      {change && (
+        <ActiveStatusChangeButton
+          change={change}
+          disabled={isSaving}
+          {...(actions && { actions })}
+        />
+      )}
+      <ActiveStatusChangeDialog change={change} {...(overrides && { overrides })} />
     </>
   );
 }
@@ -91,6 +76,7 @@ function done(thing: Thing): ApiResult<Thing> {
 describe('useActiveStatusChange', () => {
   const options = {
     name: 'Alfa',
+    subject: FEMININE,
     deactivate: mockDeactivate,
     reactivate: mockReactivate,
     onChanged: mockChanged,
@@ -114,7 +100,7 @@ describe('ActiveStatusChangeButton e ActiveStatusChangeDialog', () => {
     vi.clearAllMocks();
   });
 
-  it('mostra a ação da situação atual e fica desabilitado quando pedido', () => {
+  it('monta o rótulo do botão com o substantivo e fica desabilitado quando pedido', () => {
     const { rerender } = render(<Harness status="active" />);
     expect(screen.getByRole('button', { name: 'Desativar coisa' })).toBeEnabled();
 
@@ -122,35 +108,10 @@ describe('ActiveStatusChangeButton e ActiveStatusChangeDialog', () => {
     expect(screen.getByRole('button', { name: 'Reativar coisa' })).toBeDisabled();
   });
 
-  it('usa Desativar e Reativar quando nenhuma ação é passada', () => {
-    const { rerender } = render(<Harness status="active" actions={{}} />);
-    expect(screen.getByRole('button', { name: 'Desativar' })).toBeInTheDocument();
+  it('troca só o que a entidade pede no botão', () => {
+    render(<Harness actions={{ active: { label: 'Encerrar coisa' } }} />);
 
-    rerender(<Harness status="inactive" actions={{}} />);
-    expect(screen.getByRole('button', { name: 'Reativar' })).toBeInTheDocument();
-  });
-
-  it('usa os textos padrão do diálogo e só troca o que a entidade personaliza', async () => {
-    const user = userEvent.setup();
-    mockDeactivate.mockResolvedValue({
-      ok: false,
-      error: { status: 409, code: 'Thing.Blocked', title: 'Motivo.' },
-    });
-    render(<Harness status="active" copy={CUSTOM_COPY} />);
-
-    await user.click(screen.getByRole('button', { name: 'Desativar coisa' }));
-    const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByRole('heading', { name: 'Desativar coisa?' })).toBeInTheDocument();
-    const confirm = within(dialog).getByRole('button', { name: 'Sim, desativar' });
-    expect(confirm).toHaveAttribute('data-variant', 'destructive');
-
-    await user.click(confirm);
-
-    expect(
-      await within(await screen.findByRole('dialog')).findByRole('heading', {
-        name: 'Não dá para desativar agora',
-      }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Encerrar coisa' })).toBeInTheDocument();
   });
 
   it('não desenha o diálogo antes de o botão ser clicado', () => {
@@ -159,7 +120,7 @@ describe('ActiveStatusChangeButton e ActiveStatusChangeDialog', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('pergunta antes de desativar, com botão destrutivo, e só então chama deactivate com o id', async () => {
+  it('pergunta antes de desativar, com textos e botão destrutivo gerados, e só então chama deactivate', async () => {
     const user = userEvent.setup();
     const toastAdd = vi.spyOn(toast, 'add');
     const changed: Thing = { id: 't1', status: 'inactive' };
@@ -169,7 +130,9 @@ describe('ActiveStatusChangeButton e ActiveStatusChangeDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Desativar coisa' }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByRole('heading', { name: 'Desativar coisa?' })).toBeInTheDocument();
-    expect(within(dialog).getByText('Alfa deixa de aparecer.')).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(/Alfa deixa de aparecer entre as coisas ativas\./),
+    ).toBeInTheDocument();
     const confirm = within(dialog).getByRole('button', { name: 'Desativar' });
     expect(confirm).toHaveAttribute('data-variant', 'destructive');
     expect(mockDeactivate).not.toHaveBeenCalled();
@@ -188,6 +151,29 @@ describe('ActiveStatusChangeButton e ActiveStatusChangeDialog', () => {
     toastAdd.mockRestore();
   });
 
+  it('concorda com o gênero masculino nos textos gerados', async () => {
+    const user = userEvent.setup();
+    const toastAdd = vi.spyOn(toast, 'add');
+    mockReactivate.mockResolvedValue(done({ id: 't1', status: 'active' }));
+    render(<Harness status="inactive" subject={MASCULINE} />);
+
+    await user.click(screen.getByRole('button', { name: 'Reativar item' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('heading', { name: 'Reativar item?' })).toBeInTheDocument();
+    expect(
+      within(dialog).getByText('Alfa volta a aparecer entre os itens ativos.'),
+    ).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Reativar' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(toastAdd).toHaveBeenCalledWith({
+      title: 'Item reativado',
+      description: 'O item Alfa foi reativado.',
+      type: 'success',
+    });
+    toastAdd.mockRestore();
+  });
+
   it('reativa com um botão de confirmar simples e chama reactivate com o id', async () => {
     const user = userEvent.setup();
     const changed: Thing = { id: 't1', status: 'active' };
@@ -196,7 +182,6 @@ describe('ActiveStatusChangeButton e ActiveStatusChangeDialog', () => {
 
     await user.click(screen.getByRole('button', { name: 'Reativar coisa' }));
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByRole('heading', { name: 'Reativar coisa?' })).toBeInTheDocument();
     const confirm = within(dialog).getByRole('button', { name: 'Reativar' });
     expect(confirm).toHaveAttribute('data-variant', 'default');
 
@@ -208,7 +193,38 @@ describe('ActiveStatusChangeButton e ActiveStatusChangeDialog', () => {
     expect(mockChanged).toHaveBeenCalledExactlyOnceWith(changed);
   });
 
-  it('mostra o motivo da recusa ao pé da letra, com o título da situação, e não avisa a mudança', async () => {
+  it('troca só os textos que a entidade personaliza e mantém o resto padrão', async () => {
+    const user = userEvent.setup();
+    const toastAdd = vi.spyOn(toast, 'add');
+    mockDeactivate.mockResolvedValue(done({ id: 't1', status: 'inactive' }));
+    const overrides: ActiveStatusDialogOverrides = {
+      active: (name) => ({
+        icon: StarIcon,
+        confirmLabel: 'Sim, desativar',
+        successDescription: `O cadastro de ${name} foi desativado.`,
+      }),
+    };
+    render(<Harness status="active" overrides={overrides} />);
+
+    await user.click(screen.getByRole('button', { name: 'Desativar coisa' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('heading', { name: 'Desativar coisa?' })).toBeInTheDocument();
+    const confirm = within(dialog).getByRole('button', { name: 'Sim, desativar' });
+    expect(confirm).toHaveAttribute('data-variant', 'destructive');
+
+    await user.click(confirm);
+
+    await waitFor(() =>
+      expect(toastAdd).toHaveBeenCalledWith({
+        title: 'Coisa desativada',
+        description: 'O cadastro de Alfa foi desativado.',
+        type: 'success',
+      }),
+    );
+    toastAdd.mockRestore();
+  });
+
+  it('mostra o motivo da recusa ao pé da letra, com o título padrão da situação, e não avisa a mudança', async () => {
     const user = userEvent.setup();
     const reason = 'Não é possível desativar porque há agendamentos futuros.';
     mockDeactivate.mockResolvedValue({

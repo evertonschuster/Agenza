@@ -1,30 +1,12 @@
-import { PowerIcon, PowerOffIcon } from 'lucide-react';
-import type { ActiveStatus } from '@/shared/ui/active-status-badge';
 import { ConfirmDialog } from '@/widgets/confirm-dialog';
+import { defaultDialogCopy } from '../active-status-change-copy';
 import type { ActiveStatusChangeDialogProps } from '../active-status-change.types';
 
-const DEFAULTS = {
-  active: {
-    icon: PowerOffIcon,
-    confirmLabel: 'Desativar',
-    confirmVariant: 'destructive',
-    blockedTitle: 'Não é possível desativar',
-  },
-  inactive: {
-    icon: PowerIcon,
-    confirmLabel: 'Reativar',
-    confirmVariant: 'default',
-    blockedTitle: 'Não é possível reativar',
-  },
-} as const satisfies Record<ActiveStatus, object>;
-
-function ActiveStatusChangeDialog<T>({ change, copy }: ActiveStatusChangeDialogProps<T>) {
+function ActiveStatusChangeDialog<T>({ change, overrides }: ActiveStatusChangeDialogProps<T>) {
   if (!change?.isConfirming) return null;
 
-  const defaults = DEFAULTS[change.status];
-  const { title, description, success, icon, confirmLabel, blockedTitle } = copy[change.status](
-    change.name,
-  );
+  const { status, subject, name } = change;
+  const copy = { ...defaultDialogCopy(subject, status, name), ...overrides?.[status]?.(name) };
 
   return (
     <ConfirmDialog
@@ -32,14 +14,14 @@ function ActiveStatusChangeDialog<T>({ change, copy }: ActiveStatusChangeDialogP
       onConfirm={change.onConfirm}
       onSuccess={change.onChanged}
       confirmation={{
-        title,
-        description,
-        icon: icon ?? defaults.icon,
-        confirmLabel: confirmLabel ?? defaults.confirmLabel,
-        confirmVariant: defaults.confirmVariant,
+        title: copy.title,
+        description: copy.description,
+        icon: copy.icon,
+        confirmLabel: copy.confirmLabel,
+        confirmVariant: status === 'active' ? 'destructive' : 'default',
       }}
-      error={{ blockedTitle: blockedTitle ?? defaults.blockedTitle }}
-      success={success}
+      error={{ blockedTitle: copy.blockedTitle }}
+      success={{ title: copy.successTitle, description: copy.successDescription }}
     />
   );
 }

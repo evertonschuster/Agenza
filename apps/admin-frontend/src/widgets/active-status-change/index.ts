@@ -2,9 +2,9 @@ export { ActiveStatusChangeButton } from './components/active-status-change-butt
 export { ActiveStatusChangeDialog } from './components/active-status-change-dialog';
 export { useActiveStatusChange } from './use-active-status-change';
 export type {
-  ActiveStatusAction,
   ActiveStatusActions,
   ActiveStatusChange,
   ActiveStatusDialogCopy,
-  ActiveStatusDialogCopyByStatus,
+  ActiveStatusDialogOverrides,
+  ActiveStatusSubject,
 } from './active-status-change.types';

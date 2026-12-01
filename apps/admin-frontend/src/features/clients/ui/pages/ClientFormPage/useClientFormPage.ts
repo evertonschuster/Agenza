@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { applyApiProblem } from '@/shared/form/applyApiProblem';
 import { useCloseRoute } from '@/shared/hooks/useCloseRoute';
 import { toast } from '@/shared/ui/toast';
-import { useActiveStatusChange } from '@/widgets/active-status-change';
+import { useActiveStatusChange, type ActiveStatusSubject } from '@/widgets/active-status-change';
 import { clientsRepository } from '../../../api/clientsRepository';
 import { createClient, updateClient } from '../../../application/clientUseCases';
 import { CLIENTS_PATH } from '@/shared/routes/clientPaths';
@@ -18,6 +18,12 @@ import {
   type ClientFormValues,
 } from './clientForm';
 import { ClientFormStatus, type UseClientFormPageResult } from './useClientFormPage.types';
+
+const CLIENT_SUBJECT: ActiveStatusSubject = {
+  noun: 'pessoa',
+  nounPlural: 'pessoas',
+  gender: 'feminine',
+};
 
 export function useClientFormPage(): UseClientFormPageResult {
   const { id } = useParams();
@@ -36,6 +42,7 @@ export function useClientFormPage(): UseClientFormPageResult {
   const statusChange = useActiveStatusChange({
     id,
     name: methods.formState.defaultValues?.fullName ?? '',
+    subject: CLIENT_SUBJECT,
     status,
     deactivate: clientsRepository.deactivate,
     reactivate: clientsRepository.reactivate,
