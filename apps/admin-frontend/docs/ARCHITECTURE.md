@@ -53,8 +53,7 @@ such as [useCloseRoute](../src/shared/hooks/useCloseRoute.ts) are reusable.
 
 A page that uses a `loader` or `action` keeps them in `route.ts`, re-exported by the barrel for
 [app/routes.tsx](../src/app/routes.tsx); a blocking loader keeps the page from showing its own
-loading state. Routes are pt-BR like the product text; `/tags` and its children (`new`, `:id/edit`,
-`:id/delete`) are an existing exception, and renaming a URL needs its own product change.
+loading state. Routes are pt-BR like the product text.
 
 [usePaginatedList](../src/widgets/paginated-list-section/use-paginated-list.ts) receives the
 controlled state and the repository. The hooks of

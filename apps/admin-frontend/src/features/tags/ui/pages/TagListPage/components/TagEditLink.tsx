@@ -9,7 +9,7 @@ interface TagEditLinkProps {
 function TagEditLink({ tag }: TagEditLinkProps) {
   return (
     <ActionLink
-      to={`${tag.id}/edit`}
+      to={`${tag.id}/editar`}
       icon={PencilIcon}
       variant="ghost"
       size="icon-sm"

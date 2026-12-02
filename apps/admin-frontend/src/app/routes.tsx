@@ -131,20 +131,20 @@ export const router = createBrowserRouter([
             ],
           },
           {
-            path: 'tags',
+            path: 'etiquetas',
             handle: crumb('Etiquetas'),
             lazy: () => import('@/features/tags').then((m) => ({ Component: m.TagListPage })),
             children: [
               {
-                path: 'new',
+                path: 'nova',
                 lazy: () => import('@/features/tags').then((m) => ({ Component: m.TagFormPage })),
               },
               {
-                path: ':id/edit',
+                path: ':id/editar',
                 lazy: () => import('@/features/tags').then((m) => ({ Component: m.TagFormPage })),
               },
               {
-                path: ':id/delete',
+                path: ':id/excluir',
                 lazy: () => import('@/features/tags').then((m) => ({ Component: m.TagDeletePage })),
               },
             ],

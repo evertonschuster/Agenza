@@ -26,7 +26,7 @@ export function TagListPage() {
     <div className="space-y-4">
       <PageHeader
         actions={
-          <ActionLink to="new" icon={PlusIcon}>
+          <ActionLink to="nova" icon={PlusIcon}>
             Nova etiqueta
           </ActionLink>
         }

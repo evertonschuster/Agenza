@@ -48,19 +48,19 @@ describe('useRouteScrollReset', () => {
       const ref = useRouteScrollReset<HTMLDivElement>();
       return (
         <div ref={ref} data-testid="shell">
-          <Link to="/tags/1/edit">open dialog</Link>
-          <Link to="/tags">close dialog</Link>
+          <Link to="/etiquetas/1/editar">open dialog</Link>
+          <Link to="/etiquetas">close dialog</Link>
           <Outlet />
         </div>
       );
     }
 
     render(
-      <MemoryRouter initialEntries={['/tags']}>
+      <MemoryRouter initialEntries={['/etiquetas']}>
         <Routes>
           <Route element={<ListShell />}>
-            <Route path="/tags" element={<Outlet />}>
-              <Route path=":id/edit" element={<div>dialog</div>} />
+            <Route path="/etiquetas" element={<Outlet />}>
+              <Route path=":id/editar" element={<div>dialog</div>} />
             </Route>
           </Route>
         </Routes>

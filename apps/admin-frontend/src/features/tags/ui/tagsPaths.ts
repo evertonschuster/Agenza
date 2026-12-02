@@ -1,1 +1,1 @@
-export const TAGS_PATH = '/tags';
+export const TAGS_PATH = '/etiquetas';

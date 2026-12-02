@@ -73,11 +73,11 @@ function LocationProbe() {
   return <div data-testid="location">{`location: ${location.pathname}${location.search}`}</div>;
 }
 
-function tagListPageAt(initialEntries: string[] = ['/tags']) {
+function tagListPageAt(initialEntries: string[] = ['/etiquetas']) {
   return routerAt(
     [
       {
-        path: 'tags',
+        path: 'etiquetas',
         handle: { crumb: 'Etiquetas' },
         element: (
           <>
@@ -85,7 +85,7 @@ function tagListPageAt(initialEntries: string[] = ['/tags']) {
             <LocationProbe />
           </>
         ),
-        children: [{ path: 'new' }],
+        children: [{ path: 'nova' }],
       },
     ],
     initialEntries,
@@ -286,7 +286,7 @@ describe('TagListPage', () => {
     renderPage(TAGS);
 
     expect(await screen.findByRole('heading', { name: 'Etiquetas' })).toBeInTheDocument();
-    expect(screen.queryByText('/tags')).not.toBeInTheDocument();
+    expect(screen.queryByText('/etiquetas')).not.toBeInTheDocument();
   });
 
   it('lists each tag with its name, color chip and description', async () => {
@@ -298,68 +298,68 @@ describe('TagListPage', () => {
     expect(screen.getByText('Sem descrição')).toBeInTheDocument();
   });
 
-  it('renders a delete link per row, pointing at that tag under /delete', async () => {
+  it('renders a delete link per row, pointing at that tag under /excluir', async () => {
     renderAtTagsRoute(TAGS);
     await screen.findByText('Promoção');
 
     const deleteLink = screen.getByRole('link', { name: 'Excluir Promoção' });
-    expect(deleteLink).toHaveAttribute('href', '/tags/1/delete');
+    expect(deleteLink).toHaveAttribute('href', '/etiquetas/1/excluir');
     expect(screen.getByRole('link', { name: 'Excluir VIP' })).toHaveAttribute(
       'href',
-      '/tags/2/delete',
+      '/etiquetas/2/excluir',
     );
   });
 
-  it('renders an edit link per row, pointing at that tag under /edit', async () => {
+  it('renders an edit link per row, pointing at that tag under /editar', async () => {
     renderAtTagsRoute(TAGS);
     await screen.findByText('Promoção');
 
     const editLink = screen.getByRole('link', { name: 'Editar Promoção' });
-    expect(editLink).toHaveAttribute('href', '/tags/1/edit');
+    expect(editLink).toHaveAttribute('href', '/etiquetas/1/editar');
     expect(screen.getByRole('link', { name: 'Editar VIP' })).toHaveAttribute(
       'href',
-      '/tags/2/edit',
+      '/etiquetas/2/editar',
     );
   });
 
-  it('renders a "Nova etiqueta" link pointing at /tags/new', async () => {
+  it('renders a "Nova etiqueta" link pointing at /etiquetas/nova', async () => {
     renderAtTagsRoute(TAGS);
     await screen.findByText('Promoção');
 
     const newTag = screen.getByRole('link', { name: 'Nova etiqueta' });
-    expect(newTag).toHaveAttribute('href', '/tags/new');
+    expect(newTag).toHaveAttribute('href', '/etiquetas/nova');
     expect(newTag).toHaveClass('bg-primary');
     expect(newTag.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('keeps the address of the list out of the edit, delete and "Nova etiqueta" links', async () => {
-    renderAtTagsRoute(TAGS, ['/tags?search=pro']);
+    renderAtTagsRoute(TAGS, ['/etiquetas?search=pro']);
     await screen.findByText('Promoção');
 
     expect(screen.getByRole('link', { name: 'Editar Promoção' })).toHaveAttribute(
       'href',
-      '/tags/1/edit',
+      '/etiquetas/1/editar',
     );
     expect(screen.getByRole('link', { name: 'Excluir Promoção' })).toHaveAttribute(
       'href',
-      '/tags/1/delete',
+      '/etiquetas/1/excluir',
     );
     expect(screen.getByRole('link', { name: 'Nova etiqueta' })).toHaveAttribute(
       'href',
-      '/tags/new',
+      '/etiquetas/nova',
     );
   });
 
-  it('clicking Nova etiqueta navigates to /tags/new', async () => {
+  it('clicking Nova etiqueta navigates to /etiquetas/nova', async () => {
     const user = userEvent.setup();
     renderAtTagsRoute(TAGS);
     await screen.findByText('Promoção');
 
     await user.keyboard('n');
-    expect(screen.getByTestId('location')).toHaveTextContent('/tags');
+    expect(screen.getByTestId('location')).toHaveTextContent('/etiquetas');
     await user.click(screen.getByRole('link', { name: 'Nova etiqueta' }));
 
-    await waitFor(() => expect(location()).toBe('location: /tags/new'));
+    await waitFor(() => expect(location()).toBe('location: /etiquetas/nova'));
   });
 
   it('shows the failure with the backend message and its code, not the empty-catalog message, when the initial fetch fails', async () => {
@@ -421,7 +421,7 @@ describe('TagListPage', () => {
       const alert = await screen.findByRole('alert');
       expect(alert).toHaveTextContent('Não foi possível carregar as etiquetas.');
       expect(alert).toHaveTextContent('Sua sessão expirou. Entre novamente.');
-      expect(location()).toBe('location: /tags');
+      expect(location()).toBe('location: /etiquetas');
     },
   );
 
@@ -457,7 +457,7 @@ describe('TagListPage', () => {
       { search: 'vip', page: 1, pageSize: 20 },
       expect.any(AbortSignal),
     );
-    expect(location()).toBe('location: /tags?search=vip');
+    expect(location()).toBe('location: /etiquetas?search=vip');
   });
 
   it('narrows the list from the Buscar button too', async () => {
@@ -474,7 +474,7 @@ describe('TagListPage', () => {
 
   describe('the address', () => {
     it('opens on the search, the page and the size it carries, with the field filled in', async () => {
-      renderPage(manyTags(45), ['/tags?search=etiqueta&page=2&pageSize=10']);
+      renderPage(manyTags(45), ['/etiquetas?search=etiqueta&page=2&pageSize=10']);
 
       expect(await screen.findByText('Etiqueta 011')).toBeInTheDocument();
       expect(mockList).toHaveBeenCalledTimes(1);
@@ -487,39 +487,39 @@ describe('TagListPage', () => {
     });
 
     it('uses the opening value of each part the address does not carry', async () => {
-      renderPage(manyTags(45), ['/tags?page=2']);
+      renderPage(manyTags(45), ['/etiquetas?page=2']);
 
       expect(await screen.findByText('Etiqueta 021')).toBeInTheDocument();
       expect(mockList).toHaveBeenCalledWith(
         { ...FIRST_PAGE_OF_EVERY_TAG, page: 2 },
         expect.any(AbortSignal),
       );
-      expect(location()).toBe('location: /tags?page=2');
+      expect(location()).toBe('location: /etiquetas?page=2');
     });
 
-    it('stays /tags while the list is on its opening search, page and size', async () => {
+    it('stays /etiquetas while the list is on its opening search, page and size', async () => {
       renderPage(TAGS);
       await screen.findByText('Promoção');
 
       expect(mockList).toHaveBeenCalledWith(FIRST_PAGE_OF_EVERY_TAG, expect.any(AbortSignal));
-      expect(location()).toBe('location: /tags');
+      expect(location()).toBe('location: /etiquetas');
     });
 
     it('writes the last page that exists when the address asks for one past the end', async () => {
-      renderPage(manyTags(25), ['/tags?page=9']);
+      renderPage(manyTags(25), ['/etiquetas?page=9']);
 
       expect(await screen.findByText('Etiqueta 021')).toBeInTheDocument();
-      await waitFor(() => expect(location()).toBe('location: /tags?page=2'));
+      await waitFor(() => expect(location()).toBe('location: /etiquetas?page=2'));
     });
 
     it('takes the search back out of the address from "Limpar filtros", keeping the size', async () => {
       const user = userEvent.setup();
-      renderPage(manyTags(45), ['/tags?search=etiqueta&pageSize=50']);
+      renderPage(manyTags(45), ['/etiquetas?search=etiqueta&pageSize=50']);
       await screen.findByText('Etiqueta 045');
 
       await user.click(screen.getByRole('button', { name: 'Limpar filtros' }));
 
-      expect(location()).toBe('location: /tags?pageSize=50');
+      expect(location()).toBe('location: /etiquetas?pageSize=50');
     });
   });
 
@@ -724,7 +724,7 @@ describe('TagListPage', () => {
         { search: 'etiqueta', page: 2, pageSize: 10 },
         expect.any(AbortSignal),
       );
-      expect(location()).toBe('location: /tags?search=etiqueta&pageSize=10&page=2');
+      expect(location()).toBe('location: /etiquetas?search=etiqueta&pageSize=10&page=2');
       expect(screen.getByRole('status')).toHaveTextContent('Exibindo 11–20 de 45 etiquetas');
     });
 
