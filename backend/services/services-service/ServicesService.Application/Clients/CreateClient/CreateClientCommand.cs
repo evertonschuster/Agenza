@@ -8,7 +8,7 @@ public sealed record CreateClientCommand(
     FullName FullName,
     [property: Description("Data de nascimento no formato AAAA-MM-DD, no passado e com até 120 anos. Menores de 18 anos exigem ao menos um responsável. Omita se não souber.")]
     BirthDate? BirthDate = null,
-    [property: Description("Telefone com até 20 caracteres, só dígitos, espaços, +, parênteses e hífen, com ao menos um dígito. Omita se não houver.")]
+    [property: Description("Telefone brasileiro com DDD válido e 10 ou 11 dígitos, com código do país 55 opcional, precedido ou não de +. Aceita espaços, parênteses e hífen, com até 20 caracteres. Omita se não houver.")]
     PhoneNumber? Phone = null,
     [property: Description("E-mail com até 254 caracteres. Não pode já estar em uso por outro cliente ativo. Omita se não houver.")]
     EmailAddress? Email = null,

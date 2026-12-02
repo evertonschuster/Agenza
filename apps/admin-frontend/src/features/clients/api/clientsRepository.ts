@@ -12,7 +12,7 @@ function list(
     query: {
       Page: page,
       PageSize: pageSize,
-      Status: status,
+      Status: status === 'active' ? 'Active' : status === 'inactive' ? 'Inactive' : 'All',
       ...(search ? { Search: search } : {}),
     },
     signal,
