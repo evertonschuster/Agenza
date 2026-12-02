@@ -46,15 +46,24 @@ describe('SearchSelect de seleção única', () => {
     await user.click(await screen.findByRole('option', { name: 'Massoterapia' }));
 
     expect(screen.getByLabelText('escolhida')).toHaveTextContent('Massoterapia');
-    expect(screen.queryByRole('button', { name: 'Remover Fisioterapia' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Remover Massoterapia' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Categoria')).toHaveValue('Massoterapia');
+    expect(screen.queryByRole('button', { name: /^Remover / })).not.toBeInTheDocument();
+  });
+
+  it('não anuncia seleção múltipla às tecnologias assistivas', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+
+    await user.click(screen.getByLabelText('Categoria'));
+
+    expect(await screen.findByRole('listbox')).not.toHaveAttribute('aria-multiselectable', 'true');
   });
 
   it('remover a escolha deixa o campo sem valor', async () => {
     const user = userEvent.setup();
     render(<Harness initial={FISIO} />);
 
-    await user.click(screen.getByRole('button', { name: 'Remover Fisioterapia' }));
+    await user.clear(screen.getByLabelText('Categoria'));
 
     expect(screen.getByLabelText('escolhida')).toHaveTextContent('nenhuma');
   });

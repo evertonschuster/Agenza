@@ -211,7 +211,7 @@ describe('ServiceFormPage', () => {
     await user.click(await screen.findByRole('button', { name: 'Criar categoria «Pilates»' }));
     await user.click(await screen.findByRole('button', { name: 'Salvar' }));
 
-    expect(await screen.findByRole('button', { name: 'Remover Pilates' })).toBeInTheDocument();
+    expect(await screen.findByLabelText('Categoria')).toHaveValue('Pilates');
     await user.click(screen.getByRole('button', { name: 'Salvar' }));
 
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());
@@ -225,7 +225,7 @@ describe('ServiceFormPage', () => {
     mockGet.mockResolvedValue({ ok: true, data: EXISTING });
     renderPage('/servicos/s1/editar');
 
-    await user.click(await screen.findByRole('button', { name: 'Remover Fisioterapia' }));
+    await user.clear(await screen.findByLabelText('Categoria'));
     await user.click(screen.getByRole('button', { name: 'Salvar' }));
 
     await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
@@ -489,7 +489,7 @@ describe('ServiceFormPage ao editar', () => {
 
     expect(await screen.findByLabelText('Nome')).toHaveValue('Sessão de fisioterapia');
     expect(screen.getByLabelText('Descrição')).toHaveValue('Atendimento individual.');
-    expect(screen.getByRole('button', { name: 'Remover Fisioterapia' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Categoria')).toHaveValue('Fisioterapia');
     expect(screen.getByLabelText('Duração mínima')).toHaveValue('40');
     expect(screen.getByLabelText('Duração padrão')).toHaveValue('50');
     expect(screen.getByLabelText('Duração máxima')).toHaveValue('60');
