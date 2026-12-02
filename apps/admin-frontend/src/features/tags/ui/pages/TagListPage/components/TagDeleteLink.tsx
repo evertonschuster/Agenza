@@ -9,7 +9,7 @@ interface TagDeleteLinkProps {
 function TagDeleteLink({ tag }: TagDeleteLinkProps) {
   return (
     <ActionLink
-      to={`${tag.id}/delete`}
+      to={`${tag.id}/excluir`}
       icon={Trash2Icon}
       variant="ghost"
       size="icon-sm"

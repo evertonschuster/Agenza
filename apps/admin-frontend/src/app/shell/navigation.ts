@@ -24,6 +24,6 @@ export const NAV_DESTINATIONS: NavDestination[] = [
   { label: 'Conversas', href: '/conversas', icon: MessageCircle, comingSoon: true },
   { label: 'Serviços', href: '/servicos', icon: Wrench, comingSoon: false },
   { label: 'Categorias', href: '/categorias', icon: Folder, comingSoon: false },
-  { label: 'Etiquetas', href: '/tags', icon: Tag, comingSoon: false },
+  { label: 'Etiquetas', href: '/etiquetas', icon: Tag, comingSoon: false },
   { label: 'Ajustes', href: '/ajustes', icon: Settings, comingSoon: true },
 ];

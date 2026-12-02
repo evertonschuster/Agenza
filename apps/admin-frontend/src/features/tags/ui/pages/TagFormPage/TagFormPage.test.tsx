@@ -43,7 +43,7 @@ function LocationProbe() {
 function tagRoutes(): RouteObject[] {
   return [
     {
-      path: '/tags',
+      path: '/etiquetas',
       handle: { crumb: 'Etiquetas' },
       element: (
         <>
@@ -52,8 +52,8 @@ function tagRoutes(): RouteObject[] {
         </>
       ),
       children: [
-        { path: 'new', element: <TagFormPage /> },
-        { path: ':id/edit', element: <TagFormPage /> },
+        { path: 'nova', element: <TagFormPage /> },
+        { path: ':id/editar', element: <TagFormPage /> },
       ],
     },
   ];
@@ -90,9 +90,9 @@ describe('TagFormPage', () => {
     });
   });
 
-  describe('create mode (/tags/new)', () => {
+  describe('create mode (/etiquetas/nova)', () => {
     it('opens with an empty form titled "Nova etiqueta"', async () => {
-      renderAt(['/tags/new']);
+      renderAt(['/etiquetas/nova']);
 
       expect(await screen.findByRole('heading', { name: 'Nova etiqueta' })).toBeInTheDocument();
       expect(screen.getByLabelText('Nome')).toHaveValue('');
@@ -101,7 +101,7 @@ describe('TagFormPage', () => {
 
     it('blocks submission and shows inline errors when name and color are missing', async () => {
       const user = userEvent.setup();
-      renderAt(['/tags/new']);
+      renderAt(['/etiquetas/nova']);
       await screen.findByRole('heading', { name: 'Nova etiqueta' });
 
       await user.click(screen.getByRole('button', { name: 'Salvar' }));
@@ -111,13 +111,13 @@ describe('TagFormPage', () => {
       expect(mockCreate).not.toHaveBeenCalled();
     });
 
-    it('creates the tag, refreshes the list and returns to /tags on success', async () => {
+    it('creates the tag, refreshes the list and returns to /etiquetas on success', async () => {
       const user = userEvent.setup();
       mockCreate.mockResolvedValue({
         ok: true,
         data: { id: '3', name: 'Sazonal', color: '#0ea5e9', description: null },
       });
-      renderAt(['/tags/new']);
+      renderAt(['/etiquetas/nova']);
       await screen.findByRole('heading', { name: 'Nova etiqueta' });
 
       await user.type(screen.getByLabelText('Nome'), 'Sazonal');
@@ -134,7 +134,7 @@ describe('TagFormPage', () => {
       });
       await waitFor(() => expect(mockList).toHaveBeenCalledTimes(2));
       await waitFor(() =>
-        expect(screen.getByTestId('location').textContent).toBe('location: /tags'),
+        expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas'),
       );
       expect(await screen.findByText('Sazonal')).toBeInTheDocument();
     });
@@ -143,7 +143,7 @@ describe('TagFormPage', () => {
       const user = userEvent.setup();
       let resolveCreate!: (result: { ok: true; data: Tag }) => void;
       mockCreate.mockReturnValue(new Promise((resolve) => (resolveCreate = resolve)));
-      renderAt(['/tags/new']);
+      renderAt(['/etiquetas/nova']);
       await screen.findByRole('heading', { name: 'Nova etiqueta' });
 
       await user.type(screen.getByLabelText('Nome'), 'Sazonal');
@@ -159,7 +159,7 @@ describe('TagFormPage', () => {
       });
 
       await waitFor(() =>
-        expect(screen.getByTestId('location').textContent).toBe('location: /tags'),
+        expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas'),
       );
     });
 
@@ -167,7 +167,7 @@ describe('TagFormPage', () => {
       const user = userEvent.setup();
       let resolveCreate!: (result: { ok: true; data: Tag }) => void;
       mockCreate.mockReturnValue(new Promise((resolve) => (resolveCreate = resolve)));
-      renderAt(['/tags/new']);
+      renderAt(['/etiquetas/nova']);
       await screen.findByRole('heading', { name: 'Nova etiqueta' });
 
       await user.type(screen.getByLabelText('Nome'), 'Sazonal');
@@ -178,14 +178,14 @@ describe('TagFormPage', () => {
       expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
       expect(screen.queryByRole('button', { name: 'Fechar' })).not.toBeInTheDocument();
       await user.keyboard('{Escape}');
-      expect(screen.getByTestId('location').textContent).toBe('location: /tags/new');
+      expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas/nova');
 
       resolveCreate({
         ok: true,
         data: { id: '3', name: 'Sazonal', color: '#0ea5e9', description: null },
       });
       await waitFor(() =>
-        expect(screen.getByTestId('location').textContent).toBe('location: /tags'),
+        expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas'),
       );
     });
 
@@ -195,7 +195,7 @@ describe('TagFormPage', () => {
         ok: false,
         error: { status: 0, code: 'Network.Unreachable', title: 'Sem conexão com o servidor.' },
       });
-      renderAt(['/tags/new']);
+      renderAt(['/etiquetas/nova']);
       await screen.findByRole('heading', { name: 'Nova etiqueta' });
 
       await user.type(screen.getByLabelText('Nome'), 'Sazonal');
@@ -206,7 +206,7 @@ describe('TagFormPage', () => {
       expect(screen.getByRole('button', { name: 'Cancelar' })).toBeEnabled();
       await user.click(screen.getByRole('button', { name: 'Cancelar' }));
       await waitFor(() =>
-        expect(screen.getByTestId('location').textContent).toBe('location: /tags'),
+        expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas'),
       );
     });
 
@@ -216,7 +216,7 @@ describe('TagFormPage', () => {
         ok: true,
         data: { id: '3', name: 'Sazonal', color: '#0ea5e9', description: null },
       });
-      renderAt(['/tags/new']);
+      renderAt(['/etiquetas/nova']);
       await screen.findByRole('heading', { name: 'Nova etiqueta' });
 
       await user.type(screen.getByLabelText('Nome'), 'Sazonal');
@@ -235,7 +235,7 @@ describe('TagFormPage', () => {
 
     it(`caps typing at ${TAG_NAME_MAX_LENGTH} characters for the name and ${TAG_DESCRIPTION_MAX_LENGTH} for the description`, async () => {
       const user = userEvent.setup();
-      renderAt(['/tags/new']);
+      renderAt(['/etiquetas/nova']);
       await screen.findByRole('heading', { name: 'Nova etiqueta' });
 
       await user.click(screen.getByLabelText('Nome'));
@@ -264,7 +264,7 @@ describe('TagFormPage', () => {
           },
         },
       });
-      renderAt(['/tags/new']);
+      renderAt(['/etiquetas/nova']);
       await screen.findByRole('heading', { name: 'Nova etiqueta' });
 
       await user.type(screen.getByLabelText('Nome'), 'Promoção');
@@ -291,7 +291,7 @@ describe('TagFormPage', () => {
           },
         },
       });
-      renderAt(['/tags/new']);
+      renderAt(['/etiquetas/nova']);
       await screen.findByRole('heading', { name: 'Nova etiqueta' });
 
       await user.type(screen.getByLabelText('Nome'), 'x');
@@ -311,7 +311,7 @@ describe('TagFormPage', () => {
           listOf(search ? TAGS.filter((tag) => tag.name.toLowerCase().includes(search)) : TAGS),
         ),
       );
-      renderAt(['/tags']);
+      renderAt(['/etiquetas']);
       await screen.findByText('VIP');
       await user.type(screen.getByLabelText('Buscar etiquetas por nome'), 'promo{Enter}');
       await waitFor(() => expect(screen.queryByText('VIP')).not.toBeInTheDocument());
@@ -322,7 +322,9 @@ describe('TagFormPage', () => {
 
       expect(mockCreate).not.toHaveBeenCalled();
       await waitFor(() =>
-        expect(screen.getByTestId('location').textContent).toBe('location: /tags?search=promo'),
+        expect(screen.getByTestId('location').textContent).toBe(
+          'location: /etiquetas?search=promo',
+        ),
       );
       expect(screen.getByLabelText('Buscar etiquetas por nome')).toHaveValue('promo');
       expect(screen.getByText('Promoção')).toBeInTheDocument();
@@ -331,13 +333,13 @@ describe('TagFormPage', () => {
     });
   });
 
-  describe('edit mode (/tags/:id/edit)', () => {
+  describe('edit mode (/etiquetas/:id/editar)', () => {
     it('shows a loading skeleton while the tag is being fetched, then reveals the form', async () => {
       const user = userEvent.setup();
       let resolveGet!: (result: { ok: true; data: Tag }) => void;
       mockGet.mockReturnValue(new Promise((resolve) => (resolveGet = resolve)));
 
-      renderAt(['/tags']);
+      renderAt(['/etiquetas']);
       await screen.findByText('Promoção');
       await user.click(screen.getByRole('link', { name: 'Editar Promoção' }));
 
@@ -353,7 +355,7 @@ describe('TagFormPage', () => {
 
     it('fetches the tag on a deep link without waiting for the list to load', async () => {
       mockList.mockReturnValue(new Promise(() => {}));
-      renderAt(['/tags/1/edit']);
+      renderAt(['/etiquetas/1/editar']);
 
       expect(await screen.findByLabelText('Nome')).toHaveValue('Promoção');
       expect(mockGet).toHaveBeenCalledWith('1', expect.any(AbortSignal));
@@ -361,7 +363,7 @@ describe('TagFormPage', () => {
 
     it('aborts the request in flight when the dialog goes away', async () => {
       mockGet.mockReturnValue(new Promise(() => {}));
-      const { unmount } = renderAt(['/tags/1/edit']);
+      const { unmount } = renderAt(['/etiquetas/1/editar']);
       await screen.findByRole('heading', { name: 'Editar etiqueta' });
       const signal = (mockGet.mock.calls as [string, AbortSignal][])[0]?.[1];
       expect(signal?.aborted).toBe(false);
@@ -372,7 +374,7 @@ describe('TagFormPage', () => {
     });
 
     it('under StrictMode aborts the first of the two development requests and keeps the second', async () => {
-      render(<StrictMode>{routerAt(tagRoutes(), ['/tags/1/edit'])}</StrictMode>);
+      render(<StrictMode>{routerAt(tagRoutes(), ['/etiquetas/1/editar'])}</StrictMode>);
 
       expect(await screen.findByLabelText('Nome')).toHaveValue('Promoção');
       const signals = (mockGet.mock.calls as [string, AbortSignal][]).map(([, signal]) => signal);
@@ -386,7 +388,7 @@ describe('TagFormPage', () => {
         ok: false,
         error: { status: 0, code: 'Network.Unreachable', title: 'Sem conexão com o servidor.' },
       });
-      renderAt(['/tags/1/edit']);
+      renderAt(['/etiquetas/1/editar']);
 
       expect(
         await screen.findByText('Não foi possível carregar as etiquetas.'),
@@ -398,7 +400,7 @@ describe('TagFormPage', () => {
       const user = userEvent.setup();
       mockGet.mockReturnValue(new Promise(() => {}));
 
-      renderAt(['/tags']);
+      renderAt(['/etiquetas']);
       await screen.findByText('Promoção');
       await user.click(screen.getByRole('link', { name: 'Editar Promoção' }));
       await screen.findByRole('heading', { name: 'Editar etiqueta' });
@@ -406,13 +408,13 @@ describe('TagFormPage', () => {
       await user.click(screen.getByRole('button', { name: 'Cancelar' }));
 
       await waitFor(() =>
-        expect(screen.getByTestId('location').textContent).toBe('location: /tags'),
+        expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas'),
       );
     });
 
     it('opens pre-filled with the fetched tag, titled "Editar etiqueta" (fresh from the backend, not the clicked row)', async () => {
       const user = userEvent.setup();
-      renderAt(['/tags']);
+      renderAt(['/etiquetas']);
       await screen.findByText('Promoção');
 
       await user.click(screen.getByRole('link', { name: 'Editar Promoção' }));
@@ -429,19 +431,19 @@ describe('TagFormPage', () => {
       const router = createMemoryRouter(
         [
           {
-            path: '/tags',
+            path: '/etiquetas',
             element: <Outlet />,
-            children: [{ path: ':id/edit', element: <TagFormPage /> }],
+            children: [{ path: ':id/editar', element: <TagFormPage /> }],
           },
         ],
-        { initialEntries: ['/tags/1/edit'] },
+        { initialEntries: ['/etiquetas/1/editar'] },
       );
       render(<RouterProvider router={router} />);
       expect(await screen.findByLabelText('Nome')).toHaveValue('Promoção');
 
       let resolveGet!: (result: { ok: true; data: Tag }) => void;
       mockGet.mockReturnValueOnce(new Promise((resolve) => (resolveGet = resolve)));
-      await act(() => router.navigate('/tags/2/edit'));
+      await act(() => router.navigate('/etiquetas/2/editar'));
 
       expect(screen.queryByLabelText('Nome')).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled();
@@ -458,7 +460,7 @@ describe('TagFormPage', () => {
       });
     });
 
-    it('saves the change, refreshes the list and returns to /tags on success', async () => {
+    it('saves the change, refreshes the list and returns to /etiquetas on success', async () => {
       const user = userEvent.setup();
       mockUpdate.mockResolvedValue({
         ok: true,
@@ -469,7 +471,7 @@ describe('TagFormPage', () => {
           description: 'Desconto temporário',
         },
       });
-      renderAt(['/tags']);
+      renderAt(['/etiquetas']);
       await screen.findByText('Promoção');
       await user.click(screen.getByRole('link', { name: 'Editar Promoção' }));
       await screen.findByRole('heading', { name: 'Editar etiqueta' });
@@ -497,7 +499,7 @@ describe('TagFormPage', () => {
       });
       await waitFor(() => expect(mockList).toHaveBeenCalledTimes(2));
       await waitFor(() =>
-        expect(screen.getByTestId('location').textContent).toBe('location: /tags'),
+        expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas'),
       );
       expect(await screen.findByText('Promo relâmpago')).toBeInTheDocument();
     });
@@ -515,7 +517,7 @@ describe('TagFormPage', () => {
           },
         },
       });
-      renderAt(['/tags']);
+      renderAt(['/etiquetas']);
       await screen.findByText('Promoção');
       await user.click(screen.getByRole('link', { name: 'Editar Promoção' }));
       await screen.findByRole('heading', { name: 'Editar etiqueta' });
@@ -534,7 +536,7 @@ describe('TagFormPage', () => {
     it('shows a toast with the backend message and returns to the list on a real 404 (deep link, refresh, shared URL, or a tag deleted meanwhile)', async () => {
       const toastModule = await import('@/shared/ui/toast');
       const toastAddSpy = vi.spyOn(toastModule.toast, 'add');
-      renderAt(['/tags/missing-id/edit']);
+      renderAt(['/etiquetas/missing-id/editar']);
 
       await waitFor(() =>
         expect(toastAddSpy).toHaveBeenCalledWith(
@@ -553,7 +555,7 @@ describe('TagFormPage', () => {
         ),
       );
       await waitFor(() =>
-        expect(screen.getByTestId('location').textContent).toBe('location: /tags'),
+        expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas'),
       );
     });
   });
@@ -562,19 +564,19 @@ describe('TagFormPage', () => {
     it('goes back to the list after saving, so the browser Back button does not reopen the dialog', async () => {
       const user = userEvent.setup();
       mockUpdate.mockResolvedValue({ ok: true, data: TAGS[0] });
-      const router = renderRouterAt(['/tags']);
+      const router = renderRouterAt(['/etiquetas']);
       await screen.findByText('Promoção');
 
       await user.click(screen.getByRole('link', { name: 'Editar Promoção' }));
       await screen.findByLabelText('Nome');
       await user.click(screen.getByRole('button', { name: 'Salvar' }));
       await waitFor(() =>
-        expect(screen.getByTestId('location').textContent).toBe('location: /tags'),
+        expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas'),
       );
 
       await act(() => router.navigate(-1));
 
-      expect(screen.getByTestId('location').textContent).toBe('location: /tags');
+      expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas');
       expect(screen.queryByRole('heading', { name: 'Editar etiqueta' })).not.toBeInTheDocument();
     });
 
@@ -582,7 +584,7 @@ describe('TagFormPage', () => {
       const user = userEvent.setup();
       let resolveUpdate!: (result: { ok: true; data: Tag }) => void;
       mockUpdate.mockReturnValue(new Promise((resolve) => (resolveUpdate = resolve)));
-      const router = renderRouterAt(['/tags?q=promo', '/tags']);
+      const router = renderRouterAt(['/etiquetas?q=promo', '/etiquetas']);
       await screen.findByText('Promoção');
 
       await user.click(screen.getByRole('link', { name: 'Editar Promoção' }));
@@ -590,41 +592,41 @@ describe('TagFormPage', () => {
       await user.click(screen.getByRole('button', { name: 'Salvar' }));
       await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
       await act(() => router.navigate(-1));
-      expect(screen.getByTestId('location').textContent).toBe('location: /tags');
+      expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas');
       const navigate = vi.spyOn(router, 'navigate');
 
       resolveUpdate({ ok: true, data: TAGS[0]! });
       await waitFor(() => expect(mockList).toHaveBeenCalledTimes(2));
 
       expect(navigate).not.toHaveBeenCalled();
-      expect(screen.getByTestId('location').textContent).toBe('location: /tags');
+      expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas');
     });
 
     it('replaces a deep-linked dialog with the list on close, so Back does not reopen it either', async () => {
       const user = userEvent.setup();
-      const router = renderRouterAt(['/tags/new']);
+      const router = renderRouterAt(['/etiquetas/nova']);
       await screen.findByRole('heading', { name: 'Nova etiqueta' });
 
       await user.click(screen.getByRole('button', { name: 'Cancelar' }));
       await waitFor(() =>
-        expect(screen.getByTestId('location').textContent).toBe('location: /tags'),
+        expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas'),
       );
 
       await act(() => router.navigate(-1));
 
-      expect(screen.getByTestId('location').textContent).toBe('location: /tags');
+      expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas');
       expect(screen.queryByRole('heading', { name: 'Nova etiqueta' })).not.toBeInTheDocument();
     });
 
-    it('closes a deep-linked dialog to /tags, leaving behind the search its address carried', async () => {
+    it('closes a deep-linked dialog to /etiquetas, leaving behind the search its address carried', async () => {
       const user = userEvent.setup();
-      renderRouterAt(['/tags/new?search=promo']);
+      renderRouterAt(['/etiquetas/nova?search=promo']);
       await screen.findByRole('heading', { name: 'Nova etiqueta' });
 
       await user.click(screen.getByRole('button', { name: 'Cancelar' }));
 
       await waitFor(() =>
-        expect(screen.getByTestId('location').textContent).toBe('location: /tags'),
+        expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas'),
       );
     });
   });
@@ -635,7 +637,7 @@ describe('TagFormPage', () => {
       ok: true,
       data: { id: '3', name: 'Sazonal', color: '#0ea5e9', description: null },
     });
-    renderAt(['/tags/new']);
+    renderAt(['/etiquetas/nova']);
     await screen.findByRole('heading', { name: 'Nova etiqueta' });
 
     await user.type(screen.getByLabelText('Nome'), 'Sazonal');
@@ -649,7 +651,7 @@ describe('TagFormPage', () => {
 
   describe('focus and validation', () => {
     it('moves focus to Nome once the tag has loaded, so the keyboard lands in the form', async () => {
-      renderAt(['/tags/1/edit']);
+      renderAt(['/etiquetas/1/editar']);
 
       const nameInput = await screen.findByLabelText('Nome');
 
@@ -658,7 +660,7 @@ describe('TagFormPage', () => {
 
     it('moves focus to the color picker when it is the only invalid field', async () => {
       const user = userEvent.setup();
-      renderAt(['/tags/new']);
+      renderAt(['/etiquetas/nova']);
       await screen.findByRole('heading', { name: 'Nova etiqueta' });
 
       await user.type(screen.getByLabelText('Nome'), 'Sazonal');

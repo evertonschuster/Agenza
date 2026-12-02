@@ -59,7 +59,7 @@ describe('CommandPalette', () => {
 
     fireEvent.click(screen.getByRole('option', { name: 'Etiquetas' }));
 
-    expect(screen.getByTestId('location')).toHaveTextContent('/tags');
+    expect(screen.getByTestId('location')).toHaveTextContent('/etiquetas');
   });
 
   it('filters destinations when the person types in Buscar', async () => {

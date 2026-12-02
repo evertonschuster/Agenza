@@ -38,7 +38,7 @@ function LocationProbe() {
 function routes(): RouteObject[] {
   return [
     {
-      path: '/tags',
+      path: '/etiquetas',
       handle: { crumb: 'Etiquetas' },
       element: (
         <>
@@ -46,7 +46,7 @@ function routes(): RouteObject[] {
           <LocationProbe />
         </>
       ),
-      children: [{ path: ':id/delete', element: <TagDeletePage /> }],
+      children: [{ path: ':id/excluir', element: <TagDeletePage /> }],
     },
   ];
 }
@@ -78,7 +78,7 @@ describe('TagDeletePage', () => {
 
   it('opens the confirmation dialog for the tag clicked in the list, naming it', async () => {
     const user = userEvent.setup();
-    renderAt(['/tags']);
+    renderAt(['/etiquetas']);
     await screen.findByText('Promoção');
 
     await user.click(screen.getByRole('link', { name: 'Excluir Promoção' }));
@@ -89,7 +89,7 @@ describe('TagDeletePage', () => {
   });
 
   it('opens from a deep link (refresh, bookmark or shared URL) by fetching the tag', async () => {
-    renderAt(['/tags/1/delete']);
+    renderAt(['/etiquetas/1/excluir']);
 
     expect(await screen.findByText(PROMOCAO_CONFIRMATION)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Excluir' })).toBeEnabled();
@@ -97,7 +97,7 @@ describe('TagDeletePage', () => {
 
   it('aborts the request in flight when the dialog goes away', async () => {
     mockGet.mockReturnValue(new Promise(() => {}));
-    const { unmount } = renderAt(['/tags/1/delete']);
+    const { unmount } = renderAt(['/etiquetas/1/excluir']);
     await screen.findByRole('dialog');
     const signal = (mockGet.mock.calls as [string, AbortSignal][])[0]?.[1];
     expect(signal?.aborted).toBe(false);
@@ -108,7 +108,7 @@ describe('TagDeletePage', () => {
   });
 
   it('under StrictMode aborts the first of the two development requests and keeps the second', async () => {
-    render(<StrictMode>{routerAt(routes(), ['/tags/1/delete'])}</StrictMode>);
+    render(<StrictMode>{routerAt(routes(), ['/etiquetas/1/excluir'])}</StrictMode>);
 
     expect(await screen.findByText(PROMOCAO_CONFIRMATION)).toBeInTheDocument();
     const signals = (mockGet.mock.calls as [string, AbortSignal][]).map(([, signal]) => signal);
@@ -118,7 +118,7 @@ describe('TagDeletePage', () => {
   });
 
   it('shows the question and the warning on separate lines', async () => {
-    renderAt(['/tags/1/delete']);
+    renderAt(['/etiquetas/1/excluir']);
 
     expect(await screen.findByText(PROMOCAO_CONFIRMATION)).toBeInTheDocument();
     expect(screen.getByText('Essa ação não pode ser desfeita.')).toBeInTheDocument();
@@ -127,7 +127,7 @@ describe('TagDeletePage', () => {
   it('announces the load and keeps Excluir disabled until the tag arrives', async () => {
     let resolveGet!: (result: { ok: true; data: Tag }) => void;
     mockGet.mockReturnValue(new Promise((resolve) => (resolveGet = resolve)));
-    renderAt(['/tags/1/delete']);
+    renderAt(['/etiquetas/1/excluir']);
 
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByRole('status')).toHaveTextContent('Carregando…');
@@ -140,10 +140,10 @@ describe('TagDeletePage', () => {
     expect(screen.getByRole('button', { name: 'Excluir' })).toBeEnabled();
   });
 
-  it('deletes the tag, reloads the list from the backend and returns to /tags on confirm', async () => {
+  it('deletes the tag, reloads the list from the backend and returns to /etiquetas on confirm', async () => {
     const user = userEvent.setup();
     mockDelete.mockResolvedValue({ ok: true, data: undefined });
-    renderAt(['/tags']);
+    renderAt(['/etiquetas']);
     await screen.findByText('Promoção');
 
     await user.click(screen.getByRole('link', { name: 'Excluir Promoção' }));
@@ -154,7 +154,9 @@ describe('TagDeletePage', () => {
     expect(mockDelete).toHaveBeenCalledWith('1');
     await waitFor(() => expect(mockList).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(screen.queryByText('Promoção')).not.toBeInTheDocument());
-    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('location: /tags'));
+    await waitFor(() =>
+      expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas'),
+    );
     expect(screen.queryByRole('heading', { name: 'Excluir etiqueta?' })).not.toBeInTheDocument();
   });
 
@@ -164,7 +166,7 @@ describe('TagDeletePage', () => {
       ok: false,
       error: { status: 409, code: 'Tag.InUse', title: 'Esta etiqueta está em uso por 3 serviços.' },
     });
-    renderAt(['/tags']);
+    renderAt(['/etiquetas']);
     await screen.findByText('Promoção');
 
     await user.click(screen.getByRole('link', { name: 'Excluir Promoção' }));
@@ -192,7 +194,7 @@ describe('TagDeletePage', () => {
         },
       },
     });
-    renderAt(['/tags/1/delete']);
+    renderAt(['/etiquetas/1/excluir']);
     await screen.findByText(PROMOCAO_CONFIRMATION);
     await user.click(screen.getByRole('button', { name: 'Excluir' }));
     const link = await screen.findByRole('link', { name: /Ana Lima.*outra aba/ });
@@ -234,7 +236,7 @@ describe('TagDeletePage', () => {
         },
       },
     });
-    renderAt(['/tags/1/delete']);
+    renderAt(['/etiquetas/1/excluir']);
     await screen.findByText(PROMOCAO_CONFIRMATION);
     await user.click(screen.getByRole('button', { name: 'Excluir' }));
     expect(
@@ -271,7 +273,7 @@ describe('TagDeletePage', () => {
         },
       },
     });
-    renderAt(['/tags/1/delete']);
+    renderAt(['/etiquetas/1/excluir']);
     await screen.findByText(PROMOCAO_CONFIRMATION);
     await user.click(screen.getByRole('button', { name: 'Excluir' }));
     expect(await screen.findByText('Sem identificador')).toBeInTheDocument();
@@ -306,7 +308,7 @@ describe('TagDeletePage', () => {
         },
       },
     });
-    renderAt(['/tags/1/delete']);
+    renderAt(['/etiquetas/1/excluir']);
     await screen.findByText(PROMOCAO_CONFIRMATION);
     await user.click(screen.getByRole('button', { name: 'Excluir' }));
     const other = await screen.findByRole('region', { name: 'Outros vínculos' });
@@ -334,7 +336,7 @@ describe('TagDeletePage', () => {
         errors: { NewFeature: entries },
       },
     });
-    renderAt(['/tags/1/delete']);
+    renderAt(['/etiquetas/1/excluir']);
     await screen.findByText(PROMOCAO_CONFIRMATION);
     await user.click(screen.getByRole('button', { name: 'Excluir' }));
     expect(await screen.findByText('Etiqueta em uso.')).toBeInTheDocument();
@@ -362,7 +364,7 @@ describe('TagDeletePage', () => {
       .mockResolvedValueOnce(blocked('Ana'))
       .mockResolvedValueOnce(blocked('Bia'))
       .mockResolvedValueOnce({ ok: true, data: undefined });
-    renderAt(['/tags/1/delete']);
+    renderAt(['/etiquetas/1/excluir']);
     await screen.findByText(PROMOCAO_CONFIRMATION);
     await user.click(screen.getByRole('button', { name: 'Excluir' }));
     await screen.findByRole('link', { name: /Ana/ });
@@ -396,7 +398,7 @@ describe('TagDeletePage', () => {
             resolveRetry = resolve;
           }),
       );
-    renderAt(['/tags/1/delete']);
+    renderAt(['/etiquetas/1/excluir']);
     await screen.findByText(PROMOCAO_CONFIRMATION);
     await user.click(screen.getByRole('button', { name: 'Excluir' }));
     await screen.findByRole('link', { name: /Ana/ });
@@ -423,7 +425,7 @@ describe('TagDeletePage', () => {
         error: { status: 409, code: 'Tag.SaveFailed', title: 'Não foi possível excluir.' },
       })
       .mockResolvedValueOnce({ ok: true, data: undefined });
-    renderAt(['/tags/1/delete']);
+    renderAt(['/etiquetas/1/excluir']);
     await screen.findByText(PROMOCAO_CONFIRMATION);
     await user.click(screen.getByRole('button', { name: 'Excluir' }));
     expect(await screen.findByText('Não foi possível excluir.')).toBeInTheDocument();
@@ -441,7 +443,7 @@ describe('TagDeletePage', () => {
     const router = createMemoryRouter(
       [
         {
-          path: '/tags',
+          path: '/etiquetas',
           handle: { crumb: 'Etiquetas' },
           element: (
             <>
@@ -449,10 +451,10 @@ describe('TagDeletePage', () => {
               <LocationProbe />
             </>
           ),
-          children: [{ path: ':id/delete', element: <TagDeletePage /> }],
+          children: [{ path: ':id/excluir', element: <TagDeletePage /> }],
         },
       ],
-      { initialEntries: ['/tags'] },
+      { initialEntries: ['/etiquetas'] },
     );
     render(<RouterProvider router={router} />);
     await screen.findByText('VIP');
@@ -460,11 +462,13 @@ describe('TagDeletePage', () => {
     await user.click(screen.getByRole('link', { name: 'Excluir VIP' }));
     await screen.findByText(/excluir a etiqueta "VIP"/);
     await user.click(screen.getByRole('button', { name: 'Excluir' }));
-    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('location: /tags'));
+    await waitFor(() =>
+      expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas'),
+    );
 
     await act(() => router.navigate(-1));
 
-    expect(screen.getByTestId('location').textContent).toBe('location: /tags');
+    expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas');
     expect(screen.queryByRole('heading', { name: 'Excluir etiqueta?' })).not.toBeInTheDocument();
   });
 
@@ -475,7 +479,7 @@ describe('TagDeletePage', () => {
     const router = createMemoryRouter(
       [
         {
-          path: '/tags',
+          path: '/etiquetas',
           handle: { crumb: 'Etiquetas' },
           element: (
             <>
@@ -483,10 +487,10 @@ describe('TagDeletePage', () => {
               <LocationProbe />
             </>
           ),
-          children: [{ path: ':id/delete', element: <TagDeletePage /> }],
+          children: [{ path: ':id/excluir', element: <TagDeletePage /> }],
         },
       ],
-      { initialEntries: ['/tags?q=vip', '/tags'] },
+      { initialEntries: ['/etiquetas?q=vip', '/etiquetas'] },
     );
     render(<RouterProvider router={router} />);
     await screen.findByText('VIP');
@@ -496,14 +500,14 @@ describe('TagDeletePage', () => {
     await user.click(screen.getByRole('button', { name: 'Excluir' }));
     await waitFor(() => expect(mockDelete).toHaveBeenCalledWith('2'));
     await act(() => router.navigate(-1));
-    expect(screen.getByTestId('location').textContent).toBe('location: /tags');
+    expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas');
     const navigate = vi.spyOn(router, 'navigate');
 
     resolveDelete({ ok: true, data: undefined });
     await waitFor(() => expect(mockList).toHaveBeenCalledTimes(2));
 
     expect(navigate).not.toHaveBeenCalled();
-    expect(screen.getByTestId('location').textContent).toBe('location: /tags');
+    expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas');
   });
 
   it('closes without deleting when Cancelar is clicked, with the search the list had still on screen and in the address', async () => {
@@ -513,7 +517,7 @@ describe('TagDeletePage', () => {
         listOf(search ? TAGS.filter((tag) => tag.name.toLowerCase().includes(search)) : TAGS),
       ),
     );
-    renderAt(['/tags']);
+    renderAt(['/etiquetas']);
     await screen.findByText('VIP');
     await user.type(screen.getByLabelText('Buscar etiquetas por nome'), 'promo{Enter}');
     await waitFor(() => expect(screen.queryByText('VIP')).not.toBeInTheDocument());
@@ -523,7 +527,7 @@ describe('TagDeletePage', () => {
 
     expect(mockDelete).not.toHaveBeenCalled();
     await waitFor(() =>
-      expect(screen.getByTestId('location').textContent).toBe('location: /tags?search=promo'),
+      expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas?search=promo'),
     );
     expect(screen.getByLabelText('Buscar etiquetas por nome')).toHaveValue('promo');
     expect(screen.getByText('Promoção')).toBeInTheDocument();
@@ -534,7 +538,7 @@ describe('TagDeletePage', () => {
   it('shows the backend message in a toast and returns to the list when the tag does not exist', async () => {
     const toastModule = await import('@/shared/ui/toast');
     const toastAddSpy = vi.spyOn(toastModule.toast, 'add');
-    renderAt(['/tags/missing-id/delete']);
+    renderAt(['/etiquetas/missing-id/excluir']);
 
     await waitFor(() =>
       expect(toastAddSpy).toHaveBeenCalledWith(
@@ -552,22 +556,28 @@ describe('TagDeletePage', () => {
         }),
       ),
     );
-    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('location: /tags'));
+    await waitFor(() =>
+      expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas'),
+    );
     toastAddSpy.mockRestore();
   });
 
-  it('returns to /tags, leaving behind the search its address carried, when a deep-linked tag does not exist', async () => {
-    renderAt(['/tags/missing-id/delete?search=promo']);
+  it('returns to /etiquetas, leaving behind the search its address carried, when a deep-linked tag does not exist', async () => {
+    renderAt(['/etiquetas/missing-id/excluir?search=promo']);
 
-    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('location: /tags'));
+    await waitFor(() =>
+      expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas'),
+    );
   });
 
   it('shows that toast only once under StrictMode, whose double-run effect would otherwise repeat it', async () => {
     const toastModule = await import('@/shared/ui/toast');
     const toastAddSpy = vi.spyOn(toastModule.toast, 'add');
-    render(<StrictMode>{routerAt(routes(), ['/tags/missing-id/delete'])}</StrictMode>);
+    render(<StrictMode>{routerAt(routes(), ['/etiquetas/missing-id/excluir'])}</StrictMode>);
 
-    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('location: /tags'));
+    await waitFor(() =>
+      expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas'),
+    );
     const notFoundToasts = toastAddSpy.mock.calls.filter(
       ([options]) => options.title === 'Não foi possível abrir a etiqueta',
     );
@@ -578,7 +588,7 @@ describe('TagDeletePage', () => {
   describe('native keyboard focus', () => {
     it('keeps deleting deliberate: the confirmation opens on Cancelar, so a following Enter cancels', async () => {
       const user = userEvent.setup();
-      renderAt(['/tags']);
+      renderAt(['/etiquetas']);
       await screen.findByText('Promoção');
 
       screen.getByRole('link', { name: 'Excluir Promoção' }).focus();
@@ -588,7 +598,7 @@ describe('TagDeletePage', () => {
       await user.keyboard('{Enter}');
 
       await waitFor(() =>
-        expect(screen.getByTestId('location').textContent).toBe('location: /tags'),
+        expect(screen.getByTestId('location').textContent).toBe('location: /etiquetas'),
       );
       expect(mockDelete).not.toHaveBeenCalled();
     });
