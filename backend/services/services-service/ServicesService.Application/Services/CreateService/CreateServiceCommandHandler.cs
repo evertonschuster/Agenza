@@ -9,16 +9,16 @@ public sealed class CreateServiceCommandHandler : ICommandHandler<CreateServiceC
     private readonly IServiceRepository _serviceRepository;
     private readonly ICategoryRepository _categoryRepository;
     private readonly ITagRepository _tagRepository;
-    private readonly IServiceCodeGenerator _serviceCodeGenerator;
+    private readonly ICodeGenerator _codeGenerator;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<CreateServiceCommandHandler> _logger;
 
-    public CreateServiceCommandHandler(IServiceRepository serviceRepository, ICategoryRepository categoryRepository, ITagRepository tagRepository, IServiceCodeGenerator serviceCodeGenerator, IUnitOfWork unitOfWork, ILogger<CreateServiceCommandHandler> logger)
+    public CreateServiceCommandHandler(IServiceRepository serviceRepository, ICategoryRepository categoryRepository, ITagRepository tagRepository, ICodeGenerator codeGenerator, IUnitOfWork unitOfWork, ILogger<CreateServiceCommandHandler> logger)
     {
         _serviceRepository = serviceRepository;
         _categoryRepository = categoryRepository;
         _tagRepository = tagRepository;
-        _serviceCodeGenerator = serviceCodeGenerator;
+        _codeGenerator = codeGenerator;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
@@ -97,7 +97,7 @@ public sealed class CreateServiceCommandHandler : ICommandHandler<CreateServiceC
     private async Task<Result<Service>> CreateServiceAsync(CreateServiceCommand command, CancellationToken cancellationToken)
     {
         // Requested after the checks, so a rejected create does not burn a code.
-        var code = await _serviceCodeGenerator.GetNextCodeAsync(cancellationToken);
+        var code = await _codeGenerator.GetNextCodeAsync<Service>(cancellationToken);
         var serviceResult = command.ToModel(code);
         if (serviceResult.IsFailure)
         {

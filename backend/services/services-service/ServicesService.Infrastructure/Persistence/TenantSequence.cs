@@ -1,6 +1,6 @@
 namespace ServicesService.Infrastructure.Persistence;
 
-// Infrastructure-only counter backing IServiceCodeGenerator - not a Domain
+// Infrastructure-only counter backing ICodeGenerator - not a Domain
 // aggregate, so it doesn't inherit BaseEntity/TenantOwnedEntity and isn't
 // covered by the soft-delete/tenant query-filter conventions.
 public class TenantSequence

@@ -20,7 +20,7 @@ public class UnitOfWork : IUnitOfWork
 
     public async Task<PersistenceResult<int>> SaveChangesAsync(CancellationToken cancellationToken)
     {
-        // Commits/rolls back alongside any transaction ServiceCodeGenerator began,
+        // Commits/rolls back alongside any transaction CodeGenerator began,
         // so a code-sequence increment never survives a rejected save.
         var ambientTransaction = _dbContext.Database.CurrentTransaction;
 

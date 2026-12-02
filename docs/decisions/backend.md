@@ -137,6 +137,15 @@ errors).
 - **Keeping `DurationRange` as an unpersisted argument.** The entity broke it into three integers
   and lost the value; it was renamed because it is a duration, not only a range.
 
+## Tenant-scoped sequential codes
+
+### Decision
+
+Sequence keys are the entity CLR type's simple name, scoped to the current tenant and the owning
+service's schema. Renaming an entity must migrate its persisted sequence key to preserve continuity;
+mapped entity types that need independent sequences must have distinct simple names. The increment
+and the entity's save share a transaction, so a rejected creation does not consume a code.
+
 ## Dates and time zones
 
 ### Decision

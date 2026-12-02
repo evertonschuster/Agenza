@@ -39,7 +39,7 @@ public static class DependencyInjection
         services.AddScoped<IClientRepository, ClientRepository>();
         // #153 replaces this with the real repository; until then no appointment exists, so none can block a deactivation or a deletion.
         services.AddScoped<IAppointmentRepository, PendingAppointmentRepository>();
-        services.AddScoped<IServiceCodeGenerator, ServiceCodeGenerator>();
+        services.AddScoped<ICodeGenerator, CodeGenerator>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;
