@@ -1,3 +1,4 @@
+import { useParams } from 'react-router';
 import { FormProvider } from 'react-hook-form';
 import { FormErrorBanner } from '@/shared/form/fields';
 import { DiscardChangesDialog } from '@/widgets/discard-changes-dialog';
@@ -14,6 +15,12 @@ import { useServiceFormPage } from './useServiceFormPage';
 import { ServiceFormStatus } from './useServiceFormPage.types';
 
 export function ServiceFormPage() {
+  const { id } = useParams();
+
+  return <ServiceForm key={id ?? 'novo'} />;
+}
+
+function ServiceForm() {
   const {
     status,
     serviceCode,

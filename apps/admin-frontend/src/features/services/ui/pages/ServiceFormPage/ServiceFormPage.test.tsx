@@ -646,6 +646,27 @@ describe('ServiceFormPage, situação do serviço', () => {
     toastAdd.mockRestore();
   });
 
+  it('não pede para descartar alterações depois de desativar quando nada mais foi alterado', async () => {
+    const user = userEvent.setup();
+    mockDeactivate.mockResolvedValue({ ok: true, data: { ...EXISTING, status: 'inactive' } });
+    renderPage('/servicos/s1/editar');
+    const name = await screen.findByLabelText('Nome');
+    await user.click(screen.getByRole('button', { name: 'Desativar serviço' }));
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Desativar' }),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    await user.clear(name);
+    await user.type(name, 'Outro nome');
+    await user.clear(name);
+    await user.type(name, EXISTING.name);
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/servicos$/));
+    expect(screen.queryByRole('dialog', { name: 'Descartar alterações?' })).not.toBeInTheDocument();
+  });
+
   it('reativa um serviço inativo com um botão de confirmar simples', async () => {
     const user = userEvent.setup();
     mockGet.mockResolvedValue({ ok: true, data: { ...EXISTING, status: 'inactive' } });

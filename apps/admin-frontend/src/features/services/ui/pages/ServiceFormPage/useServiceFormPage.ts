@@ -43,7 +43,13 @@ export function useServiceFormPage(): UseServiceFormPageResult {
     status: serviceStatus,
     deactivate: servicesRepository.deactivate,
     reactivate: servicesRepository.reactivate,
-    onChanged: (changed) => methods.setValue('status', changed.status),
+    onChanged: (changed) => {
+      methods.reset(
+        { ...methods.formState.defaultValues, status: changed.status },
+        { keepValues: true, keepDirty: true, keepErrors: true, keepTouched: true },
+      );
+      methods.setValue('status', changed.status);
+    },
   });
 
   useEffect(() => {

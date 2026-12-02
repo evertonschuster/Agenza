@@ -95,6 +95,27 @@ describe('useActiveStatusChange, troca de id', () => {
 
     expect(result.current?.isConfirming).toBe(false);
   });
+
+  it('não reabre a confirmação ao voltar para o cadastro em que ela foi aberta', () => {
+    const base = { name: 'Alfa', noun: 'coisa', status: 'active' as const };
+    const { result, rerender } = renderHook(
+      ({ id }: { id: string }) =>
+        useActiveStatusChange<Thing>({
+          ...base,
+          id,
+          deactivate: mockDeactivate,
+          reactivate: mockReactivate,
+          onChanged: mockChanged,
+        }),
+      { initialProps: { id: 't1' } },
+    );
+    act(() => result.current?.onOpen());
+
+    rerender({ id: 't2' });
+    rerender({ id: 't1' });
+
+    expect(result.current?.isConfirming).toBe(false);
+  });
 });
 
 describe('useActiveStatusChange, situação indisponível', () => {

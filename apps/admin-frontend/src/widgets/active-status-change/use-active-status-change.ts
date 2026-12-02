@@ -10,10 +10,11 @@ function useActiveStatusChange<T>(
   const { id, name, noun, status, deactivate, reactivate, onChanged } = options;
   const [confirmingId, setConfirmingId] = useState<string>();
 
-  if (id === undefined || status === undefined) {
-    if (confirmingId !== undefined) setConfirmingId(undefined);
-    return undefined;
+  const isUnavailable = id === undefined || status === undefined;
+  if (confirmingId !== undefined && (isUnavailable || confirmingId !== id)) {
+    setConfirmingId(undefined);
   }
+  if (id === undefined || status === undefined) return undefined;
 
   return {
     name,
