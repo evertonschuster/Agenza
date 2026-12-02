@@ -2,15 +2,9 @@ import type { LucideIcon } from 'lucide-react';
 import type { ApiResult } from '@/shared/api/servicesFacade';
 import type { Status } from '@/shared/values/status';
 
-interface ActiveStatusSubject {
-  noun: string;
-  nounPlural: string;
-  gender: 'masculine' | 'feminine';
-}
-
 interface ActiveStatusChange<T> {
   name: string;
-  subject: ActiveStatusSubject;
+  noun: string;
   status: Status;
   isConfirming: boolean;
   onOpen: () => void;
@@ -22,7 +16,7 @@ interface ActiveStatusChange<T> {
 interface UseActiveStatusChangeOptions<T> {
   id: string | undefined;
   name: string;
-  subject: ActiveStatusSubject;
+  noun: string;
   status: Status | undefined;
   deactivate: (id: string) => Promise<ApiResult<T>>;
   reactivate: (id: string) => Promise<ApiResult<T>>;
@@ -37,7 +31,7 @@ interface ActiveStatusAction {
 type ActiveStatusActions = Partial<Record<Status, Partial<ActiveStatusAction>>>;
 
 interface ActiveStatusChangeButtonProps {
-  change: Pick<ActiveStatusChange<unknown>, 'status' | 'subject' | 'onOpen'>;
+  change: Pick<ActiveStatusChange<unknown>, 'status' | 'noun' | 'onOpen'>;
   actions?: ActiveStatusActions;
   disabled?: boolean;
 }
@@ -52,6 +46,5 @@ export type {
   ActiveStatusChange,
   ActiveStatusChangeButtonProps,
   ActiveStatusChangeDialogProps,
-  ActiveStatusSubject,
   UseActiveStatusChangeOptions,
 };

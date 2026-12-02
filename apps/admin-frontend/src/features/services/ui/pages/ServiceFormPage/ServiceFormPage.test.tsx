@@ -622,7 +622,9 @@ describe('ServiceFormPage, situação do serviço', () => {
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByRole('heading', { name: 'Desativar serviço?' })).toBeInTheDocument();
     expect(
-      within(dialog).getByText(/Sessão de fisioterapia deixa de aparecer entre os serviços ativos/),
+      within(dialog).getByText(
+        /O cadastro de Sessão de fisioterapia deixa de aparecer nas listagens/,
+      ),
     ).toBeInTheDocument();
     const confirm = within(dialog).getByRole('button', { name: 'Desativar' });
     expect(confirm).toHaveAttribute('data-variant', 'destructive');
@@ -637,8 +639,8 @@ describe('ServiceFormPage, situação do serviço', () => {
     expect(screen.getByRole('button', { name: 'Reativar serviço' })).toBeInTheDocument();
     expect(screen.getByLabelText('Nome')).toHaveValue('Sessão de fisioterapia 2');
     expect(toastAdd).toHaveBeenCalledWith({
-      title: 'Serviço desativado',
-      description: 'O serviço Sessão de fisioterapia foi desativado.',
+      title: 'Cadastro desativado',
+      description: 'O cadastro de Sessão de fisioterapia foi desativado.',
       type: 'success',
     });
     toastAdd.mockRestore();

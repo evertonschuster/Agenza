@@ -7,7 +7,7 @@ import { useCloseRoute } from '@/shared/hooks/useCloseRoute';
 import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard';
 import { SERVICES_PATH } from '@/shared/routes/servicePaths';
 import { toast } from '@/shared/ui/toast';
-import { useActiveStatusChange, type ActiveStatusSubject } from '@/widgets/active-status-change';
+import { useActiveStatusChange } from '@/widgets/active-status-change';
 import { servicesRepository } from '../../../api/servicesRepository';
 import { createService, updateService } from '../../../application/serviceUseCases';
 import {
@@ -19,12 +19,6 @@ import {
   type ServiceFormValues,
 } from './serviceForm';
 import { ServiceFormStatus, type UseServiceFormPageResult } from './useServiceFormPage.types';
-
-const SERVICE_SUBJECT: ActiveStatusSubject = {
-  noun: 'serviço',
-  nounPlural: 'serviços',
-  gender: 'masculine',
-};
 
 export function useServiceFormPage(): UseServiceFormPageResult {
   const { id } = useParams();
@@ -45,7 +39,7 @@ export function useServiceFormPage(): UseServiceFormPageResult {
   const statusChange = useActiveStatusChange({
     id,
     name: methods.formState.defaultValues?.name ?? '',
-    subject: SERVICE_SUBJECT,
+    noun: 'serviço',
     status: serviceStatus,
     deactivate: servicesRepository.deactivate,
     reactivate: servicesRepository.reactivate,

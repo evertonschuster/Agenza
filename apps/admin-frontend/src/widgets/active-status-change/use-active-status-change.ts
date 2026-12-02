@@ -7,14 +7,14 @@ import type {
 function useActiveStatusChange<T>(
   options: UseActiveStatusChangeOptions<T>,
 ): ActiveStatusChange<T> | undefined {
-  const { id, name, subject, status, deactivate, reactivate, onChanged } = options;
+  const { id, name, noun, status, deactivate, reactivate, onChanged } = options;
   const [isConfirming, setIsConfirming] = useState(false);
 
   if (id === undefined || status === undefined) return undefined;
 
   return {
     name,
-    subject,
+    noun,
     status,
     isConfirming,
     onOpen: () => setIsConfirming(true),

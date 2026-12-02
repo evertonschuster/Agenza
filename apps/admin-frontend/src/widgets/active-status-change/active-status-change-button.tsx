@@ -9,9 +9,9 @@ const DEFAULT_ICONS = { active: PowerOffIcon, inactive: PowerIcon } as const sat
 >;
 
 function ActiveStatusChangeButton({ change, actions, disabled }: ActiveStatusChangeButtonProps) {
-  const { status, subject, onOpen } = change;
+  const { status, noun, onOpen } = change;
   const label =
-    actions?.[status]?.label ?? `${status === 'active' ? 'Desativar' : 'Reativar'} ${subject.noun}`;
+    actions?.[status]?.label ?? `${status === 'active' ? 'Desativar' : 'Reativar'} ${noun}`;
   const Icon = actions?.[status]?.icon ?? DEFAULT_ICONS[status];
 
   return (

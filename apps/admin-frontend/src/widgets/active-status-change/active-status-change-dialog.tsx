@@ -2,36 +2,12 @@ import { PowerIcon, PowerOffIcon } from 'lucide-react';
 import { ConfirmDialog } from '@/widgets/confirm-dialog';
 import type { ActiveStatusChangeDialogProps } from './active-status-change.types';
 
-const FORMS = {
-  masculine: {
-    the: 'o',
-    thePlural: 'os',
-    active: 'ativos',
-    deactivated: 'desativado',
-    reactivated: 'reativado',
-  },
-  feminine: {
-    the: 'a',
-    thePlural: 'as',
-    active: 'ativas',
-    deactivated: 'desativada',
-    reactivated: 'reativada',
-  },
-} as const;
-
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
 function ActiveStatusChangeDialog<T>({ change }: ActiveStatusChangeDialogProps<T>) {
   if (!change?.isConfirming) return null;
 
-  const { status, subject, name } = change;
-  const { noun, nounPlural, gender } = subject;
-  const form = FORMS[gender];
-  const listed = `entre ${form.thePlural} ${nounPlural} ${form.active}`;
+  const { status, noun, name } = change;
   const isDeactivating = status === 'active';
-  const done = isDeactivating ? form.deactivated : form.reactivated;
+  const done = isDeactivating ? 'desativado' : 'reativado';
 
   return (
     <ConfirmDialog
@@ -41,17 +17,14 @@ function ActiveStatusChangeDialog<T>({ change }: ActiveStatusChangeDialogProps<T
       confirmation={{
         title: `${isDeactivating ? 'Desativar' : 'Reativar'} ${noun}?`,
         description: isDeactivating
-          ? `${name} deixa de aparecer ${listed}. O cadastro continua salvo e pode ser reativado quando precisar.`
-          : `${name} volta a aparecer ${listed}.`,
+          ? `O cadastro de ${name} deixa de aparecer nas listagens. Ele continua salvo e pode ser reativado quando precisar.`
+          : `O cadastro de ${name} volta a aparecer nas listagens.`,
         icon: isDeactivating ? PowerOffIcon : PowerIcon,
         confirmLabel: isDeactivating ? 'Desativar' : 'Reativar',
         confirmVariant: isDeactivating ? 'destructive' : 'default',
       }}
       error={{ blockedTitle: `Não é possível ${isDeactivating ? 'desativar' : 'reativar'}` }}
-      success={{
-        title: `${capitalize(noun)} ${done}`,
-        description: `${capitalize(form.the)} ${noun} ${name} foi ${done}.`,
-      }}
+      success={{ title: `Cadastro ${done}`, description: `O cadastro de ${name} foi ${done}.` }}
     />
   );
 }

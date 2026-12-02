@@ -9,16 +9,12 @@ import {
   ActiveStatusChangeDialog,
   useActiveStatusChange,
   type ActiveStatusActions,
-  type ActiveStatusSubject,
 } from '.';
 
 interface Thing {
   id: string;
   status: Status;
 }
-
-const FEMININE: ActiveStatusSubject = { noun: 'coisa', nounPlural: 'coisas', gender: 'feminine' };
-const MASCULINE: ActiveStatusSubject = { noun: 'item', nounPlural: 'itens', gender: 'masculine' };
 
 const { mockDeactivate, mockReactivate, mockChanged } = vi.hoisted(() => ({
   mockDeactivate: vi.fn(),
@@ -29,7 +25,7 @@ const { mockDeactivate, mockReactivate, mockChanged } = vi.hoisted(() => ({
 interface HarnessProps {
   status?: Status | undefined;
   id?: string | undefined;
-  subject?: ActiveStatusSubject;
+  noun?: string;
   isSaving?: boolean;
   actions?: ActiveStatusActions;
 }
@@ -37,14 +33,14 @@ interface HarnessProps {
 function Harness({
   status = 'active',
   id = 't1',
-  subject = FEMININE,
+  noun = 'coisa',
   isSaving = false,
   actions,
 }: Readonly<HarnessProps>) {
   const change = useActiveStatusChange<Thing>({
     id,
     name: 'Alfa',
-    subject,
+    noun,
     status,
     deactivate: mockDeactivate,
     reactivate: mockReactivate,
@@ -72,7 +68,7 @@ function done(thing: Thing): ApiResult<Thing> {
 describe('useActiveStatusChange', () => {
   const options = {
     name: 'Alfa',
-    subject: FEMININE,
+    noun: 'coisa',
     deactivate: mockDeactivate,
     reactivate: mockReactivate,
     onChanged: mockChanged,
@@ -127,7 +123,7 @@ describe('ActiveStatusChangeButton e ActiveStatusChangeDialog', () => {
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByRole('heading', { name: 'Desativar coisa?' })).toBeInTheDocument();
     expect(
-      within(dialog).getByText(/Alfa deixa de aparecer entre as coisas ativas\./),
+      within(dialog).getByText(/O cadastro de Alfa deixa de aparecer nas listagens\./),
     ).toBeInTheDocument();
     const confirm = within(dialog).getByRole('button', { name: 'Desativar' });
     expect(confirm).toHaveAttribute('data-variant', 'destructive');
@@ -140,31 +136,31 @@ describe('ActiveStatusChangeButton e ActiveStatusChangeDialog', () => {
     expect(mockReactivate).not.toHaveBeenCalled();
     expect(mockChanged).toHaveBeenCalledExactlyOnceWith(changed);
     expect(toastAdd).toHaveBeenCalledWith({
-      title: 'Coisa desativada',
-      description: 'A coisa Alfa foi desativada.',
+      title: 'Cadastro desativado',
+      description: 'O cadastro de Alfa foi desativado.',
       type: 'success',
     });
     toastAdd.mockRestore();
   });
 
-  it('concorda com o gênero masculino nos textos gerados', async () => {
+  it('gera os textos de reativação a partir do substantivo', async () => {
     const user = userEvent.setup();
     const toastAdd = vi.spyOn(toast, 'add');
     mockReactivate.mockResolvedValue(done({ id: 't1', status: 'active' }));
-    render(<Harness status="inactive" subject={MASCULINE} />);
+    render(<Harness status="inactive" noun="item" />);
 
     await user.click(screen.getByRole('button', { name: 'Reativar item' }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByRole('heading', { name: 'Reativar item?' })).toBeInTheDocument();
     expect(
-      within(dialog).getByText('Alfa volta a aparecer entre os itens ativos.'),
+      within(dialog).getByText('O cadastro de Alfa volta a aparecer nas listagens.'),
     ).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Reativar' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(toastAdd).toHaveBeenCalledWith({
-      title: 'Item reativado',
-      description: 'O item Alfa foi reativado.',
+      title: 'Cadastro reativado',
+      description: 'O cadastro de Alfa foi reativado.',
       type: 'success',
     });
     toastAdd.mockRestore();
