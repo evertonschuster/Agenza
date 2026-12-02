@@ -5,6 +5,5 @@ public interface IUnitOfWork
 {
     Task<PersistenceResult<int>> SaveChangesAsync(CancellationToken cancellationToken);
 
-    // For a handler that returns early after ICodeGenerator already opened an ambient transaction - closes it without a save.
     Task RollbackAsync(CancellationToken cancellationToken);
 }

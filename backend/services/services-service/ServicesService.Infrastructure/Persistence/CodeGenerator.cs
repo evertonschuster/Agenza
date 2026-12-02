@@ -17,11 +17,6 @@ public class CodeGenerator : ICodeGenerator
     public async Task<int> GetNextCodeAsync<TEntity>(CancellationToken cancellationToken)
         where TEntity : TenantOwnedEntity
     {
-        if (_dbContext.Model.FindEntityType(typeof(TEntity)) is null)
-        {
-            throw new InvalidOperationException($"Entity '{typeof(TEntity).Name}' is not mapped in the current context.");
-        }
-
         var entityName = typeof(TEntity).Name;
         var tenantId = _currentTenantProvider.TenantId;
 
