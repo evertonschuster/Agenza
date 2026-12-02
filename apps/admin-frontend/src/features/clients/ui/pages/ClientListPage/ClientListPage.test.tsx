@@ -172,7 +172,7 @@ describe('ClientListPage', () => {
     const anaRow = screen.getByRole('row', { name: /Ana Souza/ });
     expect(within(anaRow).getByText('(11) 91234-5678')).toBeInTheDocument();
     expect(within(anaRow).getByText('ana@example.com')).toBeInTheDocument();
-    expect(within(anaRow).getByText('Ativa')).toBeInTheDocument();
+    expect(within(anaRow).getByText('Ativo(a)')).toBeInTheDocument();
   });
 
   it('shows the whole CPF, formatted, as the backend sends it', async () => {
@@ -187,9 +187,9 @@ describe('ClientListPage', () => {
 
     const anaRow = await screen.findByRole('row', { name: /Ana Souza/ });
     const brunoRow = screen.getByRole('row', { name: /Bruno Lima/ });
-    expect(within(anaRow).getByText('Ativa')).toBeInTheDocument();
-    expect(within(brunoRow).getByText('Inativa')).toBeInTheDocument();
-    expect(within(brunoRow).queryByText('Ativa')).not.toBeInTheDocument();
+    expect(within(anaRow).getByText('Ativo(a)')).toBeInTheDocument();
+    expect(within(brunoRow).getByText('Inativo(a)')).toBeInTheDocument();
+    expect(within(brunoRow).queryByText('Ativo(a)')).not.toBeInTheDocument();
   });
 
   it('colors the situation by its status: green for active, neutral gray for inactive', async () => {
@@ -198,8 +198,8 @@ describe('ClientListPage', () => {
     const anaRow = await screen.findByRole('row', { name: /Ana Souza/ });
     const brunoRow = screen.getByRole('row', { name: /Bruno Lima/ });
 
-    expect(within(anaRow).getByText('Ativa')).toHaveAttribute('data-variant', 'success');
-    expect(within(brunoRow).getByText('Inativa')).toHaveAttribute('data-variant', 'muted');
+    expect(within(anaRow).getByText('Ativo(a)')).toHaveAttribute('data-variant', 'success');
+    expect(within(brunoRow).getByText('Inativo(a)')).toHaveAttribute('data-variant', 'muted');
   });
 
   it('says "Não informado" to assistive tech, and shows a dash, for each missing phone, e-mail and CPF', async () => {

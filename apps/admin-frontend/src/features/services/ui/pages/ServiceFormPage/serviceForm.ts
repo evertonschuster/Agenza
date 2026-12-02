@@ -23,7 +23,7 @@ import {
   type ServiceInput,
 } from '../../../model/service';
 import { SERVICE_MODALITIES } from '../../../model/serviceModality';
-import type { ServiceStatus } from '../../../model/serviceStatus';
+import type { Status } from '@/shared/values/status';
 
 const DURATION_RANGE = `de ${SERVICE_DURATION_MIN_MINUTES} a ${SERVICE_DURATION_MAX_MINUTES} minutos`;
 
@@ -148,7 +148,7 @@ export const serviceFormSchema = serviceFormObject
 
 export type ServiceFormFieldValues = z.input<typeof serviceFormSchema> & {
   code?: number;
-  status?: ServiceStatus;
+  status?: Status;
 };
 export type ServiceFormValues = z.output<typeof serviceFormSchema>;
 

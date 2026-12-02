@@ -8,7 +8,6 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import type { ListSectionColumn } from '@/widgets/list-section';
 import type { ClientListItem } from '../../../../model/clientList';
 import { deleteClientPath, editClientPath } from '@/shared/routes/clientPaths';
-import { CLIENT_STATUS_LABELS } from '../../../../model/clientStatus';
 
 export function clientColumns(): ListSectionColumn<ClientListItem>[] {
   return [
@@ -52,13 +51,7 @@ export function clientColumns(): ListSectionColumn<ClientListItem>[] {
       key: 'status',
       header: 'Situação',
       skeleton: <Skeleton className="h-5 w-14 rounded-full" />,
-      cell: (client) => (
-        <ActiveStatusBadge
-          status={client.status}
-          labels={CLIENT_STATUS_LABELS}
-          className="align-top"
-        />
-      ),
+      cell: (client) => <ActiveStatusBadge status={client.status} className="align-top" />,
     },
     {
       key: 'actions',

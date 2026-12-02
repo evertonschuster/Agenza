@@ -1,7 +1,6 @@
 import { ActiveStatusBadge } from '@/shared/ui/active-status-badge';
 import { ActiveStatusChangeButton } from '@/widgets/active-status-change';
 import { PageHeader } from '@/widgets/page-header';
-import { CLIENT_STATUS_LABELS } from '../../../../model/clientStatus';
 import type { ClientFormHeaderProps } from './ClientFormHeader.types';
 
 function ClientFormHeader({ isSaving, statusChange }: ClientFormHeaderProps) {
@@ -9,7 +8,7 @@ function ClientFormHeader({ isSaving, statusChange }: ClientFormHeaderProps) {
 
   return (
     <PageHeader
-      titleAddon={<ActiveStatusBadge status={statusChange.status} labels={CLIENT_STATUS_LABELS} />}
+      titleAddon={<ActiveStatusBadge status={statusChange.status} />}
       actions={<ActiveStatusChangeButton change={statusChange} disabled={isSaving} />}
     />
   );

@@ -1,5 +1,5 @@
 import type { PagedResult } from '@/shared/pagination/paging';
-import type { ClientStatus } from './clientStatus';
+import type { Status } from '@/shared/values/status';
 
 export interface ClientListItem {
   id: string;
@@ -7,7 +7,7 @@ export interface ClientListItem {
   phone: string | null;
   email: string | null;
   cpf: string | null;
-  status: ClientStatus;
+  status: Status;
 }
 
 export type ClientList = PagedResult<ClientListItem>;

@@ -10,7 +10,6 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import type { ListSectionColumn } from '@/widgets/list-section';
 import type { Service } from '../../../../model/service';
 import { ServiceModalityBadge } from '../../../components/ServiceModalityBadge/ServiceModalityBadge';
-import { SERVICE_STATUS_LABELS } from '../../../../model/serviceStatus';
 import { ServiceDurationText } from './ServiceDurationText';
 
 export function serviceColumns(): ListSectionColumn<Service>[] {
@@ -81,13 +80,7 @@ export function serviceColumns(): ListSectionColumn<Service>[] {
       key: 'status',
       header: 'Situação',
       skeleton: <Skeleton className="h-5 w-14 rounded-full" />,
-      cell: (service) => (
-        <ActiveStatusBadge
-          status={service.status}
-          labels={SERVICE_STATUS_LABELS}
-          className="align-top"
-        />
-      ),
+      cell: (service) => <ActiveStatusBadge status={service.status} className="align-top" />,
     },
     {
       key: 'actions',

@@ -1,11 +1,11 @@
 import { PowerIcon, PowerOffIcon } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
-import type { ActiveStatus } from '@/shared/ui/active-status-badge';
+import type { Status } from '@/shared/values/status';
 import { defaultActionLabel } from '../active-status-change-copy';
 import type { ActiveStatusChangeButtonProps } from '../active-status-change.types';
 
 const DEFAULT_ICONS = { active: PowerOffIcon, inactive: PowerIcon } as const satisfies Record<
-  ActiveStatus,
+  Status,
   unknown
 >;
 

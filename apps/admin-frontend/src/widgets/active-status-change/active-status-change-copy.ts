@@ -1,5 +1,5 @@
 import { PowerIcon, PowerOffIcon } from 'lucide-react';
-import type { ActiveStatus } from '@/shared/ui/active-status-badge';
+import type { Status } from '@/shared/values/status';
 import type { ActiveStatusDialogCopy, ActiveStatusSubject } from './active-status-change.types';
 
 const FORMS = {
@@ -25,7 +25,7 @@ function capitalize(text: string): string {
 
 function defaultDialogCopy(
   subject: ActiveStatusSubject,
-  status: ActiveStatus,
+  status: Status,
   name: string,
 ): ActiveStatusDialogCopy {
   const { noun, nounPlural, gender } = subject;
@@ -55,7 +55,7 @@ function defaultDialogCopy(
   };
 }
 
-function defaultActionLabel(subject: ActiveStatusSubject, status: ActiveStatus): string {
+function defaultActionLabel(subject: ActiveStatusSubject, status: Status): string {
   return `${status === 'active' ? 'Desativar' : 'Reativar'} ${subject.noun}`;
 }
 

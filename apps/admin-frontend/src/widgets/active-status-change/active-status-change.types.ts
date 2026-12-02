@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ApiResult } from '@/shared/api/servicesFacade';
-import type { ActiveStatus } from '@/shared/ui/active-status-badge';
+import type { Status } from '@/shared/values/status';
 
 interface ActiveStatusSubject {
   noun: string;
@@ -11,7 +11,7 @@ interface ActiveStatusSubject {
 interface ActiveStatusChange<T> {
   name: string;
   subject: ActiveStatusSubject;
-  status: ActiveStatus;
+  status: Status;
   isConfirming: boolean;
   onOpen: () => void;
   onOpenChange: (open: boolean) => void;
@@ -23,7 +23,7 @@ interface UseActiveStatusChangeOptions<T> {
   id: string | undefined;
   name: string;
   subject: ActiveStatusSubject;
-  status: ActiveStatus | undefined;
+  status: Status | undefined;
   deactivate: (id: string) => Promise<ApiResult<T>>;
   reactivate: (id: string) => Promise<ApiResult<T>>;
   onChanged: (changed: T) => void;
@@ -34,7 +34,7 @@ interface ActiveStatusAction {
   icon: LucideIcon;
 }
 
-type ActiveStatusActions = Partial<Record<ActiveStatus, Partial<ActiveStatusAction>>>;
+type ActiveStatusActions = Partial<Record<Status, Partial<ActiveStatusAction>>>;
 
 interface ActiveStatusDialogCopy {
   title: string;
@@ -47,7 +47,7 @@ interface ActiveStatusDialogCopy {
 }
 
 type ActiveStatusDialogOverrides = Partial<
-  Record<ActiveStatus, (name: string) => Partial<ActiveStatusDialogCopy>>
+  Record<Status, (name: string) => Partial<ActiveStatusDialogCopy>>
 >;
 
 interface ActiveStatusChangeButtonProps {

@@ -3,7 +3,7 @@ import { render, renderHook, screen, waitFor, within } from '@testing-library/re
 import userEvent from '@testing-library/user-event';
 import { StarIcon } from 'lucide-react';
 import type { ApiResult } from '@/shared/api/servicesFacade';
-import type { ActiveStatus } from '@/shared/ui/active-status-badge';
+import type { Status } from '@/shared/values/status';
 import { toast } from '@/shared/ui/toast';
 import {
   ActiveStatusChangeButton,
@@ -16,7 +16,7 @@ import {
 
 interface Thing {
   id: string;
-  status: ActiveStatus;
+  status: Status;
 }
 
 const FEMININE: ActiveStatusSubject = { noun: 'coisa', nounPlural: 'coisas', gender: 'feminine' };
@@ -29,7 +29,7 @@ const { mockDeactivate, mockReactivate, mockChanged } = vi.hoisted(() => ({
 }));
 
 interface HarnessProps {
-  status?: ActiveStatus | undefined;
+  status?: Status | undefined;
   id?: string | undefined;
   subject?: ActiveStatusSubject;
   isSaving?: boolean;

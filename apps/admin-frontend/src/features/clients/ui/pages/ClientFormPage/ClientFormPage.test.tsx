@@ -1062,7 +1062,7 @@ describe('ClientFormPage', () => {
     renderPage();
 
     expect(screen.queryByRole('button', { name: /Desativar|Reativar/ })).not.toBeInTheDocument();
-    expect(screen.queryByText('Ativa')).not.toBeInTheDocument();
+    expect(screen.queryByText('Ativo(a)')).not.toBeInTheDocument();
     expect(mockGet).not.toHaveBeenCalled();
   });
 });
@@ -1163,7 +1163,7 @@ describe('ClientFormPage, editing a person', () => {
       renderEditPage();
 
       await screen.findByLabelText('Nome completo');
-      expect(screen.getByText('Ativa')).toBeInTheDocument();
+      expect(screen.getByText('Ativo(a)')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Desativar pessoa' })).toBeEnabled();
     });
 
@@ -1381,7 +1381,7 @@ describe('ClientFormPage, editing a person', () => {
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
       expect(mockDeactivate).toHaveBeenCalledExactlyOnceWith('c1');
       expect(mockReactivate).not.toHaveBeenCalled();
-      expect(screen.getByText('Inativa')).toBeInTheDocument();
+      expect(screen.getByText('Inativo(a)')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Reativar pessoa' })).toBeInTheDocument();
       expect(screen.getByLabelText('Nome completo')).toHaveValue('Lia Souza Lima');
       expect(toastAdd).toHaveBeenCalledWith({
@@ -1397,7 +1397,7 @@ describe('ClientFormPage, editing a person', () => {
       mockReactivate.mockResolvedValue({ ok: true, data: EXISTING });
       renderEditPage();
       await screen.findByLabelText('Nome completo');
-      expect(screen.getByText('Inativa')).toBeInTheDocument();
+      expect(screen.getByText('Inativo(a)')).toBeInTheDocument();
 
       await user.click(screen.getByRole('button', { name: 'Reativar pessoa' }));
       const dialog = await screen.findByRole('dialog');
@@ -1408,7 +1408,7 @@ describe('ClientFormPage, editing a person', () => {
 
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
       expect(mockReactivate).toHaveBeenCalledExactlyOnceWith('c1');
-      expect(screen.getByText('Ativa')).toBeInTheDocument();
+      expect(screen.getByText('Ativo(a)')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Desativar pessoa' })).toBeInTheDocument();
     });
 
@@ -1437,7 +1437,7 @@ describe('ClientFormPage, editing a person', () => {
       expect(within(dialog).getByText(/outra pessoa já usa este CPF/)).toBeInTheDocument();
       await user.click(within(dialog).getByRole('button', { name: 'Entendi' }));
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-      expect(screen.getByText('Inativa')).toBeInTheDocument();
+      expect(screen.getByText('Inativo(a)')).toBeInTheDocument();
     });
 
     it('changes nothing when the person cancels the confirmation', async () => {
@@ -1452,7 +1452,7 @@ describe('ClientFormPage, editing a person', () => {
 
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
       expect(mockDeactivate).not.toHaveBeenCalled();
-      expect(screen.getByText('Ativa')).toBeInTheDocument();
+      expect(screen.getByText('Ativo(a)')).toBeInTheDocument();
     });
   });
 });
