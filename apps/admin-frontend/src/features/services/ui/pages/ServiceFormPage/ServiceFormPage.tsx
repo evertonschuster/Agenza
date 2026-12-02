@@ -17,7 +17,7 @@ import { ServiceFormStatus } from './useServiceFormPage.types';
 export function ServiceFormPage() {
   const { id } = useParams();
 
-  return <ServiceForm key={id ?? 'novo'} />;
+  return <ServiceForm key={id} />;
 }
 
 function ServiceForm() {
