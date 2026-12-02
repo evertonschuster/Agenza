@@ -2361,7 +2361,7 @@ export interface components {
       email?: null | string;
       /** @description CPF com 11 dígitos válidos, com ou sem pontos e hífen. Não pode já estar cadastrado. Omita se não houver. */
       cpf?: null | string;
-      /** @description Observações administrativas internas, com até 500 caracteres. Omita se não houver. */
+      /** @description Observações sobre o cadastro da pessoa como cliente da empresa, como preferências de contato ou algo que a equipe precisa saber ao lidar com o cadastro, com até 500 caracteres. Não registre aqui o atendimento prestado nem cobranças. Omita se não houver. */
       administrativeNotes?: null | string;
       /** @description Responsáveis pelo cliente, até 10. Obrigatório ao menos um para menores de 18 anos. Omita se não houver. */
       guardians?: null | components['schemas']['GuardianInput'][];
@@ -2585,7 +2585,7 @@ export interface components {
       email: null | string;
       /** @description CPF final com 11 dígitos válidos, com ou sem pontos e hífen. Não pode já estar cadastrado em outro cliente. Envie null para ficar sem CPF. */
       cpf: null | string;
-      /** @description Observações administrativas internas finais, com até 500 caracteres. Envie null para ficar sem observações. */
+      /** @description Observações finais sobre o cadastro da pessoa como cliente da empresa, como preferências de contato ou algo que a equipe precisa saber ao lidar com o cadastro, com até 500 caracteres. Não registre aqui o atendimento prestado nem cobranças. Envie null para ficar sem observações. */
       administrativeNotes: null | string;
       /** @description Lista final de responsáveis, até 10. Substitui a lista atual: envie todos os que devem permanecer. Envie null ou lista vazia para remover todos. Obrigatório ao menos um para menores de 18 anos. */
       guardians: null | components['schemas']['UpdateGuardianInput'][];
