@@ -52,6 +52,7 @@ describe('CommandPalette', () => {
 
     expect(screen.getByRole('option', { name: 'Início' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'Etiquetas' })).toBeInTheDocument();
+    expect(screen.queryByText('Nada encontrado.')).not.toBeInTheDocument();
   });
 
   it('navigates to Etiquetas when its option is clicked', () => {
@@ -71,6 +72,35 @@ describe('CommandPalette', () => {
 
     expect(screen.getByRole('option', { name: 'Etiquetas' })).toBeInTheDocument();
     expect(screen.queryByRole('option', { name: 'Início' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Nada encontrado.')).not.toBeInTheDocument();
+  });
+
+  it('mostra o estado vazio somente enquanto não há comandos correspondentes', async () => {
+    const user = userEvent.setup();
+    renderPalette();
+    const search = screen.getByPlaceholderText('Buscar destinos e comandos...');
+
+    await user.type(search, 'destino inexistente');
+
+    expect(screen.getByText('Nada encontrado.')).toBeInTheDocument();
+    expect(screen.queryAllByRole('option')).toHaveLength(0);
+
+    await user.clear(search);
+    await user.type(search, 'etiquetas');
+
+    expect(screen.getByRole('option', { name: 'Etiquetas' })).toBeInTheDocument();
+    expect(screen.queryByText('Nada encontrado.')).not.toBeInTheDocument();
+  });
+
+  it('navega pelo resultado filtrado usando o teclado', async () => {
+    const user = userEvent.setup();
+    renderPalette();
+
+    await user.type(screen.getByPlaceholderText('Buscar destinos e comandos...'), 'etiquetas');
+    await user.keyboard('{ArrowDown}{Enter}');
+
+    expect(screen.getByTestId('location')).toHaveTextContent('/etiquetas');
+    expect(screen.queryByRole('dialog', { name: 'Paleta de comandos' })).not.toBeInTheDocument();
   });
 
   it('keeps theme and account commands available by click', () => {

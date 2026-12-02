@@ -77,6 +77,8 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
   return (
     <Combobox
+      items={groups.flatMap((group) => group.commands.map((command) => command.id))}
+      filteredItems={filteredGroups.flatMap((group) => group.commands.map((command) => command.id))}
       open={open}
       onOpenChange={onOpenChange}
       value={null}
