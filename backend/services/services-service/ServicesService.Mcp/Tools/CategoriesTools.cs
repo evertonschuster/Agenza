@@ -16,9 +16,6 @@ namespace ServicesService.Mcp.Tools;
 [McpServerToolType]
 public sealed class CategoriesTools(IDispatcher dispatcher)
 {
-    // MCP structured content must be a JSON object, so the list the use case returns is wrapped.
-    public sealed record CategoryListOutput(IReadOnlyList<CategoryResponse> Items);
-
     [McpServerTool(
         Name = "list_categories",
         Title = "Listar categorias",
@@ -27,26 +24,21 @@ public sealed class CategoriesTools(IDispatcher dispatcher)
         Idempotent = true,
         OpenWorld = false,
         UseStructuredContent = true,
-        OutputSchemaType = typeof(CategoryListOutput))]
+        OutputSchemaType = typeof(PagedResult<CategoryResponse>))]
     [Description(
-        "Lista as categorias de serviços da empresa autenticada, com busca opcional por trecho do nome. " +
-        "A busca ignora maiúsculas e minúsculas. Os resultados são ordenados por nome e não há paginação: " +
-        "todas as categorias correspondentes são retornadas em items. " +
-        "Uma busca sem correspondência retorna uma lista vazia. " +
+        "Lista as categorias de serviços da empresa autenticada, com busca opcional por trecho do nome e paginação. " +
+        "A busca ignora maiúsculas e minúsculas. Os resultados são ordenados por nome e, em caso de empate, por ID. " +
+        "Retorna os itens, o total de categorias que correspondem à busca, a página e o tamanho da página. " +
+        "Uma busca sem correspondência ou uma página além dos resultados retorna uma lista vazia. " +
         "Use o campo id de cada item como categoryId em create_service e update_service. " +
         "Não informe usuário ou empresa como entrada.")]
     public async Task<CallToolResult> ListCategories(
-        [Description("Filtro opcional de busca por trecho do nome. Omita para listar todas as categorias.")]
+        [Description("Filtros opcionais de busca e paginação das categorias. Omita para usar a paginação padrão, sem filtro.")]
         ListCategoriesQuery? query = null,
         CancellationToken cancellationToken = default)
     {
         var result = await dispatcher.Query(query ?? new ListCategoriesQuery(), cancellationToken);
-        if (result.IsFailure)
-        {
-            return result.Error.ToToolResult();
-        }
-
-        return Admin.SharedKernel.Result.Success(new CategoryListOutput(result.Value)).ToToolResult();
+        return result.ToToolResult();
     }
 
     [McpServerTool(

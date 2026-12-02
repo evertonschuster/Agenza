@@ -1,0 +1,35 @@
+using ServicesService.Application.Categories.ListCategories;
+
+namespace ServicesService.Tests.Categories.ListCategories;
+
+public class ListCategoriesQueryValidatorTests
+{
+    private readonly ListCategoriesQueryValidator _validator = new();
+
+    [Theory]
+    [InlineData(0, 20, "Page", "Paging.PageInvalid")]
+    [InlineData(int.MinValue, 20, "Page", "Paging.PageInvalid")]
+    [InlineData(int.MaxValue, 20, "Page", "Paging.PageTooLarge")]
+    [InlineData(21_474_838, 100, "Page", "Paging.PageTooLarge")]
+    [InlineData(1, 0, "PageSize", "Paging.PageSizeInvalid")]
+    [InlineData(1, 101, "PageSize", "Paging.PageSizeInvalid")]
+    public void Validate_WithAnInvalidRequest_ReportsTheCodeOnItsProperty(
+        int page, int pageSize, string property, string code)
+    {
+        var result = _validator.Validate(new ListCategoriesQuery { Page = page, PageSize = pageSize });
+
+        var error = result.Errors.Should().ContainSingle().Subject;
+        error.PropertyName.Should().Be(property);
+        error.ErrorCode.Should().Be(code);
+    }
+
+    [Theory]
+    [InlineData(1, 20)]
+    [InlineData(1, 100)]
+    [InlineData(21_474_837, 100)]
+    [InlineData(int.MaxValue, 1)]
+    public void Validate_WithValidPaging_Passes(int page, int pageSize)
+    {
+        _validator.Validate(new ListCategoriesQuery { Page = page, PageSize = pageSize }).IsValid.Should().BeTrue();
+    }
+}

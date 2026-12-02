@@ -3,7 +3,7 @@ using ServicesService.Application.Abstractions;
 
 namespace ServicesService.Application.Categories.ListCategories;
 
-public sealed class ListCategoriesQueryHandler : IQueryHandler<ListCategoriesQuery, IReadOnlyList<CategoryResponse>>
+public sealed class ListCategoriesQueryHandler : IQueryHandler<ListCategoriesQuery, PagedResult<CategoryResponse>>
 {
     private readonly ICategoryRepository _categoryRepository;
 
@@ -12,12 +12,13 @@ public sealed class ListCategoriesQueryHandler : IQueryHandler<ListCategoriesQue
         _categoryRepository = categoryRepository;
     }
 
-    public async Task<Result<IReadOnlyList<CategoryResponse>>> Handle(
+    public async Task<Result<PagedResult<CategoryResponse>>> Handle(
         ListCategoriesQuery query,
         CancellationToken cancellationToken)
     {
-        var categories = await _categoryRepository.ListAsync(query.Search, cancellationToken);
-        IReadOnlyList<CategoryResponse> response = categories.Select(CategoryResponse.FromCategory).ToList();
+        var filter = query.ToFilter();
+        var categories = await _categoryRepository.ListAsync(filter, cancellationToken);
+        var response = categories.Map(CategoryResponse.FromCategory);
 
         return Result.Success(response);
     }

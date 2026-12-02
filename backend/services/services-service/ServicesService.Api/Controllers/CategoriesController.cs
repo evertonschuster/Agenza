@@ -24,7 +24,7 @@ public class CategoriesController : AgenzaControllerBase
     }
 
     [HttpGet]
-    [ProducesResponseType<ApiResponse<IReadOnlyList<CategoryResponse>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<PagedResult<CategoryResponse>>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> List([FromQuery] ListCategoriesQuery query, CancellationToken cancellationToken)
     {
