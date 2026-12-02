@@ -139,19 +139,22 @@ request, and the AppHost logged differently from the services.
 
 ### Decision
 
-- **Limits live in Nginx, not in the .NET hosts.** A throttled request never reaches Kestrel, JWT
-  validation or the database, and the change needs no deploy. The configuration lives on the VM;
-  [NGINX.md](../NGINX.md) records it and how to enable it.
+- **Technical request-rate and concurrency limits live in Nginx.** When enforcement is enabled, a
+  throttled request never reaches Kestrel, JWT validation or the database, and the change needs no
+  application deploy. The configuration lives on the VM; [NGINX.md](../NGINX.md) records the installed
+  values, enforcement and simulation modes, and calibration.
 - **The key follows the endpoint.** Login and the OAuth endpoints are limited by client IP; the API and
   MCP by bearer token, with a looser per-IP floor against floods of invented tokens. IP alone would
   be wrong for MCP, where agent providers share egress addresses.
 - **No per-tenant or per-plan quota yet.** Nginx cannot read the tenant claim; the quota returns to
-  the application when a business rule needs it.
+  the application when a business rule needs it. Renewing a token changes its edge counter.
+- **Application guards remain.** Identity account lockout and endpoint request-body limits are
+  complementary to edge protection.
 
 ### Rejected
 
-- **ASP.NET Core rate limiting in every host.** Per-process state, a shared extension and tests for
-  what the edge already does with the real client IP.
+- **An additional ASP.NET Core request-rate limiter in every host for these technical limits.**
+  Per-process state, a shared extension and tests for what the edge handles with the real client IP.
 
 ## OAuth and MCP
 
