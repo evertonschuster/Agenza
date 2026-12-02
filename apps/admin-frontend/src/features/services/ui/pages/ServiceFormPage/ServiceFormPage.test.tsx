@@ -623,7 +623,7 @@ describe('ServiceFormPage, situação do serviço', () => {
     expect(within(dialog).getByRole('heading', { name: 'Desativar serviço?' })).toBeInTheDocument();
     expect(
       within(dialog).getByText(
-        /O cadastro de Sessão de fisioterapia deixa de aparecer nas listagens/,
+        /O cadastro de Sessão de fisioterapia deixa de aparecer entre os ativos/,
       ),
     ).toBeInTheDocument();
     const confirm = within(dialog).getByRole('button', { name: 'Desativar' });

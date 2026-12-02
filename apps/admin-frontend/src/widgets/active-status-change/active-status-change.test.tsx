@@ -127,7 +127,7 @@ describe('ActiveStatusChangeButton e ActiveStatusChangeDialog', () => {
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByRole('heading', { name: 'Desativar coisa?' })).toBeInTheDocument();
     expect(
-      within(dialog).getByText(/O cadastro de Alfa deixa de aparecer nas listagens\./),
+      within(dialog).getByText(/O cadastro de Alfa deixa de aparecer entre os ativos\./),
     ).toBeInTheDocument();
     const confirm = within(dialog).getByRole('button', { name: 'Desativar' });
     expect(confirm).toHaveAttribute('data-variant', 'destructive');
@@ -157,7 +157,7 @@ describe('ActiveStatusChangeButton e ActiveStatusChangeDialog', () => {
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByRole('heading', { name: 'Reativar item?' })).toBeInTheDocument();
     expect(
-      within(dialog).getByText('O cadastro de Alfa volta a aparecer nas listagens.'),
+      within(dialog).getByText('O cadastro de Alfa volta a aparecer entre os ativos.'),
     ).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Reativar' }));
 

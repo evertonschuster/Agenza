@@ -17,8 +17,8 @@ function ActiveStatusChangeDialog<T>({ change }: ActiveStatusChangeDialogProps<T
       confirmation={{
         title: `${isDeactivating ? 'Desativar' : 'Reativar'} ${noun}?`,
         description: isDeactivating
-          ? `O cadastro de ${name} deixa de aparecer nas listagens. Ele continua salvo e pode ser reativado quando precisar.`
-          : `O cadastro de ${name} volta a aparecer nas listagens.`,
+          ? `O cadastro de ${name} deixa de aparecer entre os ativos. Ele continua salvo e pode ser reativado quando precisar.`
+          : `O cadastro de ${name} volta a aparecer entre os ativos.`,
         icon: isDeactivating ? PowerOffIcon : PowerIcon,
         confirmLabel: isDeactivating ? 'Desativar' : 'Reativar',
         confirmVariant: isDeactivating ? 'destructive' : 'default',
