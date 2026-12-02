@@ -1,4 +1,10 @@
 import {
+  CATEGORY_SEARCH_MAX_LENGTH,
+  CategoryCreationDialog,
+  categoriesRepository,
+  type Category,
+} from '@/features/categories';
+import {
   TAG_SEARCH_MAX_LENGTH,
   TagBadge,
   TagCreationDialog,
@@ -36,12 +42,28 @@ function ServiceBasicsSection() {
           />
         </div>
 
-        <TextField<ServiceFormFieldValues>
-          name="categoryId"
-          label="ID da categoria"
-          hint="opcional · provisório"
-          placeholder="Cole o ID da categoria"
-          autoComplete="off"
+        <SearchSelectField<ServiceFormFieldValues, Category>
+          name="category"
+          label="Categoria"
+          hint="opcional"
+          selection="single"
+          loadItems={categoriesRepository.list}
+          maxLength={CATEGORY_SEARCH_MAX_LENGTH}
+          placeholder="Selecione ou busque uma categoria"
+          emptyMessage="Nenhuma categoria cadastrada."
+          errorMessage="Não foi possível carregar as categorias."
+          creation={{
+            actionLabel: 'Nova categoria',
+            actionLabelFor: (text) => `Criar categoria «${text}»`,
+            render: (request) => (
+              <CategoryCreationDialog
+                name={request.text}
+                onCreated={request.complete}
+                onCancel={request.cancel}
+                finalFocus={request.finalFocus}
+              />
+            ),
+          }}
         />
 
         <SearchSelectField<ServiceFormFieldValues, TagSummary>

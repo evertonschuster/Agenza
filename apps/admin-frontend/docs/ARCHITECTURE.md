@@ -95,8 +95,8 @@ Forms use React Hook Form and Zod with the controls in `shared/form/fields/`; th
 in `shared/ui/form-field/`. A field's props type lives in the field's file in `components/`, derived
 from the primitive it renders; `fields.types.ts` keeps only the pieces several fields share and
 imports nothing from `shared/ui`. The specific recipes belong to the
-[form skill](../../../.claude/skills/agenza-form-field/SKILL.md). Picking several `{ id, name }`
-options loaded from the backend, with search and pages, uses
+[form skill](../../../.claude/skills/agenza-form-field/SKILL.md). Picking `{ id, name }`
+options loaded from the backend (several, or one with `selection="single"`), with search and pages, uses
 [SearchSelect](../src/shared/ui/search-select/search-select.tsx) with the feature's paged call; in a
 form, `SearchSelectField` ([decisions/frontend.md](../../../docs/decisions/frontend.md)). The
 optional `creation` offers creating the item right there; the feature draws the creation and returns

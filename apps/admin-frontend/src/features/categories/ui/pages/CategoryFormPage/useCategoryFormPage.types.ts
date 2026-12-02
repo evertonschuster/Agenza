@@ -1,6 +1,9 @@
 import type { SubmitEvent } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
-import type { CategoryFormFieldValues, CategoryFormValues } from './categoryForm';
+import type {
+  CategoryFormFieldValues,
+  CategoryFormValues,
+} from '../../components/CategoryForm/categoryForm';
 
 export interface UseCategoryFormPageResult {
   isEdit: boolean;

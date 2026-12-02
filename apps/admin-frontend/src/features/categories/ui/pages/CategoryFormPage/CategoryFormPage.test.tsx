@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ApiResult } from '@/shared/api/servicesFacade';
 import { pending } from '@/test/pending';
 import type { Category } from '../../../model/category';
+import type { CategoryList } from '../../../model/categoryList';
 import { CategoryListPage } from '../CategoryListPage/CategoryListPage';
 import { CategoryFormPage } from './CategoryFormPage';
 
@@ -75,10 +76,14 @@ async function fillName(value: string) {
   return user;
 }
 
+function pageOf(items: Category[]) {
+  return { items, totalCount: items.length, page: 1, pageSize: 20 };
+}
+
 describe('CategoryFormPage', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    mockList.mockResolvedValue({ ok: true, data: CATEGORIES });
+    mockList.mockResolvedValue({ ok: true, data: pageOf(CATEGORIES) });
     mockGet.mockImplementation((id: string) =>
       Promise.resolve(success(CATEGORIES.find((c) => c.id === id)!)),
     );
@@ -171,20 +176,23 @@ describe('CategoryFormPage', () => {
     await user.click(screen.getByRole('link', { name: 'Nova categoria' }));
     await screen.findByRole('heading', { name: 'Nova categoria' });
     await user.type(screen.getByLabelText('Nome'), '  Fisioterapia neurológica  ');
-    const refreshed = pending<ApiResult<Category[]>>();
+    const refreshed = pending<ApiResult<CategoryList>>();
     mockList.mockReturnValueOnce(refreshed.promise);
 
     await user.click(screen.getByRole('button', { name: 'Salvar' }));
 
     await waitFor(() => expect(mockList).toHaveBeenCalledTimes(2));
     expect(mockCreate).toHaveBeenCalledExactlyOnceWith({ name: created.name });
-    expect(mockList).toHaveBeenLastCalledWith({ search: 'fisio' }, expect.any(AbortSignal));
+    expect(mockList).toHaveBeenLastCalledWith(
+      { search: 'fisio', page: 1, pageSize: 20 },
+      expect.any(AbortSignal),
+    );
     expect(screen.getByText('Fisioterapia')).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.getByTestId('location').textContent).toBe('/categorias?search=fisio'),
     );
     await act(async () => {
-      refreshed.resolve({ ok: true, data: [created] });
+      refreshed.resolve({ ok: true, data: pageOf([created]) });
       await refreshed.promise;
     });
     expect(await screen.findByText(created.name)).toBeInTheDocument();
@@ -318,7 +326,7 @@ describe('CategoryFormPage', () => {
     mockUpdate.mockResolvedValue(success(renamed));
     renderAt('/categorias/c1/editar');
     const user = await fillName(renamed.name);
-    mockList.mockResolvedValueOnce({ ok: true, data: [renamed, CATEGORIES[1]!] });
+    mockList.mockResolvedValueOnce({ ok: true, data: pageOf([renamed, CATEGORIES[1]!]) });
 
     await user.click(screen.getByRole('button', { name: 'Salvar' }));
 
@@ -369,7 +377,7 @@ describe('CategoryFormPage', () => {
   });
 
   it('abre a edição por URL mesmo enquanto a lista não respondeu', async () => {
-    mockList.mockReturnValueOnce(pending<ApiResult<Category[]>>().promise);
+    mockList.mockReturnValueOnce(pending<ApiResult<CategoryList>>().promise);
     renderAt('/categorias/c1/editar');
 
     expect(await screen.findByLabelText('Nome')).toHaveValue('Fisioterapia');

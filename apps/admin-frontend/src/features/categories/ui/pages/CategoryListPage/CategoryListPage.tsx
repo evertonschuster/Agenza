@@ -1,9 +1,11 @@
 import { PlusIcon } from 'lucide-react';
 import { FormProvider } from 'react-hook-form';
 import { Outlet } from 'react-router';
+import type { CountNoun } from '@/shared/format/count';
 import { ActionLink } from '@/shared/ui/action-link';
-import { ListSection, type ListSectionEmptyCopy } from '@/widgets/list-section';
+import type { ListSectionEmptyCopy } from '@/widgets/list-section';
 import { PageHeader } from '@/widgets/page-header';
+import { PaginatedListSection } from '@/widgets/paginated-list-section';
 import { categoryColumns } from './components/categoryColumns';
 import { CategoryListFilterBar } from './components/CategoryListFilterBar';
 import { useCategoryListPage } from './useCategoryListPage';
@@ -15,8 +17,10 @@ const EMPTY_COPY: ListSectionEmptyCopy = {
   searchDescription: 'Confira a grafia do nome.',
 };
 
+const ITEM_LABEL: CountNoun = { singular: 'categoria', plural: 'categorias' };
+
 export function CategoryListPage() {
-  const { list, searchTerm, filterForm, ...filterBar } = useCategoryListPage();
+  const { list, pagination, searchTerm, filterForm, ...filterBar } = useCategoryListPage();
 
   return (
     <div className="space-y-4">
@@ -32,7 +36,7 @@ export function CategoryListPage() {
         <CategoryListFilterBar {...filterBar} />
       </FormProvider>
 
-      <ListSection
+      <PaginatedListSection
         {...list}
         getKey={(category) => category.id}
         aria-label="Categorias"
@@ -40,6 +44,8 @@ export function CategoryListPage() {
         emptyCopy={EMPTY_COPY}
         search={{ term: searchTerm, onClear: filterBar.onClearFilters }}
         errorTitle="Não foi possível carregar as categorias."
+        pagination={pagination}
+        itemLabel={ITEM_LABEL}
       />
 
       <Outlet />

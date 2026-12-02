@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ApiResult } from '@/shared/api/servicesFacade';
 import { pending } from '@/test/pending';
 import type { Category } from '../../../model/category';
+import type { CategoryList } from '../../../model/categoryList';
 import { CategoryListPage } from '../CategoryListPage/CategoryListPage';
 import { CategoryDeletePage } from './CategoryDeletePage';
 
@@ -73,14 +74,20 @@ async function waitForList(path = '/categorias') {
   await waitFor(() => expect(screen.getByTestId('location').textContent).toBe(path));
 }
 
+function pageOf(items: Category[]) {
+  return { items, totalCount: items.length, page: 1, pageSize: 20 };
+}
+
 describe('CategoryDeletePage', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     mockList.mockImplementation(({ search }: { search: string }) =>
       Promise.resolve({
         ok: true,
-        data: CATEGORIES.filter((category) =>
-          category.name.toLowerCase().includes(search.toLowerCase()),
+        data: pageOf(
+          CATEGORIES.filter((category) =>
+            category.name.toLowerCase().includes(search.toLowerCase()),
+          ),
         ),
       }),
     );
@@ -130,17 +137,20 @@ describe('CategoryDeletePage', () => {
     await screen.findByText('Fisioterapia');
     await user.click(screen.getByRole('link', { name: 'Excluir Fisioterapia' }));
     await screen.findByText(CONFIRMATION);
-    const refreshed = pending<ApiResult<Category[]>>();
+    const refreshed = pending<ApiResult<CategoryList>>();
     mockList.mockReturnValueOnce(refreshed.promise);
 
     await user.click(screen.getByRole('button', { name: 'Excluir' }));
 
     await waitForList('/categorias?search=fisio');
     expect(mockDelete).toHaveBeenCalledExactlyOnceWith('c1');
-    expect(mockList).toHaveBeenLastCalledWith({ search: 'fisio' }, expect.any(AbortSignal));
+    expect(mockList).toHaveBeenLastCalledWith(
+      { search: 'fisio', page: 1, pageSize: 20 },
+      expect.any(AbortSignal),
+    );
     expect(screen.getByText('Fisioterapia')).toBeInTheDocument();
     await act(async () => {
-      refreshed.resolve({ ok: true, data: [] });
+      refreshed.resolve({ ok: true, data: pageOf([]) });
       await refreshed.promise;
     });
     await screen.findByText(/Nenhuma categoria encontrada/);
@@ -154,12 +164,12 @@ describe('CategoryDeletePage', () => {
 
   it('apresenta o catálogo vazio ao excluir a última categoria', async () => {
     const user = userEvent.setup();
-    mockList.mockResolvedValueOnce({ ok: true, data: [CATEGORIES[0]!] });
+    mockList.mockResolvedValueOnce({ ok: true, data: pageOf([CATEGORIES[0]!]) });
     const { router } = renderAt();
     await screen.findByText('Fisioterapia');
     await user.click(screen.getByRole('link', { name: 'Excluir Fisioterapia' }));
     await screen.findByText(CONFIRMATION);
-    mockList.mockResolvedValueOnce({ ok: true, data: [] });
+    mockList.mockResolvedValueOnce({ ok: true, data: pageOf([]) });
     await user.click(screen.getByRole('button', { name: 'Excluir' }));
 
     await waitForList();
@@ -197,7 +207,7 @@ describe('CategoryDeletePage', () => {
     expect(screen.getByText('Código: Category.InUse')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Serviços' })).not.toBeInTheDocument();
     expect(mockList).toHaveBeenCalledTimes(1);
-    mockList.mockResolvedValueOnce({ ok: true, data: [CATEGORIES[1]!] });
+    mockList.mockResolvedValueOnce({ ok: true, data: pageOf([CATEGORIES[1]!]) });
     await user.click(screen.getByRole('button', { name: 'Tentar excluir novamente' }));
 
     await waitForList();
@@ -234,7 +244,7 @@ describe('CategoryDeletePage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Sem conexão com o servidor.');
     expect(mockList).toHaveBeenCalledTimes(1);
-    mockList.mockResolvedValueOnce({ ok: true, data: [CATEGORIES[1]!] });
+    mockList.mockResolvedValueOnce({ ok: true, data: pageOf([CATEGORIES[1]!]) });
     await user.click(screen.getByRole('button', { name: 'Tentar novamente' }));
 
     await waitForList();

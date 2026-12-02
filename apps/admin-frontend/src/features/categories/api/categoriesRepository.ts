@@ -1,11 +1,13 @@
 import { servicesApi } from '@/shared/api/servicesApi';
 import type { ApiResult } from '@/shared/api/servicesFacade';
 import type { Category, CategoryInput } from '../model/category';
-import type { CategoryListFilters } from '../model/categoryListFilters';
+import type { CategoryList } from '../model/categoryList';
+import type { CategoryListQuery } from '../model/categoryListFilters';
 
-function list(query: CategoryListFilters, signal?: AbortSignal): Promise<ApiResult<Category[]>> {
+function list(query: CategoryListQuery, signal?: AbortSignal): Promise<ApiResult<CategoryList>> {
+  const { search, page, pageSize } = query;
   return servicesApi.get('/api/v{version}/categories', {
-    query: query.search ? { Search: query.search } : {},
+    query: { Page: page, PageSize: pageSize, ...(search ? { Search: search } : {}) },
     signal,
   });
 }

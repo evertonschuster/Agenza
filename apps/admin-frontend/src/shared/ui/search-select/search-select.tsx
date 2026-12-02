@@ -34,11 +34,13 @@ const renderName = (item: SearchSelectItem) => (
 );
 const sameItem = (item: SearchSelectItem, chosen: SearchSelectItem) => item.id === chosen.id;
 const itemId = (item: SearchSelectItem) => item.id;
+const itemName = (item: SearchSelectItem) => item.name;
 
 function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
   const {
+    selection,
     loadItems,
-    value,
+    value: chosen,
     onValueChange,
     renderItem = renderName,
     creation,
@@ -53,6 +55,9 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
     className,
     ...inputProps
   } = props;
+  const single = selection === 'single';
+  const change = onValueChange as (next: T | T[] | null) => void;
+  const value: T[] = single ? (chosen ? [chosen] : []) : (chosen ?? []);
   const options = useSearchOptions({ loadItems, pageSize });
   const { phase } = options;
   const [open, setOpen] = useState(false);
@@ -65,12 +70,12 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
   });
   const selectedIds = new Set(value.map(itemId));
   const reachedLimit =
-    maxSelected !== undefined && value.length >= maxSelected ? maxSelected : null;
+    !single && maxSelected !== undefined && value.length >= maxSelected ? maxSelected : null;
   const blocked = disabled || reachedLimit !== null;
   const creating = useSearchSelectCreation({
     creation,
     value,
-    onValueChange,
+    onValueChange: (next) => change(single ? (next.at(-1) ?? null) : next),
     blocked,
     closePicker: () => changeOpen(false),
     anchor,
@@ -95,12 +100,12 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
       {creation && creating.request && (
         <SearchSelectCreationSlot creation={creation} request={creating.request} />
       )}
-      <Combobox<T, true>
-        multiple
+      <Combobox<T, boolean>
+        {...(single
+          ? { value: chosen, onValueChange: change, itemToStringLabel: itemName }
+          : { multiple: true, value, onValueChange: change })}
         items={options.items}
         filter={null}
-        value={value}
-        onValueChange={onValueChange}
         isItemEqualToValue={sameItem}
         itemToStringValue={itemId}
         open={open}
@@ -109,17 +114,20 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
           if (!isOpen) options.reset();
         }}
         onInputValueChange={(typed, details) => {
-          if (creation) creating.setTyped(typed);
-          if (details.reason === 'input-change') options.search(typed);
+          const searching = details.reason === 'input-change';
+          if (single && searching && typed === '') change(null);
+          if (creation) creating.setTyped(single && !searching ? '' : typed);
+          if (searching) options.search(typed);
         }}
         disabled={disabled}
       >
         <ComboboxChips ref={anchor} className={cn('w-full pointer-coarse:min-h-11', className)}>
-          {value.map((item) => (
-            <ComboboxChip key={item.id} removeLabel={`Remover ${item.name}`}>
-              {renderItem(item)}
-            </ComboboxChip>
-          ))}
+          {!single &&
+            value.map((item) => (
+              <ComboboxChip key={item.id} removeLabel={`Remover ${item.name}`}>
+                {renderItem(item)}
+              </ComboboxChip>
+            ))}
           <ComboboxChipsInput
             ref={inputRef}
             onBlur={onBlur}
@@ -187,12 +195,14 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
               onCreate={creating.start}
             />
           )}
-          <SearchSelectSelection
-            selected={value.length}
-            maxSelected={maxSelected}
-            disabled={disabled}
-            onClear={() => onValueChange([])}
-          />
+          {!single && (
+            <SearchSelectSelection
+              selected={value.length}
+              maxSelected={maxSelected}
+              disabled={disabled}
+              onClear={() => change([])}
+            />
+          )}
         </ComboboxContent>
       </Combobox>
     </>

@@ -1,6 +1,7 @@
 import { SearchIcon, XIcon } from 'lucide-react';
 import { SearchField } from '@/shared/form/fields';
 import { Button } from '@/shared/ui/button';
+import { CATEGORY_SEARCH_MAX_LENGTH } from '../../../../model/category';
 import type { CategoryListFilters } from '../../../../model/categoryListFilters';
 import type { UseCategoryListPageResult } from '../useCategoryListPage.types';
 
@@ -19,6 +20,7 @@ export function CategoryListFilterBar(props: CategoryListFilterBarProps) {
           name="search"
           label="Buscar categorias por nome"
           placeholder="Buscar categorias por nome..."
+          maxLength={CATEGORY_SEARCH_MAX_LENGTH}
           labelPlacement="inline"
           className="@pagination:min-w-64 @pagination:flex-1"
         />
