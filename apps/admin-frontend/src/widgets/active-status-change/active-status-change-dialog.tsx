@@ -1,11 +1,18 @@
+import { useState } from 'react';
 import { PowerIcon, PowerOffIcon } from 'lucide-react';
 import { ConfirmDialog } from '@/widgets/confirm-dialog';
-import type { ActiveStatusChangeDialogProps } from './active-status-change.types';
+import type { ActiveStatusChange, ActiveStatusChangeDialogProps } from './active-status-change.types';
 
 function ActiveStatusChangeDialog<T>({ change }: ActiveStatusChangeDialogProps<T>) {
   if (!change?.isConfirming) return null;
 
-  const { status, noun, name } = change;
+  return <ConfirmingDialog change={change} />;
+}
+
+function ConfirmingDialog<T>({ change }: Readonly<{ change: ActiveStatusChange<T> }>) {
+  // The status flips as soon as the request succeeds, while the dialog is still closing.
+  const [status] = useState(change.status);
+  const { noun, name } = change;
   const isDeactivating = status === 'active';
   const done = isDeactivating ? 'desativado' : 'reativado';
 
