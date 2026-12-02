@@ -20,9 +20,7 @@ public class CodeGenerator : ICodeGenerator
         var entityName = typeof(TEntity).Name;
         var tenantId = _currentTenantProvider.TenantId;
 
-        // Shares the ambient transaction with the caller's later SaveChangesAsync
-        // (UnitOfWork commits/rolls back both together) so a rejected create
-        // doesn't permanently burn a code from the tenant's sequence.
+        // Keep the increment and entity save atomic so a rejected creation does not consume a code.
         if (_dbContext.Database.CurrentTransaction is null)
         {
             await _dbContext.Database.BeginTransactionAsync(cancellationToken);

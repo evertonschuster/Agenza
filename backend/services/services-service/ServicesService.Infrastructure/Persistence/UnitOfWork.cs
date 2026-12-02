@@ -20,8 +20,6 @@ public class UnitOfWork : IUnitOfWork
 
     public async Task<PersistenceResult<int>> SaveChangesAsync(CancellationToken cancellationToken)
     {
-        // Commits/rolls back alongside any transaction CodeGenerator began,
-        // so a code-sequence increment never survives a rejected save.
         var ambientTransaction = _dbContext.Database.CurrentTransaction;
 
         try
@@ -72,10 +70,7 @@ public class UnitOfWork : IUnitOfWork
         }
     }
 
-    // A race between two concurrent requests that both passed NameExistsAsync
-    // before either committed surfaces here as a Postgres unique_violation -
-    // the database is the final authority on case-insensitive uniqueness,
-    // not the earlier application-level check alone.
+    // Pre-checks can race; the database remains the authority on uniqueness.
     private static bool IsUniqueViolation(DbUpdateException exception, out string? constraintName)
     {
         if (exception.InnerException is PostgresException { SqlState: UniqueViolationSqlState } postgresException)
