@@ -1,8 +1,11 @@
+using Admin.SharedKernel;
+using ServicesService.Application.Categories;
+
 namespace ServicesService.Application.Abstractions;
 
 public interface ICategoryRepository
 {
-    Task<IReadOnlyList<Category>> ListAsync(string? search, CancellationToken cancellationToken);
+    Task<PagedResult<Category>> ListAsync(CategoryListFilter filter, CancellationToken cancellationToken);
 
     Task<Category?> GetByIdAsync(Guid categoryId, CancellationToken cancellationToken);
 
