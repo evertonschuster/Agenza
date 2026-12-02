@@ -9,7 +9,7 @@ public sealed record ClientListItemResponse(
     string? Phone,
     string? Email,
     string? Cpf,
-    ClientStatus Status,
+    Status Status,
     IReadOnlyList<TagSummary> Tags)
 {
     public static ClientListItemResponse FromClient(Client client, IReadOnlyDictionary<Guid, Tag> tagsById)

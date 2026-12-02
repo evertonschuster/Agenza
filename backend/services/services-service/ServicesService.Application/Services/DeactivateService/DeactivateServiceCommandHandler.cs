@@ -27,7 +27,7 @@ public sealed class DeactivateServiceCommandHandler : ICommandHandler<Deactivate
                 Error.NotFound("Service.NotFound", $"Serviço '{command.ServiceId}' não foi encontrado."));
         }
 
-        if (service.Status == ServiceStatus.Inactive)
+        if (service.Status == Status.Inactive)
         {
             return await ToResponseAsync(service, cancellationToken);
         }

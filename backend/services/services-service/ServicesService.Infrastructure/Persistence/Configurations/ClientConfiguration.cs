@@ -7,7 +7,7 @@ public class ClientConfiguration : IEntityTypeConfiguration<Client>
 {
     public void Configure(EntityTypeBuilder<Client> builder)
     {
-        var statuses = string.Join(", ", Enum.GetNames<ClientStatus>().Select(status => $"'{status}'"));
+        var statuses = string.Join(", ", Enum.GetNames<Status>().Select(status => $"'{status}'"));
         builder.ToTable(
             "Clients",
             table => table.HasCheckConstraint("CK_Clients_Status", $"\"Status\" IN ({statuses})"));

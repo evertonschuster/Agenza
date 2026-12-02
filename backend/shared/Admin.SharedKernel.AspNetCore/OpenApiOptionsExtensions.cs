@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Admin.SharedKernel.AspNetCore;
 
@@ -14,6 +16,15 @@ public static class OpenApiOptionsExtensions
         options.AddSchemaTransformer((schema, context, _) =>
         {
             var valueObject = context.JsonTypeInfo.Type;
+            var enumType = Nullable.GetUnderlyingType(valueObject) ?? valueObject;
+
+            if (enumType.IsEnum)
+            {
+                schema.Enum = Enum.GetNames(enumType)
+                    .Select(name => (JsonNode)JsonValue.Create(JsonNamingPolicy.CamelCase.ConvertName(name))!)
+                    .ToList();
+                return Task.CompletedTask;
+            }
 
             if (ObjectValueObjects.Is(valueObject))
             {

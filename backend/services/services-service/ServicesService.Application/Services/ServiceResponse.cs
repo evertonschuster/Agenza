@@ -25,7 +25,7 @@ public sealed record ServiceResponse(
     [property: Description("Etiquetas do serviço, ordenadas por nome, cada uma com id, name e color. Lista vazia quando não há etiquetas.")]
     IReadOnlyList<TagSummary> Tags,
     [property: Description("Situação do serviço: active (disponível para agendamento) ou inactive (indisponível). Mude com deactivate_service e reactivate_service.")]
-    ServiceStatus Status,
+    Status Status,
     [property: Description("Modalidades de atendimento: attendsInPerson (presencial) e attendsOnline (online). Ao menos uma é verdadeira.")]
     ServiceModality Modality,
     [property: Description("Orientações ao paciente em texto simples: before é a orientação antes e after é a orientação depois do procedimento. Cada campo é null quando não há a orientação.")]

@@ -10,7 +10,7 @@ public sealed record ClientResponse(
     string? Email,
     string? Cpf,
     string? AdministrativeNotes,
-    ClientStatus Status,
+    Status Status,
     IReadOnlyList<GuardianResponse> Guardians,
     IReadOnlyList<ReferenceContactResponse> ReferenceContacts,
     IReadOnlyList<TagSummary> Tags)

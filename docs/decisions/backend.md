@@ -111,7 +111,7 @@ errors).
   record.
 - **Identifiers are English, one per concept, with no synonyms**: preço mínimo is
   `Pricing.MinimumPrice`, desconto máximo is `MaxDiscountPercentage`, preparo is `BeforeMinutes`,
-  intervalo is `AfterMinutes`, "indisponível para agendamento" is `ServiceStatus.Inactive`, orientações
+  intervalo is `AfterMinutes`, "indisponível para agendamento" is `Status.Inactive`, orientações
   ao paciente is `PatientGuidance`, with `Before` (antes do procedimento) and `After` (depois), retorno
   sugerido is `ReturnSuggestionDays`.
 

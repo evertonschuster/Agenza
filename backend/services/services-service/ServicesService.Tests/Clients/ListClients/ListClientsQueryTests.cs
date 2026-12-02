@@ -16,9 +16,9 @@ public class ListClientsQueryTests
     }
 
     [Theory]
-    [InlineData(ClientStatusFilter.Active, ClientStatus.Active)]
-    [InlineData(ClientStatusFilter.Inactive, ClientStatus.Inactive)]
-    public void ToFilter_MapsTheStatusFilterToTheClientStatus(ClientStatusFilter status, ClientStatus expected)
+    [InlineData(ClientStatusFilter.Active, Status.Active)]
+    [InlineData(ClientStatusFilter.Inactive, Status.Inactive)]
+    public void ToFilter_ConverteOFiltroParaOStatusDaEntidade(ClientStatusFilter status, Status expected)
     {
         new ListClientsQuery(Status: status).ToFilter().Status.Should().Be(expected);
     }
@@ -50,7 +50,7 @@ public class ListClientsQueryTests
 
         var filter = query.ToFilter();
 
-        filter.Should().Be(new ClientListFilter(3, 50, "529.982.247-25", "52998224725", ClientStatus.Inactive));
+        filter.Should().Be(new ClientListFilter(3, 50, "529.982.247-25", "52998224725", Status.Inactive));
         filter.Page.Should().Be(3);
         filter.PageSize.Should().Be(50);
     }

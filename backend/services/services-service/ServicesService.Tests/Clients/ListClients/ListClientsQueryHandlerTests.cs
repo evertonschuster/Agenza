@@ -53,14 +53,14 @@ public class ListClientsQueryHandlerTests
         return Client.Create(ClientTestData.Data(ClientTestData.Name(name)), ClientTestData.Today).Value;
     }
 
-    private async Task AssertListed(string? text, string? cpfDigits, ClientStatus? status, int page = 1, int pageSize = 20)
+    private async Task AssertListed(string? text, string? cpfDigits, Status? status, int page = 1, int pageSize = 20)
     {
         await _repository.Received(1).ListAsync(
             Arg.Is<ClientListFilter>(filter => FilterIs(filter, text, cpfDigits, status, page, pageSize)),
             Arg.Any<CancellationToken>());
     }
 
-    private static bool FilterIs(ClientListFilter filter, string? text, string? cpfDigits, ClientStatus? status, int page, int pageSize)
+    private static bool FilterIs(ClientListFilter filter, string? text, string? cpfDigits, Status? status, int page, int pageSize)
     {
         return filter.Page == page
             && filter.PageSize == pageSize
@@ -85,7 +85,7 @@ public class ListClientsQueryHandlerTests
         item.Phone.Should().Be("(11) 99999-0000");
         item.Email.Should().Be("paula@example.com");
         item.Cpf.Should().Be("52998224725");
-        item.Status.Should().Be(ClientStatus.Active);
+        item.Status.Should().Be(Status.Active);
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public class ListClientsQueryHandlerTests
 
         var result = await _handler.Handle(new ListClientsQuery(Status: ClientStatusFilter.All), CancellationToken.None);
 
-        result.Value.Items.Should().ContainSingle().Which.Status.Should().Be(ClientStatus.Inactive);
+        result.Value.Items.Should().ContainSingle().Which.Status.Should().Be(Status.Inactive);
     }
 
     [Fact]
@@ -196,7 +196,7 @@ public class ListClientsQueryHandlerTests
     {
         await _handler.Handle(new ListClientsQuery(Search: SearchTextOf("Silva"), Status: ClientStatusFilter.Inactive) { Page = 3, PageSize = 50 }, CancellationToken.None);
 
-        await AssertListed("silva", null, ClientStatus.Inactive, page: 3, pageSize: 50);
+        await AssertListed("silva", null, Status.Inactive, page: 3, pageSize: 50);
     }
 
     [Fact]

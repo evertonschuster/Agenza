@@ -63,7 +63,7 @@ public class ClientUpdateTests
 
         result.IsSuccess.Should().BeTrue();
         client.Id.Should().Be(id);
-        client.Status.Should().Be(ClientStatus.Active);
+        client.Status.Should().Be(Status.Active);
         client.FullName.Should().Be(ClientTestData.Name("Paula Souza"));
         client.BirthDate!.Value.Should().Be(new DateOnly(1990, 5, 20));
         client.Phone.Should().Be(ClientTestData.Phone("11 4000-1000"));

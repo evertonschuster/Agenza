@@ -38,7 +38,7 @@ public class Service : TenantOwnedEntity
         "O serviço já está disponível para agendamento.");
 
     public int Code { get; private set; }
-    public ServiceStatus Status { get; private set; }
+    public Status Status { get; private set; }
     public string Name { get; private set; }
     public string? Description { get; private set; }
     public ServiceDuration Duration { get; private set; }
@@ -69,7 +69,7 @@ public class Service : TenantOwnedEntity
         : base(id)
     {
         Code = code;
-        Status = ServiceStatus.Active;
+        Status = Status.Active;
         Apply(data);
     }
 
@@ -168,24 +168,24 @@ public class Service : TenantOwnedEntity
 
     public DomainResult Inactivate()
     {
-        if (Status == ServiceStatus.Inactive)
+        if (Status == Status.Inactive)
         {
             return DomainResult.Failure(AlreadyInactive);
         }
 
-        Status = ServiceStatus.Inactive;
+        Status = Status.Inactive;
 
         return DomainResult.Success();
     }
 
     public DomainResult Reactivate()
     {
-        if (Status == ServiceStatus.Active)
+        if (Status == Status.Active)
         {
             return DomainResult.Failure(AlreadyActive);
         }
 
-        Status = ServiceStatus.Active;
+        Status = Status.Active;
 
         return DomainResult.Success();
     }

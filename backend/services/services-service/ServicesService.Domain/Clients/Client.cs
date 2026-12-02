@@ -42,7 +42,7 @@ public class Client : TenantOwnedEntity
     public EmailAddress? Email { get; private set; }
     public CpfNumber? Cpf { get; private set; }
     public AdministrativeNotes? AdministrativeNotes { get; private set; }
-    public ClientStatus Status { get; private set; }
+    public Status Status { get; private set; }
 
     private readonly List<ClientGuardian> _guardians = [];
     public IReadOnlyCollection<ClientGuardian> Guardians => _guardians;
@@ -75,7 +75,7 @@ public class Client : TenantOwnedEntity
         Email = email;
         Cpf = cpf;
         AdministrativeNotes = administrativeNotes;
-        Status = ClientStatus.Active;
+        Status = Status.Active;
     }
 
     public static DomainResult<Client> Create(ClientData data, DateOnly today)
@@ -168,24 +168,24 @@ public class Client : TenantOwnedEntity
 
     public DomainResult Inactivate()
     {
-        if (Status == ClientStatus.Inactive)
+        if (Status == Status.Inactive)
         {
             return DomainResult.Failure(AlreadyInactive);
         }
 
-        Status = ClientStatus.Inactive;
+        Status = Status.Inactive;
 
         return DomainResult.Success();
     }
 
     public DomainResult Reactivate()
     {
-        if (Status == ClientStatus.Active)
+        if (Status == Status.Active)
         {
             return DomainResult.Failure(AlreadyActive);
         }
 
-        Status = ClientStatus.Active;
+        Status = Status.Active;
 
         return DomainResult.Success();
     }

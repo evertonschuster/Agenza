@@ -22,7 +22,7 @@ public class ClientStatusTests
         var result = client.Inactivate();
 
         result.IsSuccess.Should().BeTrue();
-        client.Status.Should().Be(ClientStatus.Inactive);
+        client.Status.Should().Be(Status.Inactive);
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public class ClientStatusTests
         result.IsFailure.Should().BeTrue();
         result.Error.Should().Be(Client.AlreadyInactive);
         result.Error.Code.Should().Be("Client.AlreadyInactive");
-        client.Status.Should().Be(ClientStatus.Inactive);
+        client.Status.Should().Be(Status.Inactive);
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public class ClientStatusTests
         var result = client.Reactivate();
 
         result.IsSuccess.Should().BeTrue();
-        client.Status.Should().Be(ClientStatus.Active);
+        client.Status.Should().Be(Status.Active);
     }
 
     [Fact]
@@ -96,6 +96,6 @@ public class ClientStatusTests
         result.IsFailure.Should().BeTrue();
         result.Error.Should().Be(Client.AlreadyActive);
         result.Error.Code.Should().Be("Client.AlreadyActive");
-        client.Status.Should().Be(ClientStatus.Active);
+        client.Status.Should().Be(Status.Active);
     }
 }

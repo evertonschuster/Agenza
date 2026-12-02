@@ -38,7 +38,7 @@ public class ReactivateServiceCommandHandlerTests
         var result = await _handler.Handle(new ReactivateServiceCommand(service.Id), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
-        result.Value.Status.Should().Be(ServiceStatus.Active);
+        result.Value.Status.Should().Be(Status.Active);
         await _serviceRepository.Received(1).UpdateAsync(service, Arg.Any<CancellationToken>());
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
@@ -52,7 +52,7 @@ public class ReactivateServiceCommandHandlerTests
         var result = await _handler.Handle(new ReactivateServiceCommand(service.Id), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
-        result.Value.Status.Should().Be(ServiceStatus.Active);
+        result.Value.Status.Should().Be(Status.Active);
         await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 

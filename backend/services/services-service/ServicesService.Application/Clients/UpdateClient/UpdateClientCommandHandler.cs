@@ -103,7 +103,7 @@ public sealed class UpdateClientCommandHandler(
 
     private async Task<Error?> FindEmailConflictAsync(Client client, CancellationToken cancellationToken)
     {
-        if (client.Email is null || client.Status != ClientStatus.Active)
+        if (client.Email is null || client.Status != Status.Active)
         {
             return null;
         }

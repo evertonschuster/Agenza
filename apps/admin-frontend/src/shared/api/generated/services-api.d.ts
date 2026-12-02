@@ -14,6 +14,7 @@ export interface paths {
     get: {
       parameters: {
         query?: {
+          /** @description Trecho do nome da categoria. Ignora maiúsculas e minúsculas. Ausente, vazio ou somente espaços não aplica filtro. */
           Search?: string;
         };
         header?: never;
@@ -1121,8 +1122,11 @@ export interface paths {
     get: {
       parameters: {
         query?: {
+          /** @description Trecho do nome do serviço, com até 254 caracteres. Ignora maiúsculas, minúsculas e espaços nas extremidades. Não busca por código. Ausente, null, vazio ou só espaços não filtra por nome. */
           Search?: string;
+          /** @description ID da categoria em formato UUID para filtrar os serviços. Use um ID de list_categories. Omita ou envie null para qualquer categoria. */
           CategoryId?: string;
+          /** @description ID de uma etiqueta em formato UUID para filtrar os serviços. Use um ID de list_tags. Omita ou envie null para qualquer etiqueta. Os filtros informados são combinados. */
           TagId?: string;
           /** @description Página dos resultados, começando em 1. Padrão: 1. */
           Page?: number;
@@ -2303,8 +2307,12 @@ export interface components {
       correlationId?: null | string;
     };
     CategoryResponse: {
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description ID da categoria em formato UUID. Use como categoryId em create_service e update_service.
+       */
       id: string;
+      /** @description Nome da categoria, com até 60 caracteres. */
       name: string;
     };
     ClientListItemResponse: {
@@ -2316,7 +2324,7 @@ export interface components {
       phone: null | string;
       email: null | string;
       cpf: null | string;
-      status: components['schemas']['ClientStatus'];
+      status: components['schemas']['Status'];
       tags: components['schemas']['TagSummary'][];
     };
     ClientResponse: {
@@ -2329,13 +2337,11 @@ export interface components {
       email: null | string;
       cpf: null | string;
       administrativeNotes: null | string;
-      status: components['schemas']['ClientStatus'];
+      status: components['schemas']['Status'];
       guardians: components['schemas']['GuardianResponse'][];
       referenceContacts: components['schemas']['ReferenceContactResponse'][];
       tags: components['schemas']['TagSummary'][];
     };
-    /** @enum {unknown} */
-    ClientStatus: 'active' | 'inactive';
     /** @enum {unknown} */
     ContactPurpose: 'emergency' | 'operationalSupport' | 'dailyCommunication';
     CreateCategoryCommand: {
@@ -2365,15 +2371,22 @@ export interface components {
       tagIds?: null | string[];
     };
     CreateServiceCommand: {
+      /** @description Nome do serviço, obrigatório, com até 80 caracteres. Espaços nas extremidades são removidos. Deve ser único na empresa, inclusive entre serviços inativos, sem diferenciar maiúsculas e minúsculas. */
       name: string;
+      /** @description Descrição do serviço em texto, com até 500 caracteres. Opcional: ausente, null, vazia ou só espaços cria o serviço sem descrição. */
       description: null | string;
-      /** @description Duração do atendimento que o paciente vê: mínima, padrão e máxima, em minutos. */
+      /** @description Duração do atendimento que o paciente vê, em minutos inteiros: minMinutes é a mínima (pelo menos 1), defaultMinutes é a padrão e maxMinutes é a máxima. Os três são obrigatórios e devem respeitar mínima <= padrão <= máxima. A máxima somada ao preparo e ao intervalo não pode ultrapassar 1440 minutos. */
       duration: components['schemas']['ServiceDuration'];
-      /** @description Preço do serviço e desconto máximo permitido, em reais e em porcentagem, com até 2 casas decimais. O desconto máximo ausente ou null significa sem desconto. */
+      /** @description Precificação: price é o preço obrigatório em reais, de 0 a 99999999.99; maxDiscountPercentage é o desconto máximo permitido, de 0 a 100 por cento. Ambos aceitam até 2 casas decimais. Desconto ausente ou null significa sem desconto. Envie números JSON, sem símbolos de moeda. */
       pricing: components['schemas']['Pricing'];
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description ID da categoria em formato UUID. Opcional: use um ID de list_categories. Ausente ou null cria o serviço sem categoria. Um ID que não existe na empresa recusa a criação.
+       */
       categoryId: null | string;
+      /** @description IDs das etiquetas em formato UUID, sem repetição. Opcional: use os IDs de list_tags. Ausente, null ou [] cria o serviço sem etiquetas. Um ID que não existe na empresa recusa a criação. */
       tagIds: null | string[];
+      /** @description Modalidades do serviço: attendsInPerson indica atendimento presencial e attendsOnline indica atendimento online. Informe ambos como booleanos JSON; ao menos um deve ser verdadeiro. */
       modality: components['schemas']['ServiceModality'];
       scheduleBuffer?: null | components['schemas']['ScheduleBuffer'];
       patientGuidance?: null | components['schemas']['PatientGuidance'];
@@ -2487,27 +2500,49 @@ export interface components {
       attendsOnline: boolean;
     };
     ServiceResponse: {
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description ID do serviço em formato UUID. É o identificador para consultar, editar, desativar e reativar; não use o código.
+       */
       id: string;
-      /** Format: int32 */
+      /**
+       * Format: int32
+       * @description Código numérico do serviço na empresa, só para exibição e conferência. Não é aceito como identificador nas ferramentas.
+       */
       code: number;
+      /** @description Nome do serviço, com até 80 caracteres. */
       name: string;
+      /** @description Descrição do serviço, com até 500 caracteres. Null quando não há descrição. */
       description: null | string;
+      /** @description Duração do atendimento que o paciente vê, em minutos: minMinutes, defaultMinutes e maxMinutes. */
       duration: components['schemas']['ServiceDuration'];
+      /** @description Tempo bloqueado na agenda do profissional, em minutos: beforeMinutes é o preparo antes e afterMinutes é o intervalo depois. O paciente não os vê. Zero quando não há. */
       scheduleBuffer: components['schemas']['ScheduleBuffer'];
+      /** @description Preço em reais (price) e desconto máximo permitido em porcentagem (maxDiscountPercentage). Desconto zero significa sem desconto. */
       pricing: components['schemas']['Pricing'];
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description ID da categoria do serviço em formato UUID. Null quando o serviço não tem categoria. O nome está em categoryName.
+       */
       categoryId: null | string;
+      /** @description Nome da categoria do serviço. Null quando o serviço não tem categoria. */
       categoryName: null | string;
+      /** @description Etiquetas do serviço, ordenadas por nome, cada uma com id, name e color. Lista vazia quando não há etiquetas. */
       tags: components['schemas']['TagSummary'][];
-      status: components['schemas']['ServiceStatus'];
+      /** @description Situação do serviço: active (disponível para agendamento) ou inactive (indisponível). Mude com deactivate_service e reactivate_service. */
+      status: components['schemas']['Status'];
+      /** @description Modalidades de atendimento: attendsInPerson (presencial) e attendsOnline (online). Ao menos uma é verdadeira. */
       modality: components['schemas']['ServiceModality'];
+      /** @description Orientações ao paciente em texto simples: before é a orientação antes e after é a orientação depois do procedimento. Cada campo é null quando não há a orientação. */
       patientGuidance: components['schemas']['PatientGuidance'];
-      /** Format: int32 */
+      /**
+       * Format: int32
+       * @description Em quantos dias após o atendimento o retorno é sugerido. Null significa serviço avulso, sem retorno sugerido.
+       */
       returnSuggestionDays: null | number;
     };
     /** @enum {unknown} */
-    ServiceStatus: 'active' | 'inactive';
+    Status: 'active' | 'inactive';
     TagResponse: {
       /** Format: uuid */
       id: string;
@@ -2516,9 +2551,14 @@ export interface components {
       description: null | string;
     };
     TagSummary: {
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description ID da etiqueta em formato UUID, o mesmo de list_tags.
+       */
       id: string;
+      /** @description Nome da etiqueta. */
       name: string;
+      /** @description Cor da etiqueta em hexadecimal. */
       color: string;
     };
     UpdateCategoryCommand: {
@@ -2575,17 +2615,27 @@ export interface components {
       purposes: null | components['schemas']['ContactPurpose'][];
     };
     UpdateServiceCommand: {
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description ID do serviço em formato UUID. Use o campo id retornado por get_service_by_id ou list_services, não o código. Identifica o cadastro que será editado.
+       */
       serviceId: string;
+      /** @description Nome final do serviço, obrigatório, com até 80 caracteres. Espaços nas extremidades são removidos. Deve ser único na empresa, inclusive entre serviços inativos, sem diferenciar maiúsculas e minúsculas. */
       name: string;
+      /** @description Descrição final do serviço em texto, com até 500 caracteres. Ausente, null, vazia ou só espaços remove a descrição atual. */
       description: null | string;
-      /** @description Duração do atendimento que o paciente vê: mínima, padrão e máxima, em minutos. */
+      /** @description Duração do atendimento que o paciente vê, em minutos inteiros: minMinutes é a mínima (pelo menos 1), defaultMinutes é a padrão e maxMinutes é a máxima. Os três são obrigatórios e devem respeitar mínima <= padrão <= máxima. A máxima somada ao preparo e ao intervalo não pode ultrapassar 1440 minutos. */
       duration: components['schemas']['ServiceDuration'];
-      /** @description Preço do serviço e desconto máximo permitido, em reais e em porcentagem, com até 2 casas decimais. O desconto máximo ausente ou null significa sem desconto. */
+      /** @description Precificação final: price é o preço obrigatório em reais, de 0 a 99999999.99; maxDiscountPercentage é o desconto máximo permitido, de 0 a 100 por cento. Ambos aceitam até 2 casas decimais. Desconto ausente ou null volta a zero. Envie números JSON, sem símbolos de moeda. */
       pricing: components['schemas']['Pricing'];
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description ID da categoria final em formato UUID. Use um ID de list_categories. Ausente ou null remove a categoria atual.
+       */
       categoryId: null | string;
+      /** @description IDs das etiquetas finais em formato UUID, sem repetição. Use os IDs de list_tags. Ausente ou null preserva as etiquetas atuais; [] remove todas; uma lista substitui todas pelas informadas. */
       tagIds: null | string[];
+      /** @description Modalidades finais do serviço: attendsInPerson indica atendimento presencial e attendsOnline indica atendimento online. Informe ambos como booleanos JSON; ao menos um deve ser verdadeiro. */
       modality: components['schemas']['ServiceModality'];
       scheduleBuffer?: null | components['schemas']['ScheduleBuffer'];
       patientGuidance?: null | components['schemas']['PatientGuidance'];

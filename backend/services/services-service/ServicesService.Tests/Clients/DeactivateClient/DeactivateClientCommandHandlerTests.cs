@@ -49,8 +49,8 @@ public class DeactivateClientCommandHandlerTests
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Id.Should().Be(_client.Id);
-        result.Value.Status.Should().Be(ClientStatus.Inactive);
-        _client.Status.Should().Be(ClientStatus.Inactive);
+        result.Value.Status.Should().Be(Status.Inactive);
+        _client.Status.Should().Be(Status.Inactive);
         await _repository.Received(1).UpdateAsync(_client, Arg.Any<CancellationToken>());
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
         _repository.DidNotReceive().Add(Arg.Any<Client>());
@@ -92,7 +92,7 @@ public class DeactivateClientCommandHandlerTests
         result.Error.Code.Should().Be("Client.HasUpcomingAppointments");
         result.Error.Message.Should().Be(
             "Não é possível desativar esta pessoa porque ela tem agendamentos futuros que não foram cancelados. Resolva esses agendamentos e tente novamente.");
-        _client.Status.Should().Be(ClientStatus.Active);
+        _client.Status.Should().Be(Status.Active);
         await AssertNothingWasPersisted();
     }
 
@@ -121,7 +121,7 @@ public class DeactivateClientCommandHandlerTests
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Id.Should().Be(_client.Id);
-        result.Value.Status.Should().Be(ClientStatus.Inactive);
+        result.Value.Status.Should().Be(Status.Inactive);
         result.Value.Guardians.Should().HaveCount(2);
         await _appointments.DidNotReceive().HasUpcomingAppointmentsAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>());
         await AssertNothingWasPersisted();
