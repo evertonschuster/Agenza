@@ -67,7 +67,8 @@ limit_conn_zone $agenza_bearer_key zone=agenza_mcp_conn:10m;
 
 `/etc/nginx/snippets/agenza-rate-limited-response.conf`. A resposta do Nginx não passa pelo CORS do
 ASP.NET Core: sem estes cabeçalhos o navegador esconderia o 429 e o `Retry-After` do SPA. Se a origem
-do SPA mudar, atualize o cabeçalho junto com o `Cors` da API.
+do SPA mudar, atualize o cabeçalho junto com `Cors:AllowedOrigins` do Identity e `Cors:SpaOrigin` da
+API.
 
 ```nginx
 error_page 429 @agenza_rate_limited;
