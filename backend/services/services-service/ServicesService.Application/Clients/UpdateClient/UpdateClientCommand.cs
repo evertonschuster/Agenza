@@ -16,7 +16,7 @@ public sealed record UpdateClientCommand(
     EmailAddress? Email,
     [property: Description("CPF final com 11 dígitos válidos, com ou sem pontos e hífen. Não pode já estar cadastrado em outro cliente. Envie null para ficar sem CPF.")]
     CpfNumber? Cpf,
-    [property: Description("Observações administrativas internas finais, com até 500 caracteres. Envie null para ficar sem observações.")]
+    [property: Description("Lembrete operacional curto final da equipe sobre como lidar com o cadastro, como preferência de horário ou de canal de contato, com até 500 caracteres. Não é espaço para informações adicionais sobre a pessoa: os dados dela têm campo próprio ou não pertencem ao cadastro. Envie null para ficar sem observações.")]
     AdministrativeNotes? AdministrativeNotes,
     [property: Description("Lista final de responsáveis, até 10. Substitui a lista atual: envie todos os que devem permanecer. Envie null ou lista vazia para remover todos. Obrigatório ao menos um para menores de 18 anos.")]
     IReadOnlyList<UpdateGuardianInput>? Guardians,
