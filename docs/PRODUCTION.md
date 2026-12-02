@@ -88,4 +88,4 @@ nas [decisões de plataforma](decisions/platform.md).
 
 O Nginx termina o HTTPS e encaminha as requisições aos backends em loopback. Seus certificados TLS
 são distintos dos certificados de tokens do Identity. Os logs dos backends ficam no journal do
-systemd.
+systemd. Os limites de requisição e de corpo estão em [NGINX](NGINX.md).

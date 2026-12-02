@@ -17,6 +17,7 @@ export const entryDocuments = [
   'apps/admin-frontend/docs/ARCHITECTURE.md',
   'docs/API.md',
   'docs/DEVELOPMENT.md',
+  'docs/NGINX.md',
   'docs/PRODUCTION.md',
   'docs/VISION.md',
 ];
