@@ -1,54 +1,64 @@
 import { describe, expect, it } from 'vitest';
 import { PHONE_MAX_LENGTH, parsePhone, phoneSchema } from './phone';
 
+const INVALID_MESSAGE =
+  'Informe um telefone com 8 a 15 dígitos, usando apenas espaços, +, parênteses e hífen na formatação.';
+
 describe('parsePhone', () => {
   it.each([
-    ['11999990000', '11999990000'],
-    ['(11) 99999-0000', '(11) 99999-0000'],
-    ['+55 (11) 99999-0000', '+55 (11) 99999-0000'],
-    ['11 9999-0000', '11 9999-0000'],
-    ['+55 11 99999 0000', '+55 11 99999 0000'],
-    ['1'.repeat(PHONE_MAX_LENGTH), '1'.repeat(PHONE_MAX_LENGTH)],
-  ] as const)('accepts %j', (phone, expected) => {
-    expect(parsePhone(phone)).toBe(expected);
+    '33334444',
+    '912345678',
+    '11999990000',
+    '(11) 99999-0000',
+    '+55 (11) 99999-0000',
+    '+1 212 555-1234',
+    '+44 20 7946 0958',
+    '+351 912 345 678',
+    '00912345678',
+    '23912345678',
+    '123456789012345',
+    '+12 (345) 6789012345',
+  ])('aceita %j sem exigir DDD ou país e preserva a formatação', (phone) => {
+    expect(parsePhone(phone)).toBe(phone);
   });
 
-  it('trims before measuring, so padding never counts against the limit', () => {
-    const padded = `  ${'1'.repeat(PHONE_MAX_LENGTH)}  `;
-
-    expect(parsePhone(padded)).toBe('1'.repeat(PHONE_MAX_LENGTH));
-    expect(parsePhone('  (11) 99999-0000  ')).toBe('(11) 99999-0000');
+  it('remove espaços externos antes de aplicar o limite de caracteres', () => {
+    const phone = '+12 (345) 6789012345';
+    expect(phone).toHaveLength(PHONE_MAX_LENGTH);
+    expect(parsePhone(`  ${phone}  `)).toBe(phone);
   });
 
   it.each([
     '',
     '   ',
-    '1'.repeat(PHONE_MAX_LENGTH + 1),
+    '123',
+    '1234567',
+    '1234567890123456',
+    '+12  (345) 6789012345',
+    '11+999990000',
+    '++55 11999990000',
     '(11) 99999-0000 ramal 12',
     '11.99999.0000',
     '11/99999',
     'telefone',
     '+-() ',
     '---',
-  ])('rejects %j', (phone) => {
+  ])('recusa telefone fora dos limites ou com caracteres inválidos: %j', (phone) => {
     expect(parsePhone(phone)).toBeNull();
   });
 });
 
 describe('phoneSchema', () => {
-  it('keeps the phone as typed, without the surrounding spaces', () => {
+  it('preserva o telefone digitado e remove espaços externos', () => {
     expect(phoneSchema.parse('  (11) 99999-0000 ')).toBe('(11) 99999-0000');
   });
 
-  it('treats an empty field as no phone', () => {
+  it('aceita campo vazio como ausência de telefone', () => {
     expect(phoneSchema.parse('')).toBeNull();
   });
 
-  it('explains the accepted shape in pt-BR', () => {
+  it('explica o formato aceito em pt-BR', () => {
     const result = phoneSchema.safeParse('telefone');
-
-    expect(result.error?.issues.map((issue) => issue.message)).toEqual([
-      'Informe um telefone válido, com até 20 caracteres entre dígitos, espaços, +, parênteses e hífen.',
-    ]);
+    expect(result.error?.issues.map((issue) => issue.message)).toEqual([INVALID_MESSAGE]);
   });
 });

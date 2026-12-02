@@ -4,16 +4,16 @@ export const PHONE_MAX_LENGTH = 20;
 
 export function parsePhone(raw: string): string | null {
   const phone = raw.trim();
-  const hasValidShape =
-    phone.length <= PHONE_MAX_LENGTH && /\d/.test(phone) && /^[\d +()-]+$/.test(phone);
+  if (phone.length > PHONE_MAX_LENGTH || !/^\+?[\d ()-]+$/.test(phone)) return null;
 
-  return hasValidShape ? phone : null;
+  const digitCount = phone.replace(/\D/g, '').length;
+  return digitCount >= 8 && digitCount <= 15 ? phone : null;
 }
 
 export const phoneSchema = optionalValue(
   (raw, fail) =>
     parsePhone(raw) ??
     fail(
-      `Informe um telefone válido, com até ${PHONE_MAX_LENGTH} caracteres entre dígitos, espaços, +, parênteses e hífen.`,
+      'Informe um telefone com 8 a 15 dígitos, usando apenas espaços, +, parênteses e hífen na formatação.',
     ),
 );

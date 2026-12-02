@@ -226,6 +226,31 @@ describe('ClientFormPage', () => {
   });
 
   describe('registering an adult or a person without a birth date', () => {
+    it('impede salvar telefone incompleto e permite corrigir o campo', async () => {
+      const user = userEvent.setup();
+      renderPage();
+
+      await user.type(screen.getByLabelText('Nome completo'), 'Maria Souza');
+      const phone = screen.getByLabelText('Telefone');
+      await user.type(phone, '123');
+      await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+      expect(
+        await screen.findByText(
+          'Informe um telefone com 8 a 15 dígitos, usando apenas espaços, +, parênteses e hífen na formatação.',
+        ),
+      ).toBeInTheDocument();
+      expect(phone).toHaveFocus();
+      expect(mockCreate).not.toHaveBeenCalled();
+
+      await user.clear(phone);
+      await user.type(phone, '3333-4444');
+      await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+      await waitFor(() => expect(mockCreate).toHaveBeenCalledTimes(1));
+      expect(lastPayload()).toMatchObject({ phone: '3333-4444' });
+    });
+
     it('saves a person described only by the name, then returns to the Pessoas area', async () => {
       const user = userEvent.setup();
       const toastAdd = vi.spyOn(toast, 'add');
@@ -395,7 +420,7 @@ describe('ClientFormPage', () => {
 
       expect(await screen.findByText('Informe um e-mail válido.')).toBeInTheDocument();
       expect(screen.getByText('Informe um CPF válido.')).toBeInTheDocument();
-      expect(screen.getByText(/Informe um telefone válido/)).toBeInTheDocument();
+      expect(screen.getByText(/Informe um telefone com 8 a 15 dígitos/)).toBeInTheDocument();
       expect(screen.getByLabelText('Nome completo')).toHaveValue('Maria Souza');
       expect(screen.getByLabelText('E-mail')).toHaveValue('maria@example');
       expect(mockCreate).not.toHaveBeenCalled();
@@ -1105,6 +1130,32 @@ describe('ClientFormPage, editing a person', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('abre telefone antigo inválido e permite removê-lo antes de salvar', async () => {
+    const user = userEvent.setup();
+    mockGet.mockResolvedValue({ ok: true, data: { ...EXISTING, phone: '123' } });
+    renderEditPage();
+
+    await screen.findByLabelText('Nome completo');
+    const phone = within(screen.getByRole('region', { name: 'Dados da pessoa' })).getByLabelText(
+      'Telefone',
+    );
+    expect(phone).toHaveValue('123');
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    expect(
+      await screen.findByText(
+        'Informe um telefone com 8 a 15 dígitos, usando apenas espaços, +, parênteses e hífen na formatação.',
+      ),
+    ).toBeInTheDocument();
+    expect(mockUpdate).not.toHaveBeenCalled();
+
+    await user.clear(phone);
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalledTimes(1));
+    expect(mockUpdate).toHaveBeenCalledWith('c1', expect.objectContaining({ phone: null }));
   });
 
   describe('loading the person', () => {
