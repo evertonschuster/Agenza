@@ -14,8 +14,12 @@ export interface paths {
     get: {
       parameters: {
         query?: {
-          /** @description Trecho do nome da categoria. Ignora maiúsculas e minúsculas. Ausente, vazio ou somente espaços não aplica filtro. */
+          /** @description Trecho do nome da categoria. Ignora maiúsculas e minúsculas. Ausente, vazio ou somente espaços não aplica filtro. Limite de 254 caracteres após remover espaços nas extremidades. */
           Search?: string;
+          /** @description Página dos resultados, começando em 1. Padrão: 1. */
+          Page?: number;
+          /** @description Quantidade de itens por página, entre 1 e 100. Padrão: 20. */
+          PageSize?: number;
         };
         header?: never;
         path: {
@@ -31,9 +35,9 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            'text/plain': components['schemas']['ApiResponseOfIReadOnlyListOfCategoryResponse'];
-            'application/json': components['schemas']['ApiResponseOfIReadOnlyListOfCategoryResponse'];
-            'text/json': components['schemas']['ApiResponseOfIReadOnlyListOfCategoryResponse'];
+            'text/plain': components['schemas']['ApiResponseOfPagedResultOfCategoryResponse'];
+            'application/json': components['schemas']['ApiResponseOfPagedResultOfCategoryResponse'];
+            'text/json': components['schemas']['ApiResponseOfPagedResultOfCategoryResponse'];
           };
         };
         /** @description Bad Request */
@@ -2258,8 +2262,8 @@ export interface components {
       traceId?: null | string;
       correlationId?: null | string;
     };
-    ApiResponseOfIReadOnlyListOfCategoryResponse: {
-      data: null | components['schemas']['CategoryResponse'][];
+    ApiResponseOfPagedResultOfCategoryResponse: {
+      data: null | components['schemas']['PagedResultOfCategoryResponse'];
       success?: boolean;
       /** Format: date-time */
       timestamp?: string;
@@ -2425,6 +2429,15 @@ export interface components {
       relationship: string;
       phone: null | string;
       cpf: null | string;
+    };
+    PagedResultOfCategoryResponse: {
+      items: components['schemas']['CategoryResponse'][];
+      /** Format: int32 */
+      totalCount: number;
+      /** Format: int32 */
+      page: number;
+      /** Format: int32 */
+      pageSize: number;
     };
     PagedResultOfClientListItemResponse: {
       items: components['schemas']['ClientListItemResponse'][];
