@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { PowerIcon, PowerOffIcon } from 'lucide-react';
 import { ConfirmDialog } from '@/widgets/confirm-dialog';
-import type { ActiveStatusChange, ActiveStatusChangeDialogProps } from './active-status-change.types';
+import type {
+  ActiveStatusChange,
+  ActiveStatusChangeDialogProps,
+} from './active-status-change.types';
 
 function ActiveStatusChangeDialog<T>({ change }: ActiveStatusChangeDialogProps<T>) {
   if (!change?.isConfirming) return null;
