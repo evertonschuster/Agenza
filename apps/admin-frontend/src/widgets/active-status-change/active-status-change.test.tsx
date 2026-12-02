@@ -97,6 +97,31 @@ describe('useActiveStatusChange, troca de id', () => {
   });
 });
 
+describe('useActiveStatusChange, situação indisponível', () => {
+  it('não reabre a confirmação quando a situação some e volta para o mesmo id', () => {
+    const { result, rerender } = renderHook(
+      ({ status }: { status: Status | undefined }) =>
+        useActiveStatusChange<Thing>({
+          id: 't1',
+          name: 'Alfa',
+          noun: 'coisa',
+          status,
+          deactivate: mockDeactivate,
+          reactivate: mockReactivate,
+          onChanged: mockChanged,
+        }),
+      { initialProps: { status: 'active' as Status | undefined } },
+    );
+    act(() => result.current?.onOpen());
+    expect(result.current?.isConfirming).toBe(true);
+
+    rerender({ status: undefined });
+    rerender({ status: 'active' });
+
+    expect(result.current?.isConfirming).toBe(false);
+  });
+});
+
 describe('ActiveStatusChangeButton e ActiveStatusChangeDialog', () => {
   beforeEach(() => {
     vi.clearAllMocks();
