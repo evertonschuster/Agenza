@@ -3,16 +3,15 @@ import { Button } from '@/shared/ui/button';
 import type { Status } from '@/shared/values/status';
 import type { ActiveStatusChangeButtonProps } from './active-status-change.types';
 
-const DEFAULT_ICONS = { active: PowerOffIcon, inactive: PowerIcon } as const satisfies Record<
+const ICONS = { active: PowerOffIcon, inactive: PowerIcon } as const satisfies Record<
   Status,
   unknown
 >;
 
-function ActiveStatusChangeButton({ change, actions, disabled }: ActiveStatusChangeButtonProps) {
+function ActiveStatusChangeButton({ change, disabled }: ActiveStatusChangeButtonProps) {
   const { status, noun, onOpen } = change;
-  const label =
-    actions?.[status]?.label ?? `${status === 'active' ? 'Desativar' : 'Reativar'} ${noun}`;
-  const Icon = actions?.[status]?.icon ?? DEFAULT_ICONS[status];
+  const label = `${status === 'active' ? 'Desativar' : 'Reativar'} ${noun}`;
+  const Icon = ICONS[status];
 
   return (
     <Button type="button" variant="outline" disabled={disabled} onClick={onOpen}>

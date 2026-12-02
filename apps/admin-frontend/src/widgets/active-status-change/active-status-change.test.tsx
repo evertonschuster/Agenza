@@ -1,15 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, renderHook, screen, waitFor, within } from '@testing-library/react';
+import { act, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ApiResult } from '@/shared/api/servicesFacade';
 import type { Status } from '@/shared/values/status';
 import { toast } from '@/shared/ui/toast';
-import {
-  ActiveStatusChangeButton,
-  ActiveStatusChangeDialog,
-  useActiveStatusChange,
-  type ActiveStatusActions,
-} from '.';
+import { ActiveStatusChangeButton, ActiveStatusChangeDialog, useActiveStatusChange } from '.';
 
 interface Thing {
   id: string;
@@ -27,7 +22,6 @@ interface HarnessProps {
   id?: string | undefined;
   noun?: string;
   isSaving?: boolean;
-  actions?: ActiveStatusActions;
 }
 
 function Harness({
@@ -35,7 +29,6 @@ function Harness({
   id = 't1',
   noun = 'coisa',
   isSaving = false,
-  actions,
 }: Readonly<HarnessProps>) {
   const change = useActiveStatusChange<Thing>({
     id,
@@ -49,13 +42,7 @@ function Harness({
 
   return (
     <>
-      {change && (
-        <ActiveStatusChangeButton
-          change={change}
-          disabled={isSaving}
-          {...(actions && { actions })}
-        />
-      )}
+      {change && <ActiveStatusChangeButton change={change} disabled={isSaving} />}
       <ActiveStatusChangeDialog change={change} />
     </>
   );
@@ -87,6 +74,29 @@ describe('useActiveStatusChange', () => {
   });
 });
 
+describe('useActiveStatusChange, troca de id', () => {
+  it('não reabre a confirmação para outro cadastro quando o id muda', () => {
+    const base = { name: 'Alfa', noun: 'coisa', status: 'active' as const };
+    const { result, rerender } = renderHook(
+      ({ id }: { id: string }) =>
+        useActiveStatusChange<Thing>({
+          ...base,
+          id,
+          deactivate: mockDeactivate,
+          reactivate: mockReactivate,
+          onChanged: mockChanged,
+        }),
+      { initialProps: { id: 't1' } },
+    );
+    act(() => result.current?.onOpen());
+    expect(result.current?.isConfirming).toBe(true);
+
+    rerender({ id: 't2' });
+
+    expect(result.current?.isConfirming).toBe(false);
+  });
+});
+
 describe('ActiveStatusChangeButton e ActiveStatusChangeDialog', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -98,12 +108,6 @@ describe('ActiveStatusChangeButton e ActiveStatusChangeDialog', () => {
 
     rerender(<Harness status="inactive" isSaving />);
     expect(screen.getByRole('button', { name: 'Reativar coisa' })).toBeDisabled();
-  });
-
-  it('troca só o que a entidade pede no botão', () => {
-    render(<Harness actions={{ active: { label: 'Encerrar coisa' } }} />);
-
-    expect(screen.getByRole('button', { name: 'Encerrar coisa' })).toBeInTheDocument();
   });
 
   it('não desenha o diálogo antes de o botão ser clicado', () => {
