@@ -1386,7 +1386,7 @@ describe('ClientFormPage, editing a person', () => {
       expect(screen.getByLabelText('Nome completo')).toHaveValue('Lia Souza Lima');
       expect(toastAdd).toHaveBeenCalledWith({
         title: 'Pessoa desativada',
-        description: 'O cadastro de Lia Souza foi desativado.',
+        description: 'A pessoa Lia Souza foi desativada.',
         type: 'success',
       });
     });

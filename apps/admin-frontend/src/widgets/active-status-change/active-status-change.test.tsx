@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { StarIcon } from 'lucide-react';
 import type { ApiResult } from '@/shared/api/servicesFacade';
 import type { Status } from '@/shared/values/status';
 import { toast } from '@/shared/ui/toast';
@@ -10,7 +9,6 @@ import {
   ActiveStatusChangeDialog,
   useActiveStatusChange,
   type ActiveStatusActions,
-  type ActiveStatusDialogOverrides,
   type ActiveStatusSubject,
 } from '.';
 
@@ -34,7 +32,6 @@ interface HarnessProps {
   subject?: ActiveStatusSubject;
   isSaving?: boolean;
   actions?: ActiveStatusActions;
-  overrides?: ActiveStatusDialogOverrides;
 }
 
 function Harness({
@@ -43,7 +40,6 @@ function Harness({
   subject = FEMININE,
   isSaving = false,
   actions,
-  overrides,
 }: Readonly<HarnessProps>) {
   const change = useActiveStatusChange<Thing>({
     id,
@@ -64,7 +60,7 @@ function Harness({
           {...(actions && { actions })}
         />
       )}
-      <ActiveStatusChangeDialog change={change} {...(overrides && { overrides })} />
+      <ActiveStatusChangeDialog change={change} />
     </>
   );
 }
@@ -191,37 +187,6 @@ describe('ActiveStatusChangeButton e ActiveStatusChangeDialog', () => {
     expect(mockReactivate).toHaveBeenCalledExactlyOnceWith('t1');
     expect(mockDeactivate).not.toHaveBeenCalled();
     expect(mockChanged).toHaveBeenCalledExactlyOnceWith(changed);
-  });
-
-  it('troca só os textos que a entidade personaliza e mantém o resto padrão', async () => {
-    const user = userEvent.setup();
-    const toastAdd = vi.spyOn(toast, 'add');
-    mockDeactivate.mockResolvedValue(done({ id: 't1', status: 'inactive' }));
-    const overrides: ActiveStatusDialogOverrides = {
-      active: (name) => ({
-        icon: StarIcon,
-        confirmLabel: 'Sim, desativar',
-        successDescription: `O cadastro de ${name} foi desativado.`,
-      }),
-    };
-    render(<Harness status="active" overrides={overrides} />);
-
-    await user.click(screen.getByRole('button', { name: 'Desativar coisa' }));
-    const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByRole('heading', { name: 'Desativar coisa?' })).toBeInTheDocument();
-    const confirm = within(dialog).getByRole('button', { name: 'Sim, desativar' });
-    expect(confirm).toHaveAttribute('data-variant', 'destructive');
-
-    await user.click(confirm);
-
-    await waitFor(() =>
-      expect(toastAdd).toHaveBeenCalledWith({
-        title: 'Coisa desativada',
-        description: 'O cadastro de Alfa foi desativado.',
-        type: 'success',
-      }),
-    );
-    toastAdd.mockRestore();
   });
 
   it('mostra o motivo da recusa ao pé da letra, com o título padrão da situação, e não avisa a mudança', async () => {

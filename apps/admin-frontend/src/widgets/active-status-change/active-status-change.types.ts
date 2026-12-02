@@ -36,20 +36,6 @@ interface ActiveStatusAction {
 
 type ActiveStatusActions = Partial<Record<Status, Partial<ActiveStatusAction>>>;
 
-interface ActiveStatusDialogCopy {
-  title: string;
-  description: string;
-  icon: LucideIcon;
-  confirmLabel: string;
-  blockedTitle: string;
-  successTitle: string;
-  successDescription: string;
-}
-
-type ActiveStatusDialogOverrides = Partial<
-  Record<Status, (name: string) => Partial<ActiveStatusDialogCopy>>
->;
-
 interface ActiveStatusChangeButtonProps {
   change: Pick<ActiveStatusChange<unknown>, 'status' | 'subject' | 'onOpen'>;
   actions?: ActiveStatusActions;
@@ -58,7 +44,6 @@ interface ActiveStatusChangeButtonProps {
 
 interface ActiveStatusChangeDialogProps<T> {
   change: ActiveStatusChange<T> | undefined;
-  overrides?: ActiveStatusDialogOverrides;
 }
 
 export type {
@@ -67,8 +52,6 @@ export type {
   ActiveStatusChange,
   ActiveStatusChangeButtonProps,
   ActiveStatusChangeDialogProps,
-  ActiveStatusDialogCopy,
-  ActiveStatusDialogOverrides,
   ActiveStatusSubject,
   UseActiveStatusChangeOptions,
 };

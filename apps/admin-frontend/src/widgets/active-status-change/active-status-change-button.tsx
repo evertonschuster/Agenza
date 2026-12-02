@@ -1,8 +1,7 @@
 import { PowerIcon, PowerOffIcon } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import type { Status } from '@/shared/values/status';
-import { defaultActionLabel } from '../active-status-change-copy';
-import type { ActiveStatusChangeButtonProps } from '../active-status-change.types';
+import type { ActiveStatusChangeButtonProps } from './active-status-change.types';
 
 const DEFAULT_ICONS = { active: PowerOffIcon, inactive: PowerIcon } as const satisfies Record<
   Status,
@@ -11,7 +10,8 @@ const DEFAULT_ICONS = { active: PowerOffIcon, inactive: PowerIcon } as const sat
 
 function ActiveStatusChangeButton({ change, actions, disabled }: ActiveStatusChangeButtonProps) {
   const { status, subject, onOpen } = change;
-  const label = actions?.[status]?.label ?? defaultActionLabel(subject, status);
+  const label =
+    actions?.[status]?.label ?? `${status === 'active' ? 'Desativar' : 'Reativar'} ${subject.noun}`;
   const Icon = actions?.[status]?.icon ?? DEFAULT_ICONS[status];
 
   return (
