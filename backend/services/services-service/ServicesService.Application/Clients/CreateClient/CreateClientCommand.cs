@@ -14,7 +14,7 @@ public sealed record CreateClientCommand(
     EmailAddress? Email = null,
     [property: Description("CPF com 11 dígitos válidos, com ou sem pontos e hífen. Não pode já estar cadastrado. Omita se não houver.")]
     CpfNumber? Cpf = null,
-    [property: Description("Observações sobre o cadastro da pessoa como cliente da empresa, como preferências de contato ou algo que a equipe precisa saber ao lidar com o cadastro, com até 500 caracteres. Não registre aqui o atendimento prestado nem cobranças. Omita se não houver.")]
+    [property: Description("Lembrete operacional curto da equipe sobre como lidar com o cadastro, como preferência de horário ou de canal de contato, com até 500 caracteres. Não é espaço para informações adicionais sobre a pessoa: os dados dela têm campo próprio ou não pertencem ao cadastro. Omita se não houver.")]
     AdministrativeNotes? AdministrativeNotes = null,
     [property: Description("Responsáveis pelo cliente, até 10. Obrigatório ao menos um para menores de 18 anos. Omita se não houver.")]
     IReadOnlyList<GuardianInput>? Guardians = null,
