@@ -10,7 +10,7 @@ public sealed record UpdateClientCommand(
     FullName FullName,
     [property: Description("Data de nascimento final no formato AAAA-MM-DD, no passado e com até 120 anos. Menores de 18 anos exigem ao menos um responsável. Envie null para ficar sem data.")]
     BirthDate? BirthDate,
-    [property: Description("Telefone brasileiro final com DDD válido e 10 ou 11 dígitos, com código do país 55 opcional, precedido ou não de +. Aceita espaços, parênteses e hífen, com até 20 caracteres. Envie null para ficar sem telefone.")]
+    [property: Description("Telefone final com 8 a 15 dígitos, sem exigir DDD ou código de país. Aceita + no início, espaços, parênteses e hífen na formatação, com até 20 caracteres. Envie null para ficar sem telefone.")]
     PhoneNumber? Phone,
     [property: Description("E-mail final com até 254 caracteres. Não pode já estar em uso por outro cliente ativo. Envie null para ficar sem e-mail.")]
     EmailAddress? Email,

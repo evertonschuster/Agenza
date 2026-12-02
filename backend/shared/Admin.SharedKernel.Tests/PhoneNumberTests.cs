@@ -3,19 +3,22 @@ namespace Admin.SharedKernel.Tests;
 public class PhoneNumberTests
 {
     private const string InvalidMessage =
-        "Informe um telefone brasileiro com DDD, como (11) 91234-5678 ou +55 (11) 91234-5678.";
+        "Informe um telefone com 8 a 15 dígitos, usando apenas espaços, +, parênteses e hífen na formatação.";
 
     [Theory]
+    [InlineData("33334444")]
+    [InlineData("912345678")]
     [InlineData("11999990000")]
     [InlineData("(11) 99999-0000")]
     [InlineData("+55 (11) 99999-0000")]
-    [InlineData("11 9999-0000")]
-    [InlineData("+55 11 99999 0000")]
-    [InlineData("5511999990000")]
-    [InlineData("5533334444")]
-    [InlineData("555533334444")]
-    [InlineData("+55 (11) 9 1234-5678")]
-    public void Aceita_telefone_brasileiro_com_ddd_e_preserva_a_formatacao(string raw)
+    [InlineData("+1 212 555-1234")]
+    [InlineData("+44 20 7946 0958")]
+    [InlineData("+351 912 345 678")]
+    [InlineData("00912345678")]
+    [InlineData("23912345678")]
+    [InlineData("123456789012345")]
+    [InlineData("+12 (345) 6789012345")]
+    public void Aceita_telefone_com_8_a_15_digitos_sem_exigir_ddd_ou_pais(string raw)
     {
         var result = PhoneNumber.Create(raw);
 
@@ -24,25 +27,12 @@ public class PhoneNumberTests
     }
 
     [Fact]
-    public void Remove_espacos_das_extremidades()
+    public void Remove_espacos_externos_antes_de_aplicar_o_limite_de_caracteres()
     {
-        PhoneNumber.Create("  (11) 99999-0000  ").Value.Value.Should().Be("(11) 99999-0000");
-    }
+        const string phone = "+12 (345) 6789012345";
+        phone.Length.Should().Be(PhoneNumber.MaxLength);
 
-    [Theory]
-    [InlineData("21")]
-    [InlineData("24")]
-    [InlineData("28")]
-    [InlineData("38")]
-    [InlineData("49")]
-    [InlineData("53")]
-    [InlineData("69")]
-    [InlineData("79")]
-    [InlineData("89")]
-    [InlineData("99")]
-    public void Aceita_ddds_de_diferentes_regioes(string areaCode)
-    {
-        PhoneNumber.Create(areaCode + "912345678").IsSuccess.Should().BeTrue();
+        PhoneNumber.Create($"  {phone}  ").Value.Value.Should().Be(phone);
     }
 
     [Theory]
@@ -50,13 +40,9 @@ public class PhoneNumberTests
     [InlineData("")]
     [InlineData("   ")]
     [InlineData("123")]
-    [InlineData("912345678")]
-    [InlineData("33334444")]
-    [InlineData("11111111111111111111")]
-    [InlineData("123456789012345678901")]
-    [InlineData("+55  (11) 9 1234-5678")]
-    [InlineData("+1 212 555-1234")]
-    [InlineData("+11 99999-0000")]
+    [InlineData("1234567")]
+    [InlineData("1234567890123456")]
+    [InlineData("+12  (345) 6789012345")]
     [InlineData("11+999990000")]
     [InlineData("++55 11999990000")]
     [InlineData("(11) 99999-0000 ramal 12")]
@@ -65,39 +51,12 @@ public class PhoneNumberTests
     [InlineData("telefone")]
     [InlineData("+-() ")]
     [InlineData("---")]
-    public void Recusa_telefone_incompleto_estrangeiro_ou_com_formato_invalido(string? raw)
+    public void Recusa_telefone_fora_dos_limites_ou_com_caracteres_invalidos(string? raw)
     {
         var result = PhoneNumber.Create(raw);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Should().Be(InvalidMessage);
-    }
-
-    [Theory]
-    [InlineData("00")]
-    [InlineData("10")]
-    [InlineData("20")]
-    [InlineData("23")]
-    [InlineData("25")]
-    [InlineData("26")]
-    [InlineData("29")]
-    [InlineData("30")]
-    [InlineData("36")]
-    [InlineData("39")]
-    [InlineData("40")]
-    [InlineData("50")]
-    [InlineData("52")]
-    [InlineData("56")]
-    [InlineData("60")]
-    [InlineData("70")]
-    [InlineData("72")]
-    [InlineData("76")]
-    [InlineData("78")]
-    [InlineData("80")]
-    [InlineData("90")]
-    public void Recusa_ddd_inexistente(string areaCode)
-    {
-        PhoneNumber.Create(areaCode + "912345678").IsFailure.Should().BeTrue();
     }
 
     [Fact]

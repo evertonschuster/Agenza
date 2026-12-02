@@ -2355,7 +2355,7 @@ export interface components {
        * @description Data de nascimento no formato AAAA-MM-DD, no passado e com até 120 anos. Menores de 18 anos exigem ao menos um responsável. Omita se não souber.
        */
       birthDate?: null | Date;
-      /** @description Telefone brasileiro com DDD válido e 10 ou 11 dígitos, com código do país 55 opcional, precedido ou não de +. Aceita espaços, parênteses e hífen, com até 20 caracteres. Omita se não houver. */
+      /** @description Telefone com 8 a 15 dígitos, sem exigir DDD ou código de país. Aceita + no início, espaços, parênteses e hífen na formatação, com até 20 caracteres. Omita se não houver. */
       phone?: null | string;
       /** @description E-mail com até 254 caracteres. Não pode já estar em uso por outro cliente ativo. Omita se não houver. */
       email?: null | string;
@@ -2579,7 +2579,7 @@ export interface components {
        * @description Data de nascimento final no formato AAAA-MM-DD, no passado e com até 120 anos. Menores de 18 anos exigem ao menos um responsável. Envie null para ficar sem data.
        */
       birthDate: null | Date;
-      /** @description Telefone brasileiro final com DDD válido e 10 ou 11 dígitos, com código do país 55 opcional, precedido ou não de +. Aceita espaços, parênteses e hífen, com até 20 caracteres. Envie null para ficar sem telefone. */
+      /** @description Telefone final com 8 a 15 dígitos, sem exigir DDD ou código de país. Aceita + no início, espaços, parênteses e hífen na formatação, com até 20 caracteres. Envie null para ficar sem telefone. */
       phone: null | string;
       /** @description E-mail final com até 254 caracteres. Não pode já estar em uso por outro cliente ativo. Envie null para ficar sem e-mail. */
       email: null | string;
