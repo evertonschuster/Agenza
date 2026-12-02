@@ -37,9 +37,10 @@ const itemId = (item: SearchSelectItem) => item.id;
 
 function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
   const {
+    selection,
     loadItems,
-    value,
-    onValueChange,
+    value: chosen,
+    onValueChange: change,
     renderItem = renderName,
     creation,
     maxSelected,
@@ -53,6 +54,10 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
     className,
     ...inputProps
   } = props;
+  const single = selection === 'single';
+  const value: T[] = single ? (chosen ? [chosen] : []) : (chosen ?? []);
+  // Single mode rides on the multiple combobox: the item picked last replaces the previous one.
+  const onValueChange = (next: T[]) => (single ? change(next.at(-1) ?? null) : change(next));
   const options = useSearchOptions({ loadItems, pageSize });
   const { phase } = options;
   const [open, setOpen] = useState(false);
@@ -65,7 +70,7 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
   });
   const selectedIds = new Set(value.map(itemId));
   const reachedLimit =
-    maxSelected !== undefined && value.length >= maxSelected ? maxSelected : null;
+    !single && maxSelected !== undefined && value.length >= maxSelected ? maxSelected : null;
   const blocked = disabled || reachedLimit !== null;
   const creating = useSearchSelectCreation({
     creation,
@@ -187,12 +192,14 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
               onCreate={creating.start}
             />
           )}
-          <SearchSelectSelection
-            selected={value.length}
-            maxSelected={maxSelected}
-            disabled={disabled}
-            onClear={() => onValueChange([])}
-          />
+          {!single && (
+            <SearchSelectSelection
+              selected={value.length}
+              maxSelected={maxSelected}
+              disabled={disabled}
+              onClear={() => onValueChange([])}
+            />
+          )}
         </ComboboxContent>
       </Combobox>
     </>

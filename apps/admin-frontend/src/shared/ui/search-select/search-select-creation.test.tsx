@@ -85,7 +85,10 @@ const CREATION: SearchSelectCreation<Tag> = {
 };
 
 type Extras = Partial<
-  Omit<SearchSelectProps<Tag>, 'value' | 'onValueChange' | 'id' | 'aria-label' | 'loadItems'>
+  Omit<
+    SearchSelectProps<Tag>,
+    'value' | 'onValueChange' | 'id' | 'aria-label' | 'loadItems' | 'selection'
+  >
 >;
 
 function Harness(props: Extras & { initial?: Tag[]; loadItems: Loader }) {

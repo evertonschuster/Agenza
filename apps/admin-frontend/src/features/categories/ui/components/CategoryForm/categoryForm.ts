@@ -18,3 +18,5 @@ export type CategoryFormValues = z.output<typeof categoryFormSchema>;
 export function toCategoryFormFieldValues(category?: Category): CategoryFormFieldValues {
   return { name: category?.name ?? '' };
 }
+
+export const CATEGORY_FORM_FIELDS = ['name'] as const;

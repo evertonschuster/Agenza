@@ -14,7 +14,7 @@ import {
   toCategoryFormFieldValues,
   type CategoryFormFieldValues,
   type CategoryFormValues,
-} from './categoryForm';
+} from '../../components/CategoryForm/categoryForm';
 import type { UseCategoryFormPageResult } from './useCategoryFormPage.types';
 
 export function useCategoryFormPage(): UseCategoryFormPageResult {

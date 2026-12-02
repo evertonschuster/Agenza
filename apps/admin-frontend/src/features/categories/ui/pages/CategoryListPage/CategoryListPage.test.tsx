@@ -7,6 +7,7 @@ import type { ApiResult } from '@/shared/api/servicesFacade';
 import { pending } from '@/test/pending';
 import { routerAt } from '@/test/renderRoutes';
 import type { Category } from '../../../model/category';
+import type { CategoryList } from '../../../model/categoryList';
 import { CategoryListPage } from './CategoryListPage';
 
 const { mockList } = vi.hoisted(() => ({ mockList: vi.fn() }));
@@ -20,7 +21,7 @@ const CATEGORIES: Category[] = [
   { id: 'c2', name: 'Massoterapia' },
 ];
 const SEARCH_LABEL = 'Buscar categorias por nome';
-const success = (data = CATEGORIES): ApiResult<Category[]> => ({ ok: true, data });
+const success = (data = CATEGORIES): ApiResult<CategoryList> => ({ ok: true, data: pageOf(data) });
 
 function LocationProbe() {
   const location = useLocation();
@@ -54,6 +55,10 @@ function signalOf(call: number): AbortSignal {
   return mockList.mock.calls[call]![1] as AbortSignal;
 }
 
+function pageOf(items: Category[]) {
+  return { items, totalCount: items.length, page: 1, pageSize: 20 };
+}
+
 describe('CategoryListPage', () => {
   beforeEach(() => {
     mockList.mockReset();
@@ -71,7 +76,10 @@ describe('CategoryListPage', () => {
     ]);
     expect(screen.getByText('Fisioterapia')).toBeInTheDocument();
     expect(screen.getByText('Massoterapia')).toBeInTheDocument();
-    expect(mockList).toHaveBeenCalledExactlyOnceWith({ search: '' }, expect.any(AbortSignal));
+    expect(mockList).toHaveBeenCalledExactlyOnceWith(
+      { search: '', page: 1, pageSize: 20 },
+      expect.any(AbortSignal),
+    );
     expect(screen.getByRole('link', { name: 'Nova categoria' })).toHaveAttribute(
       'href',
       '/categorias/nova',
@@ -80,7 +88,7 @@ describe('CategoryListPage', () => {
       'href',
       '/categorias/c1/editar',
     );
-    expect(screen.queryByRole('navigation', { name: 'Paginação' })).not.toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Paginação' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Excluir Fisioterapia' })).toHaveAttribute(
       'href',
       '/categorias/c1/excluir',
@@ -88,7 +96,7 @@ describe('CategoryListPage', () => {
   });
 
   it('mostra o carregamento até receber a primeira resposta', async () => {
-    const answer = pending<ApiResult<Category[]>>();
+    const answer = pending<ApiResult<CategoryList>>();
     mockList.mockReturnValueOnce(answer.promise);
     const { container } = render(pageAt());
 
@@ -120,7 +128,10 @@ describe('CategoryListPage', () => {
     render(pageAt('/categorias?search=fisio&view=compact'));
     await screen.findByText('Fisioterapia');
     expect(screen.getByLabelText(SEARCH_LABEL)).toHaveValue('fisio');
-    expect(mockList).toHaveBeenCalledExactlyOnceWith({ search: 'fisio' }, expect.any(AbortSignal));
+    expect(mockList).toHaveBeenCalledExactlyOnceWith(
+      { search: 'fisio', page: 1, pageSize: 20 },
+      expect.any(AbortSignal),
+    );
 
     await user.clear(screen.getByLabelText(SEARCH_LABEL));
     await user.type(screen.getByLabelText(SEARCH_LABEL), ' masso ');
@@ -128,7 +139,10 @@ describe('CategoryListPage', () => {
     await user.click(screen.getByRole('button', { name: 'Buscar' }));
 
     expect(mockList).toHaveBeenCalledTimes(2);
-    expect(mockList).toHaveBeenLastCalledWith({ search: 'masso' }, expect.any(AbortSignal));
+    expect(mockList).toHaveBeenLastCalledWith(
+      { search: 'masso', page: 1, pageSize: 20 },
+      expect.any(AbortSignal),
+    );
     await waitFor(() =>
       expect(screen.getByTestId('location')).toHaveTextContent(
         '/categorias?search=masso&view=compact',
@@ -149,7 +163,10 @@ describe('CategoryListPage', () => {
     await user.click(screen.getByRole('button', { name: 'Limpar busca' }));
 
     expect(await screen.findByText('Fisioterapia')).toBeInTheDocument();
-    expect(mockList).toHaveBeenLastCalledWith({ search: '' }, expect.any(AbortSignal));
+    expect(mockList).toHaveBeenLastCalledWith(
+      { search: '', page: 1, pageSize: 20 },
+      expect.any(AbortSignal),
+    );
     expect(screen.getByLabelText(SEARCH_LABEL)).toHaveValue('');
     expect(screen.getByTestId('location').textContent).toBe('/categorias');
     expect(screen.queryByRole('button', { name: 'Limpar filtros' })).not.toBeInTheDocument();
@@ -161,11 +178,17 @@ describe('CategoryListPage', () => {
     await screen.findByText('Fisioterapia');
 
     await user.click(screen.getByRole('button', { name: 'Limpar filtros' }));
-    expect(mockList).toHaveBeenLastCalledWith({ search: '' }, expect.any(AbortSignal));
+    expect(mockList).toHaveBeenLastCalledWith(
+      { search: '', page: 1, pageSize: 20 },
+      expect.any(AbortSignal),
+    );
     await user.type(screen.getByLabelText(SEARCH_LABEL), '   {Enter}');
 
     expect(mockList).toHaveBeenCalledTimes(3);
-    expect(mockList).toHaveBeenLastCalledWith({ search: '' }, expect.any(AbortSignal));
+    expect(mockList).toHaveBeenLastCalledWith(
+      { search: '', page: 1, pageSize: 20 },
+      expect.any(AbortSignal),
+    );
     expect(screen.getByLabelText(SEARCH_LABEL)).toHaveValue('');
   });
 
@@ -185,12 +208,15 @@ describe('CategoryListPage', () => {
 
     expect(await screen.findByText('Fisioterapia')).toBeInTheDocument();
     expect(mockList).toHaveBeenCalledTimes(2);
-    expect(mockList).toHaveBeenLastCalledWith({ search: 'fisio' }, expect.any(AbortSignal));
+    expect(mockList).toHaveBeenLastCalledWith(
+      { search: 'fisio', page: 1, pageSize: 20 },
+      expect.any(AbortSignal),
+    );
   });
 
   it('ignora uma resposta anterior que chega depois da busca mais recente', async () => {
-    const initial = pending<ApiResult<Category[]>>();
-    const searched = pending<ApiResult<Category[]>>();
+    const initial = pending<ApiResult<CategoryList>>();
+    const searched = pending<ApiResult<CategoryList>>();
     mockList.mockReturnValueOnce(initial.promise).mockReturnValueOnce(searched.promise);
     render(pageAt());
 
@@ -213,7 +239,7 @@ describe('CategoryListPage', () => {
   });
 
   it('cancela a consulta ao sair da página e ignora sua resposta tardia', async () => {
-    const answer = pending<ApiResult<Category[]>>();
+    const answer = pending<ApiResult<CategoryList>>();
     mockList.mockReturnValueOnce(answer.promise);
     const { unmount } = render(pageAt());
 

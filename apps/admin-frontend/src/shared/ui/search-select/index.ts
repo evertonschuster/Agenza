@@ -4,6 +4,7 @@ export type {
   SearchItemsQuery,
   SearchSelectCreation,
   SearchSelectCreationRequest,
+  SearchSelectFieldBaseProps,
   SearchSelectItem,
   SearchSelectProps,
 } from './search-select.types';

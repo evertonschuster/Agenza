@@ -27,13 +27,10 @@ interface SearchSelectCreation<T extends SearchSelectItem> {
   render: (request: SearchSelectCreationRequest<T>) => ReactNode;
 }
 
-interface SearchSelectOwnProps<T extends SearchSelectItem> {
+interface SearchSelectBaseProps<T extends SearchSelectItem> {
   loadItems: LoadSearchItems<T>;
-  value: T[];
-  onValueChange: (value: T[]) => void;
   renderItem?: ((item: T) => ReactNode) | undefined;
   creation?: SearchSelectCreation<T> | undefined;
-  maxSelected?: number | undefined;
   pageSize?: number | undefined;
   maxLength?: number | undefined;
   placeholder?: string | undefined;
@@ -47,10 +44,30 @@ interface SearchSelectOwnProps<T extends SearchSelectItem> {
   className?: string | undefined;
 }
 
+interface SearchSelectMultipleProps<T extends SearchSelectItem> {
+  selection?: 'multiple' | undefined;
+  value: T[];
+  onValueChange: (value: T[]) => void;
+  maxSelected?: number | undefined;
+}
+
+interface SearchSelectSingleProps<T extends SearchSelectItem> {
+  selection: 'single';
+  value: T | null;
+  onValueChange: (value: T | null) => void;
+  maxSelected?: undefined;
+}
+
+type SearchSelectOwnProps<T extends SearchSelectItem> = SearchSelectBaseProps<T> &
+  (SearchSelectMultipleProps<T> | SearchSelectSingleProps<T>);
+
 type SearchSelectName =
   { 'aria-label': string; id?: string | undefined } | { id: string; 'aria-label'?: undefined };
 
 type SearchSelectProps<T extends SearchSelectItem> = SearchSelectOwnProps<T> & SearchSelectName;
+
+type SearchSelectFieldBaseProps<T extends SearchSelectItem> = SearchSelectBaseProps<T> &
+  SearchSelectName & { selection?: 'multiple' | 'single' | undefined; maxSelected?: number };
 
 type SearchPhase =
   | { kind: 'loadingFirst' }
@@ -155,6 +172,7 @@ export type {
   SearchPhase,
   SearchSelectAnnouncementProps,
   SearchSelectEmptyProps,
+  SearchSelectFieldBaseProps,
   SearchSelectErrorProps,
   SearchSelectItem,
   SearchSelectLimitNoticeProps,

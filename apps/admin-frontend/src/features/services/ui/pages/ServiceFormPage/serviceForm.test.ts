@@ -31,7 +31,7 @@ describe('serviceFormSchema', () => {
     const result = serviceFormSchema.safeParse(
       values({
         description: '  Atendimento individual.  ',
-        categoryId: '0197f2a0-0000-7000-8000-0000000000c1',
+        category: { id: '0197f2a0-0000-7000-8000-0000000000c1', name: 'Fisioterapia' },
         tags: [
           { id: 't1', name: 'Popular', color: '#7c5cbf' },
           { id: 't2', name: 'Pacote', color: '#d98a1a' },
@@ -113,11 +113,10 @@ describe('serviceFormSchema', () => {
     );
   });
 
-  it('aceita a categoria vazia e recusa um ID que não seja UUID', () => {
-    expect(messageOf({ categoryId: '' }, 'categoryId')).toBeUndefined();
-    expect(messageOf({ categoryId: 'abc' }, 'categoryId')).toBe(
-      'Informe um ID de categoria válido.',
-    );
+  it('aceita o serviço sem categoria e envia categoryId nulo', () => {
+    const result = serviceFormSchema.safeParse(values({ category: null }));
+
+    expect(result.data?.categoryId).toBeNull();
   });
 
   it('pede cada duração e recusa o que não é minuto inteiro entre 1 e 1440', () => {
@@ -234,7 +233,7 @@ describe('toServiceFormFieldValues', () => {
     expect(toServiceFormFieldValues(existing())).toEqual({
       name: 'Sessão de fisioterapia',
       description: 'Atendimento individual.',
-      categoryId: '0197f2a0-0000-7000-8000-0000000000c1',
+      category: { id: '0197f2a0-0000-7000-8000-0000000000c1', name: 'Fisioterapia' },
       tags: [{ id: 't1', name: 'Popular', color: '#7c5cbf' }],
       modality: ['inPerson', 'online'],
       minMinutes: '40',
@@ -268,7 +267,7 @@ describe('toServiceFormFieldValues', () => {
 
     expect(values).toMatchObject({
       description: '',
-      categoryId: '',
+      category: null,
       price: '80,00',
       maxDiscountPercentage: '',
       guidanceBefore: '',

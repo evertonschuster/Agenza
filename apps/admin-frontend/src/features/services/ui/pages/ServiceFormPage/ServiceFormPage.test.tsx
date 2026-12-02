@@ -8,15 +8,25 @@ import { toast } from '@/shared/ui/toast';
 import type { Service } from '../../../model/service';
 import { ServiceFormPage } from './ServiceFormPage';
 
-const { mockCreate, mockGet, mockUpdate, mockListTags, mockDeactivate, mockReactivate } =
-  vi.hoisted(() => ({
-    mockCreate: vi.fn(),
-    mockGet: vi.fn(),
-    mockUpdate: vi.fn(),
-    mockListTags: vi.fn(),
-    mockDeactivate: vi.fn(),
-    mockReactivate: vi.fn(),
-  }));
+const {
+  mockCreate,
+  mockGet,
+  mockUpdate,
+  mockListTags,
+  mockListCategories,
+  mockCreateCategory,
+  mockDeactivate,
+  mockReactivate,
+} = vi.hoisted(() => ({
+  mockCreate: vi.fn(),
+  mockGet: vi.fn(),
+  mockUpdate: vi.fn(),
+  mockListTags: vi.fn(),
+  mockListCategories: vi.fn(),
+  mockCreateCategory: vi.fn(),
+  mockDeactivate: vi.fn(),
+  mockReactivate: vi.fn(),
+}));
 
 vi.mock('../../../api/servicesRepository', () => ({
   servicesRepository: {
@@ -28,11 +38,16 @@ vi.mock('../../../api/servicesRepository', () => ({
   },
 }));
 
+vi.mock('@/features/categories/api/categoriesRepository', () => ({
+  categoriesRepository: { list: mockListCategories, create: mockCreateCategory },
+}));
+
 vi.mock('@/features/tags/api/tagsRepository', () => ({
   tagsRepository: { list: mockListTags, create: vi.fn() },
 }));
 
 const CATEGORY_ID = '0197f2a0-0000-7000-8000-0000000000c1';
+const CATEGORY = { id: CATEGORY_ID, name: 'Fisioterapia' };
 const TAG = { id: 't1', name: 'Popular', color: '#7c5cbf', description: null };
 
 const CREATED = { id: 's1', name: 'Sessão de fisioterapia' } as Service;
@@ -114,13 +129,14 @@ describe('ServiceFormPage', () => {
     vi.clearAllMocks();
     mockCreate.mockResolvedValue({ ok: true, data: CREATED });
     mockListTags.mockResolvedValue(pageOf([TAG]));
+    mockListCategories.mockResolvedValue(pageOf([CATEGORY]));
   });
 
   it('abre como página inteira, com todas as seções do cadastro', () => {
     renderPage();
 
     expect(screen.getByRole('heading', { name: 'Novo serviço', level: 1 })).toBeInTheDocument();
-    for (const label of ['Nome', 'Descrição', 'ID da categoria', 'Etiquetas']) {
+    for (const label of ['Nome', 'Descrição', 'Categoria', 'Etiquetas']) {
       expect(screen.getByLabelText(label)).toBeInTheDocument();
     }
     for (const title of ['Atendimento', 'Preço', 'Orientações para a pessoa', 'Retorno']) {
@@ -167,12 +183,14 @@ describe('ServiceFormPage', () => {
     toastSpy.mockRestore();
   });
 
-  it('envia o ID da categoria digitado e a etiqueta escolhida', async () => {
+  it('envia a categoria e a etiqueta escolhidas', async () => {
     const user = userEvent.setup();
     renderPage();
 
     await fillRequired(user, 'Massagem', '180');
-    await user.type(screen.getByLabelText('ID da categoria'), CATEGORY_ID);
+    await user.click(screen.getByLabelText('Categoria'));
+    await user.click(await screen.findByRole('option', { name: 'Fisioterapia' }));
+    await user.keyboard('{Escape}');
     await user.click(screen.getByLabelText('Etiquetas'));
     await user.click(await screen.findByRole('option', { name: 'Popular' }));
     await user.keyboard('{Escape}');
@@ -180,6 +198,38 @@ describe('ServiceFormPage', () => {
 
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());
     expect(lastPayload()).toMatchObject({ categoryId: CATEGORY_ID, tagIds: ['t1'] });
+  });
+
+  it('cadastra uma categoria pelo seletor e a envia com o serviço', async () => {
+    const user = userEvent.setup();
+    mockListCategories.mockResolvedValue(pageOf([]));
+    mockCreateCategory.mockResolvedValue({ ok: true, data: { id: 'c9', name: 'Pilates' } });
+    renderPage();
+
+    await fillRequired(user, 'Aula de pilates', '90');
+    await user.type(screen.getByLabelText('Categoria'), 'Pilates');
+    await user.click(await screen.findByRole('button', { name: 'Criar categoria «Pilates»' }));
+    await user.click(await screen.findByRole('button', { name: 'Salvar' }));
+
+    expect(await screen.findByRole('button', { name: 'Remover Pilates' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    await waitFor(() => expect(mockCreate).toHaveBeenCalled());
+    expect(mockCreateCategory).toHaveBeenCalledWith({ name: 'Pilates' });
+    expect(lastPayload()).toMatchObject({ categoryId: 'c9' });
+  });
+
+  it('envia o serviço sem categoria depois de remover a categoria escolhida', async () => {
+    const user = userEvent.setup();
+    mockUpdate.mockResolvedValue({ ok: true, data: EXISTING });
+    mockGet.mockResolvedValue({ ok: true, data: EXISTING });
+    renderPage('/servicos/s1/editar');
+
+    await user.click(await screen.findByRole('button', { name: 'Remover Fisioterapia' }));
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
+    expect(mockUpdate.mock.calls.at(-1)?.[1]).toMatchObject({ categoryId: null });
   });
 
   it('mostra o campo de dias só quando o retorno está marcado e envia o valor', async () => {
@@ -388,6 +438,7 @@ describe('ServiceFormPage ao editar', () => {
     mockGet.mockResolvedValue({ ok: true, data: EXISTING });
     mockUpdate.mockResolvedValue({ ok: true, data: EXISTING });
     mockListTags.mockResolvedValue(pageOf([TAG]));
+    mockListCategories.mockResolvedValue(pageOf([CATEGORY]));
   });
 
   it('pede o serviço da rota ao backend e mostra o título Editar serviço', async () => {
@@ -438,7 +489,7 @@ describe('ServiceFormPage ao editar', () => {
 
     expect(await screen.findByLabelText('Nome')).toHaveValue('Sessão de fisioterapia');
     expect(screen.getByLabelText('Descrição')).toHaveValue('Atendimento individual.');
-    expect(screen.getByLabelText('ID da categoria')).toHaveValue(CATEGORY_ID);
+    expect(screen.getByRole('button', { name: 'Remover Fisioterapia' })).toBeInTheDocument();
     expect(screen.getByLabelText('Duração mínima')).toHaveValue('40');
     expect(screen.getByLabelText('Duração padrão')).toHaveValue('50');
     expect(screen.getByLabelText('Duração máxima')).toHaveValue('60');
@@ -590,6 +641,7 @@ describe('ServiceFormPage, situação do serviço', () => {
     vi.clearAllMocks();
     mockGet.mockResolvedValue({ ok: true, data: EXISTING });
     mockListTags.mockResolvedValue(pageOf([TAG]));
+    mockListCategories.mockResolvedValue(pageOf([CATEGORY]));
   });
 
   it('não oferece desativar ao cadastrar nem enquanto o serviço carrega', async () => {

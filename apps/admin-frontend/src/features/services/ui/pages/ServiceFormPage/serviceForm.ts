@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Category } from '@/features/categories';
 import type { TagSummary } from '@/features/tags';
 import type { FieldAliases } from '@/shared/form/applyApiProblem';
 import { parseDecimal } from '@/shared/values/decimal';
@@ -46,8 +47,6 @@ const GUIDANCE_RULES = {
   tooLong: `As orientações devem ter no máximo ${SERVICE_GUIDANCE_MAX_LENGTH} caracteres.`,
 };
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 const serviceFormObject = z.object({
   name: requiredText({
     maxLength: SERVICE_NAME_MAX_LENGTH,
@@ -58,11 +57,7 @@ const serviceFormObject = z.object({
     maxLength: SERVICE_DESCRIPTION_MAX_LENGTH,
     tooLong: `A descrição deve ter no máximo ${SERVICE_DESCRIPTION_MAX_LENGTH} caracteres.`,
   }),
-  categoryId: z
-    .string()
-    .trim()
-    .refine((value) => value === '' || UUID.test(value), 'Informe um ID de categoria válido.')
-    .transform((value) => value || null),
+  category: z.custom<Category>().nullable(),
   tags: z.array(z.custom<TagSummary>()),
   modality: z
     .array(z.enum(SERVICE_MODALITIES))
@@ -132,7 +127,7 @@ export const serviceFormSchema = serviceFormObject
       maxMinutes: value.maxMinutes,
     },
     pricing: { price: value.price, maxDiscountPercentage: value.maxDiscountPercentage },
-    categoryId: value.categoryId,
+    categoryId: value.category?.id ?? null,
     tagIds: value.tags.map((tag) => tag.id),
     modality: {
       attendsInPerson: value.modality.includes('inPerson'),
@@ -154,6 +149,7 @@ export type ServiceFormValues = z.output<typeof serviceFormSchema>;
 
 export const SERVICE_FORM_FIELD_ALIASES: FieldAliases<ServiceFormFieldValues> = {
   tagIds: 'tags',
+  categoryId: 'category',
   duration: 'defaultMinutes',
   scheduleBuffer: 'bufferBeforeMinutes',
   pricing: 'price',
@@ -164,7 +160,7 @@ export function emptyServiceFormFieldValues(): ServiceFormFieldValues {
   return {
     name: '',
     description: '',
-    categoryId: '',
+    category: null,
     tags: [],
     modality: [],
     minMinutes: '',
@@ -190,7 +186,10 @@ export function toServiceFormFieldValues(service: Service): ServiceFormFieldValu
   return {
     name: service.name,
     description: service.description ?? '',
-    categoryId: service.categoryId ?? '',
+    category:
+      service.categoryId === null
+        ? null
+        : { id: service.categoryId, name: service.categoryName ?? '' },
     tags: service.tags,
     modality: SERVICE_MODALITIES.filter((kind) =>
       kind === 'inPerson' ? modality.attendsInPerson : modality.attendsOnline,
