@@ -2457,15 +2457,6 @@ export interface components {
       /** Format: int32 */
       pageSize: number;
     };
-    PagedResultOfCategoryResponse: {
-      items: components['schemas']['CategoryResponse'][];
-      /** Format: int32 */
-      totalCount: number;
-      /** Format: int32 */
-      page: number;
-      /** Format: int32 */
-      pageSize: number;
-    };
     PagedResultOfTagResponse: {
       items: components['schemas']['TagResponse'][];
       /** Format: int32 */
