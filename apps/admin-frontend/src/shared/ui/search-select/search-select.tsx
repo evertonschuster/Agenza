@@ -55,7 +55,7 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
     ...inputProps
   } = props;
   const single = selection === 'single';
-  const value: T[] = single ? (chosen ? [chosen] : []) : (chosen ?? []);
+  const value: T[] = (single ? [chosen] : chosen)?.filter((item) => item != null) ?? [];
   // Single mode rides on the multiple combobox: the item picked last replaces the previous one.
   const onValueChange = (next: T[]) => (single ? change(next.at(-1) ?? null) : change(next));
   const options = useSearchOptions({ loadItems, pageSize });

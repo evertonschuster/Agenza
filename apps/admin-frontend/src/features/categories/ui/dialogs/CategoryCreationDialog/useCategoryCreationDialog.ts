@@ -1,4 +1,3 @@
-import type { SubmitEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { applyApiProblem } from '@/shared/form/applyApiProblem';
@@ -32,22 +31,16 @@ export function useCategoryCreationDialog(
   async function onValid(values: CategoryFormValues) {
     const result = await createCategory(values);
     if (!isMountedRef.current) return;
-    if (!result.ok) {
+    if (result.ok) {
+      toast.add({
+        title: 'Categoria criada',
+        description: `"${result.data.name}" foi criada e selecionada.`,
+        type: 'success',
+      });
+      onCreated(result.data);
+    } else {
       applyApiProblem({ problem: result.error, methods });
-      return;
     }
-
-    toast.add({
-      title: 'Categoria criada',
-      description: `"${result.data.name}" foi criada e selecionada.`,
-      type: 'success',
-    });
-    onCreated(result.data);
-  }
-
-  function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!isSaving) void methods.handleSubmit(onValid)(event);
   }
 
   return {
@@ -56,6 +49,9 @@ export function useCategoryCreationDialog(
     onOpenChange: (open) => {
       if (!open && !isSaving) onCancel();
     },
-    onSubmit: submit,
+    onSubmit: (event) => {
+      event.preventDefault();
+      if (!isSaving) void methods.handleSubmit(onValid)(event);
+    },
   };
 }
