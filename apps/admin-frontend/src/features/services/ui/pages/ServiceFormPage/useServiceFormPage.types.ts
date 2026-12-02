@@ -1,7 +1,8 @@
 import type { SubmitEvent } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 import type { UnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard';
-import type { ServiceStatus } from '../../../model/serviceStatus';
+import type { ActiveStatusChange } from '@/widgets/active-status-change';
+import type { Service } from '../../../model/service';
 import type { ServiceFormFieldValues, ServiceFormValues } from './serviceForm';
 
 export const ServiceFormStatus = {
@@ -13,8 +14,8 @@ export type ServiceFormStatus = (typeof ServiceFormStatus)[keyof typeof ServiceF
 
 export interface UseServiceFormPageResult {
   status: ServiceFormStatus;
-  serviceStatus: ServiceStatus | undefined;
   serviceCode: number | undefined;
+  statusChange: ActiveStatusChange<Service> | undefined;
   methods: UseFormReturn<ServiceFormFieldValues, unknown, ServiceFormValues>;
   isSaving: boolean;
   canSubmit: boolean;

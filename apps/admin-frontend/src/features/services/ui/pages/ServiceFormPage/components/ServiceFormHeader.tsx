@@ -1,10 +1,10 @@
 import { ActiveStatusBadge } from '@/shared/ui/active-status-badge';
+import { ActiveStatusChangeButton } from '@/widgets/active-status-change';
 import { PageHeader } from '@/widgets/page-header';
-import { SERVICE_STATUS_LABELS } from '../../../../model/serviceStatus';
 import type { ServiceFormHeaderProps } from './ServiceFormHeader.types';
 
-function ServiceFormHeader({ serviceStatus, serviceCode }: ServiceFormHeaderProps) {
-  if (!serviceStatus) return <PageHeader />;
+function ServiceFormHeader({ isSaving, serviceCode, statusChange }: ServiceFormHeaderProps) {
+  if (!statusChange) return <PageHeader />;
 
   return (
     <PageHeader
@@ -15,9 +15,10 @@ function ServiceFormHeader({ serviceStatus, serviceCode }: ServiceFormHeaderProp
               <span className="sr-only">Código </span>#{serviceCode}
             </span>
           )}
-          <ActiveStatusBadge status={serviceStatus} labels={SERVICE_STATUS_LABELS} />
+          <ActiveStatusBadge status={statusChange.status} />
         </>
       }
+      actions={<ActiveStatusChangeButton change={statusChange} disabled={isSaving} />}
     />
   );
 }

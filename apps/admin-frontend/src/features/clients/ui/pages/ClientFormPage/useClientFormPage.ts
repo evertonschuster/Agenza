@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState, type SubmitEvent } from 'react';
+import { useEffect, useRef, type SubmitEvent } from 'react';
 import { useParams } from 'react-router';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { applyApiProblem } from '@/shared/form/applyApiProblem';
 import { useCloseRoute } from '@/shared/hooks/useCloseRoute';
 import { toast } from '@/shared/ui/toast';
+import { useActiveStatusChange } from '@/widgets/active-status-change';
 import { clientsRepository } from '../../../api/clientsRepository';
 import { createClient, updateClient } from '../../../application/clientUseCases';
-import type { ClientStatus } from '../../../model/clientStatus';
 import { CLIENTS_PATH } from '@/shared/routes/clientPaths';
 import {
   CLIENT_FORM_FIELD_ALIASES,
@@ -17,16 +17,11 @@ import {
   type ClientFormFieldValues,
   type ClientFormValues,
 } from './clientForm';
-import {
-  ClientFormStatus,
-  type ClientStatusChange,
-  type UseClientFormPageResult,
-} from './useClientFormPage.types';
+import { ClientFormStatus, type UseClientFormPageResult } from './useClientFormPage.types';
 
 export function useClientFormPage(): UseClientFormPageResult {
   const { id } = useParams();
   const backToList = useCloseRoute(CLIENTS_PATH);
-  const [isConfirming, setIsConfirming] = useState(false);
   const isMountedRef = useRef(true);
   const isEdit = id !== undefined;
 
@@ -38,6 +33,15 @@ export function useClientFormPage(): UseClientFormPageResult {
   const isLoading = isEdit && status === undefined;
   const isSaving = methods.formState.isSubmitting;
   const canSubmit = !isLoading && !isSaving;
+  const statusChange = useActiveStatusChange({
+    id,
+    name: methods.formState.defaultValues?.fullName ?? '',
+    noun: 'pessoa',
+    status,
+    deactivate: clientsRepository.deactivate,
+    reactivate: clientsRepository.reactivate,
+    onChanged: (changed) => methods.setValue('status', changed.status),
+  });
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -90,27 +94,12 @@ export function useClientFormPage(): UseClientFormPageResult {
     if (canSubmit) void methods.handleSubmit(onValid)(event);
   }
 
-  function statusChangeOf(clientId: string, current: ClientStatus): ClientStatusChange {
-    return {
-      fullName: methods.formState.defaultValues?.fullName ?? '',
-      status: current,
-      isConfirming,
-      onOpen: () => setIsConfirming(true),
-      onOpenChange: setIsConfirming,
-      onConfirm: () =>
-        current === 'active'
-          ? clientsRepository.deactivate(clientId)
-          : clientsRepository.reactivate(clientId),
-      onChanged: (changed) => methods.setValue('status', changed.status),
-    };
-  }
-
   return {
     status: isLoading ? ClientFormStatus.Loading : ClientFormStatus.Ready,
     methods,
     isSaving,
     canSubmit,
-    statusChange: isEdit && status !== undefined ? statusChangeOf(id, status) : undefined,
+    statusChange,
     onSubmit: submit,
     onCancel: backToList,
   };

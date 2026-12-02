@@ -29,8 +29,24 @@ function update(id: string, input: ServiceInput): Promise<ApiResult<Service>> {
   });
 }
 
+function deactivate(id: string): Promise<ApiResult<Service>> {
+  return servicesApi.post('/api/v{version}/services/{id}/deactivate', { path: { id } });
+}
+
+function reactivate(id: string): Promise<ApiResult<Service>> {
+  return servicesApi.post('/api/v{version}/services/{id}/reactivate', { path: { id } });
+}
+
 function deleteService(id: string): Promise<ApiResult<void>> {
   return servicesApi.del('/api/v{version}/services/{id}', { path: { id } });
 }
 
-export const servicesRepository = { list, get, create, update, delete: deleteService };
+export const servicesRepository = {
+  list,
+  get,
+  create,
+  update,
+  deactivate,
+  reactivate,
+  delete: deleteService,
+};

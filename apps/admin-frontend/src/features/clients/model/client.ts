@@ -2,7 +2,7 @@ import { todayUtc } from '@/shared/format/date';
 import { isMinorOn } from '@/shared/values/birthDate';
 import type { ClientGuardian } from './clientGuardian';
 import type { ClientReferenceContact } from './clientReferenceContact';
-import type { ClientStatus } from './clientStatus';
+import type { Status } from '@/shared/values/status';
 import type { ClientTag } from './clientTag';
 
 export const CLIENT_FULL_NAME_MIN_LENGTH = 2;
@@ -21,7 +21,7 @@ export interface Client {
   email: string | null;
   cpf: string | null;
   administrativeNotes: string | null;
-  status: ClientStatus;
+  status: Status;
   guardians: ClientGuardian[];
   referenceContacts: ClientReferenceContact[];
   tags: ClientTag[];

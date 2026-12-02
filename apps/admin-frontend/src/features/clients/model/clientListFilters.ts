@@ -1,7 +1,7 @@
 import { DEFAULT_PAGE_SIZE, FIRST_PAGE, type Paging } from '@/shared/pagination/paging';
-import type { ClientStatus } from './clientStatus';
+import type { Status } from '@/shared/values/status';
 
-export type ClientStatusFilter = ClientStatus | 'all';
+export type ClientStatusFilter = Status | 'all';
 
 export const CLIENT_STATUS_FILTER_OPTIONS: readonly { value: ClientStatusFilter; label: string }[] =
   [

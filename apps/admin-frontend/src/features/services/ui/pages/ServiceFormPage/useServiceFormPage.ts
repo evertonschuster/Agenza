@@ -7,6 +7,7 @@ import { useCloseRoute } from '@/shared/hooks/useCloseRoute';
 import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard';
 import { SERVICES_PATH } from '@/shared/routes/servicePaths';
 import { toast } from '@/shared/ui/toast';
+import { useActiveStatusChange } from '@/widgets/active-status-change';
 import { servicesRepository } from '../../../api/servicesRepository';
 import { createService, updateService } from '../../../application/serviceUseCases';
 import {
@@ -35,6 +36,21 @@ export function useServiceFormPage(): UseServiceFormPageResult {
   const isSaving = methods.formState.isSubmitting;
   const canSubmit = !isLoading && !isSaving;
   const leaveGuard = useUnsavedChangesGuard(methods.formState.isDirty);
+  const statusChange = useActiveStatusChange({
+    id,
+    name: methods.formState.defaultValues?.name ?? '',
+    noun: 'serviço',
+    status: serviceStatus,
+    deactivate: servicesRepository.deactivate,
+    reactivate: servicesRepository.reactivate,
+    onChanged: (changed) => {
+      methods.reset(
+        { ...methods.formState.defaultValues, status: changed.status },
+        { keepValues: true, keepDirty: true, keepErrors: true, keepTouched: true },
+      );
+      methods.setValue('status', changed.status);
+    },
+  });
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -90,8 +106,8 @@ export function useServiceFormPage(): UseServiceFormPageResult {
 
   return {
     status: isLoading ? ServiceFormStatus.Loading : ServiceFormStatus.Ready,
-    serviceStatus,
     serviceCode,
+    statusChange,
     methods,
     isSaving,
     canSubmit,

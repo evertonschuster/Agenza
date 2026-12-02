@@ -1,7 +1,6 @@
-export type ActiveStatus = 'active' | 'inactive';
+import type { Status } from '@/shared/values/status';
 
 export interface ActiveStatusBadgeProps {
-  status: ActiveStatus;
-  labels: Readonly<Record<ActiveStatus, string>>;
+  status: Status;
   className?: string | undefined;
 }

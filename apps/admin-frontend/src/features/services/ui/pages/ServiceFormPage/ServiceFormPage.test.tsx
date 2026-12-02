@@ -8,15 +8,24 @@ import { toast } from '@/shared/ui/toast';
 import type { Service } from '../../../model/service';
 import { ServiceFormPage } from './ServiceFormPage';
 
-const { mockCreate, mockGet, mockUpdate, mockListTags } = vi.hoisted(() => ({
-  mockCreate: vi.fn(),
-  mockGet: vi.fn(),
-  mockUpdate: vi.fn(),
-  mockListTags: vi.fn(),
-}));
+const { mockCreate, mockGet, mockUpdate, mockListTags, mockDeactivate, mockReactivate } =
+  vi.hoisted(() => ({
+    mockCreate: vi.fn(),
+    mockGet: vi.fn(),
+    mockUpdate: vi.fn(),
+    mockListTags: vi.fn(),
+    mockDeactivate: vi.fn(),
+    mockReactivate: vi.fn(),
+  }));
 
 vi.mock('../../../api/servicesRepository', () => ({
-  servicesRepository: { create: mockCreate, get: mockGet, update: mockUpdate },
+  servicesRepository: {
+    create: mockCreate,
+    get: mockGet,
+    update: mockUpdate,
+    deactivate: mockDeactivate,
+    reactivate: mockReactivate,
+  },
 }));
 
 vi.mock('@/features/tags/api/tagsRepository', () => ({
@@ -461,7 +470,7 @@ describe('ServiceFormPage ao editar', () => {
   it('mostra a situação do serviço ao lado do título', async () => {
     renderPage('/servicos/s1/editar');
 
-    expect(await screen.findByText('Ativo')).toHaveAttribute('data-variant', 'success');
+    expect(await screen.findByText('Ativo(a)')).toHaveAttribute('data-variant', 'success');
   });
 
   it('mostra o selo de inativo para um serviço inativo, que também pode ser editado', async () => {
@@ -469,7 +478,7 @@ describe('ServiceFormPage ao editar', () => {
 
     renderPage('/servicos/s1/editar');
 
-    expect(await screen.findByText('Inativo')).toHaveAttribute('data-variant', 'muted');
+    expect(await screen.findByText('Inativo(a)')).toHaveAttribute('data-variant', 'muted');
     expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled();
   });
 
@@ -573,5 +582,161 @@ describe('ServiceFormPage ao editar', () => {
 
     expect(await screen.findByLabelText('Nome')).toHaveValue('');
     expect(mockGet).not.toHaveBeenCalled();
+  });
+});
+
+describe('ServiceFormPage, situação do serviço', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockGet.mockResolvedValue({ ok: true, data: EXISTING });
+    mockListTags.mockResolvedValue(pageOf([TAG]));
+  });
+
+  it('não oferece desativar ao cadastrar nem enquanto o serviço carrega', async () => {
+    const loading = pending<{ ok: true; data: Service }>();
+    mockGet.mockImplementationOnce(() => loading.promise);
+
+    renderPage('/servicos/s1/editar');
+
+    expect(screen.queryByRole('button', { name: /Desativar|Reativar/ })).not.toBeInTheDocument();
+    loading.resolve({ ok: true, data: EXISTING });
+    expect(await screen.findByRole('button', { name: 'Desativar serviço' })).toBeEnabled();
+  });
+
+  it('não oferece desativar ao cadastrar um serviço novo', () => {
+    renderPage('/servicos/novo');
+
+    expect(screen.queryByRole('button', { name: /Desativar|Reativar/ })).not.toBeInTheDocument();
+  });
+
+  it('pergunta antes de desativar e depois mostra o serviço inativo, sem perder o que foi digitado', async () => {
+    const user = userEvent.setup();
+    const toastAdd = vi.spyOn(toast, 'add');
+    mockDeactivate.mockResolvedValue({ ok: true, data: { ...EXISTING, status: 'inactive' } });
+    renderPage('/servicos/s1/editar');
+    const name = await screen.findByLabelText('Nome');
+    await user.clear(name);
+    await user.type(name, 'Sessão de fisioterapia 2');
+
+    await user.click(screen.getByRole('button', { name: 'Desativar serviço' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('heading', { name: 'Desativar serviço?' })).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(
+        /O cadastro de Sessão de fisioterapia deixa de aparecer entre os ativos/,
+      ),
+    ).toBeInTheDocument();
+    const confirm = within(dialog).getByRole('button', { name: 'Desativar' });
+    expect(confirm).toHaveAttribute('data-variant', 'destructive');
+    expect(mockDeactivate).not.toHaveBeenCalled();
+
+    await user.click(confirm);
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(mockDeactivate).toHaveBeenCalledExactlyOnceWith('s1');
+    expect(mockReactivate).not.toHaveBeenCalled();
+    expect(screen.getByText('Inativo(a)')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reativar serviço' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Nome')).toHaveValue('Sessão de fisioterapia 2');
+    expect(toastAdd).toHaveBeenCalledWith({
+      title: 'Cadastro desativado',
+      description: 'O cadastro de Sessão de fisioterapia foi desativado.',
+      type: 'success',
+    });
+    toastAdd.mockRestore();
+  });
+
+  it('não pede para descartar alterações depois de desativar quando nada mais foi alterado', async () => {
+    const user = userEvent.setup();
+    mockDeactivate.mockResolvedValue({ ok: true, data: { ...EXISTING, status: 'inactive' } });
+    renderPage('/servicos/s1/editar');
+    const name = await screen.findByLabelText('Nome');
+    await user.click(screen.getByRole('button', { name: 'Desativar serviço' }));
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Desativar' }),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    await user.clear(name);
+    await user.type(name, 'Outro nome');
+    await user.clear(name);
+    await user.type(name, EXISTING.name);
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/servicos$/));
+    expect(screen.queryByRole('dialog', { name: 'Descartar alterações?' })).not.toBeInTheDocument();
+  });
+
+  it('reativa um serviço inativo com um botão de confirmar simples', async () => {
+    const user = userEvent.setup();
+    mockGet.mockResolvedValue({ ok: true, data: { ...EXISTING, status: 'inactive' } });
+    mockReactivate.mockResolvedValue({ ok: true, data: EXISTING });
+    renderPage('/servicos/s1/editar');
+    await screen.findByLabelText('Nome');
+    expect(screen.getByText('Inativo(a)')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Reativar serviço' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('heading', { name: 'Reativar serviço?' })).toBeInTheDocument();
+    const confirm = within(dialog).getByRole('button', { name: 'Reativar' });
+    expect(confirm).toHaveAttribute('data-variant', 'default');
+    await user.click(confirm);
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(mockReactivate).toHaveBeenCalledExactlyOnceWith('s1');
+    expect(screen.getByText('Ativo(a)')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Desativar serviço' })).toBeInTheDocument();
+  });
+
+  it('explica a recusa do backend ao desativar e mantém o serviço ativo', async () => {
+    const user = userEvent.setup();
+    const reason = 'Não é possível desativar este serviço porque ele tem agendamentos futuros.';
+    mockDeactivate.mockResolvedValue({
+      ok: false,
+      error: { status: 409, code: 'Service.HasUpcomingAppointments', title: reason },
+    });
+    renderPage('/servicos/s1/editar');
+    await screen.findByLabelText('Nome');
+
+    await user.click(screen.getByRole('button', { name: 'Desativar serviço' }));
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Desativar' }),
+    );
+
+    const dialog = await screen.findByRole('dialog');
+    expect(
+      await within(dialog).findByRole('heading', { name: 'Não é possível desativar' }),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText(reason)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Entendi' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByText('Ativo(a)')).toBeInTheDocument();
+  });
+
+  it('não muda nada quando a pessoa cancela a confirmação', async () => {
+    const user = userEvent.setup();
+    renderPage('/servicos/s1/editar');
+    await screen.findByLabelText('Nome');
+
+    await user.click(screen.getByRole('button', { name: 'Desativar serviço' }));
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancelar' }),
+    );
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(mockDeactivate).not.toHaveBeenCalled();
+    expect(screen.getByText('Ativo(a)')).toBeInTheDocument();
+  });
+
+  it('não deixa a situação mudar enquanto o salvamento está em andamento', async () => {
+    const user = userEvent.setup();
+    mockUpdate.mockReturnValue(pending<unknown>().promise);
+    renderPage('/servicos/s1/editar');
+    await screen.findByLabelText('Nome');
+
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    await screen.findByRole('button', { name: 'Salvando…' });
+    expect(screen.getByRole('button', { name: 'Desativar serviço' })).toBeDisabled();
   });
 });

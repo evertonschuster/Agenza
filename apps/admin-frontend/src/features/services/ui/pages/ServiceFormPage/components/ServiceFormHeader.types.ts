@@ -1,6 +1,8 @@
-import type { ServiceStatus } from '../../../../model/serviceStatus';
+import type { ActiveStatusChange } from '@/widgets/active-status-change';
+import type { Service } from '../../../../model/service';
 
 export interface ServiceFormHeaderProps {
-  readonly serviceStatus: ServiceStatus | undefined;
+  readonly isSaving: boolean;
   readonly serviceCode: number | undefined;
+  readonly statusChange: ActiveStatusChange<Service> | undefined;
 }
