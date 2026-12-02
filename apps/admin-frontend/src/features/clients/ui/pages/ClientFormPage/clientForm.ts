@@ -19,7 +19,7 @@ import {
   CONTACT_NAME_MIN_LENGTH,
   CONTACT_RELATIONSHIP_MAX_LENGTH,
 } from '../../../model/clientContact';
-import type { ClientStatus } from '../../../model/clientStatus';
+import type { Status } from '@/shared/values/status';
 import type { ClientTag } from '../../../model/clientTag';
 import { CONTACT_PURPOSES } from '../../../model/contactPurpose';
 
@@ -98,7 +98,7 @@ export const clientFormSchema = clientFormObject
   })
   .transform(({ tags, ...values }) => ({ ...values, tagIds: tags.map((tag) => tag.id) }));
 
-export type ClientFormFieldValues = z.input<typeof clientFormSchema> & { status?: ClientStatus };
+export type ClientFormFieldValues = z.input<typeof clientFormSchema> & { status?: Status };
 export type ClientFormValues = z.output<typeof clientFormSchema>;
 export type GuardianFormFieldValues = ClientFormFieldValues['guardians'][number];
 export type ReferenceContactFormFieldValues = ClientFormFieldValues['referenceContacts'][number];

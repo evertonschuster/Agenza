@@ -1,4 +1,4 @@
-import type { ServiceStatus } from './serviceStatus';
+import type { Status } from '@/shared/values/status';
 import type { TagSummary } from '@/features/tags';
 
 export const SERVICE_NAME_MAX_LENGTH = 80;
@@ -48,7 +48,7 @@ export interface Service {
   categoryId: string | null;
   categoryName: string | null;
   tags: TagSummary[];
-  status: ServiceStatus;
+  status: Status;
   modality: ServiceModality;
   patientGuidance: ServicePatientGuidance;
   returnSuggestionDays: number | null;

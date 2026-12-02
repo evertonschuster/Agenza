@@ -1,18 +1,21 @@
 import { Badge } from '@/shared/ui/badge';
-import type { ActiveStatus, ActiveStatusBadgeProps } from './active-status-badge.types';
+import type { Status } from '@/shared/values/status';
+import type { ActiveStatusBadgeProps } from './active-status-badge.types';
 
-const STATUS_BADGE_VARIANT: Record<ActiveStatus, 'success' | 'muted'> = {
-  active: 'success',
-  inactive: 'muted',
+const STATUS_BADGE: Record<Status, { variant: 'success' | 'muted'; label: string }> = {
+  active: { variant: 'success', label: 'Ativo(a)' },
+  inactive: { variant: 'muted', label: 'Inativo(a)' },
 };
 
-function ActiveStatusBadge({ status, labels, className }: Readonly<ActiveStatusBadgeProps>) {
+function ActiveStatusBadge({ status, className }: Readonly<ActiveStatusBadgeProps>) {
+  const { variant, label } = STATUS_BADGE[status];
+
   return (
-    <Badge variant={STATUS_BADGE_VARIANT[status]} className={className}>
-      {labels[status]}
+    <Badge variant={variant} className={className}>
+      {label}
     </Badge>
   );
 }
 
 export { ActiveStatusBadge };
-export type { ActiveStatus, ActiveStatusBadgeProps };
+export type { ActiveStatusBadgeProps };

@@ -256,8 +256,8 @@ describe('ServiceListPage', () => {
     const sessao = await screen.findByRole('row', { name: /Sessão de fisioterapia/ });
     const massagem = screen.getByRole('row', { name: /Massagem relaxante/ });
 
-    expect(within(sessao).getByText('Ativo')).toHaveAttribute('data-variant', 'success');
-    expect(within(massagem).getByText('Inativo')).toHaveAttribute('data-variant', 'muted');
+    expect(within(sessao).getByText('Ativo(a)')).toHaveAttribute('data-variant', 'success');
+    expect(within(massagem).getByText('Inativo(a)')).toHaveAttribute('data-variant', 'muted');
   });
 
   it('leva o nome de cada serviço para a edição, em /servicos/:id/editar', async () => {

@@ -6,7 +6,7 @@ import { ClientFormSkeleton } from './components/ClientFormSkeleton';
 import { ClientGuardiansSection } from './components/ClientGuardiansSection';
 import { ClientPersonSection } from './components/ClientPersonSection';
 import { ClientReferenceContactsSection } from './components/ClientReferenceContactsSection';
-import { ClientStatusDialog } from './components/ClientStatusDialog';
+import { ActiveStatusChangeDialog } from '@/widgets/active-status-change';
 import { useClientFormPage } from './useClientFormPage';
 import { ClientFormStatus } from './useClientFormPage.types';
 
@@ -32,7 +32,7 @@ export function ClientFormPage() {
           <PageFormFooter isSaving={isSaving} canSubmit={canSubmit} onCancel={onCancel} />
         </form>
       </FormProvider>
-      {statusChange?.isConfirming && <ClientStatusDialog statusChange={statusChange} />}
+      <ActiveStatusChangeDialog change={statusChange} />
     </div>
   );
 }

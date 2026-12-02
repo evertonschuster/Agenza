@@ -1,8 +1,6 @@
-import { PowerIcon, PowerOffIcon } from 'lucide-react';
 import { ActiveStatusBadge } from '@/shared/ui/active-status-badge';
-import { Button } from '@/shared/ui/button';
+import { ActiveStatusChangeButton } from '@/widgets/active-status-change';
 import { PageHeader } from '@/widgets/page-header';
-import { SERVICE_STATUS_LABELS } from '../../../../model/serviceStatus';
 import type { ServiceFormHeaderProps } from './ServiceFormHeader.types';
 
 function ServiceFormHeader({ isSaving, serviceCode, statusChange }: ServiceFormHeaderProps) {
@@ -17,24 +15,10 @@ function ServiceFormHeader({ isSaving, serviceCode, statusChange }: ServiceFormH
               <span className="sr-only">Código </span>#{serviceCode}
             </span>
           )}
-          <ActiveStatusBadge status={statusChange.status} labels={SERVICE_STATUS_LABELS} />
+          <ActiveStatusBadge status={statusChange.status} />
         </>
       }
-      actions={
-        <Button type="button" variant="outline" disabled={isSaving} onClick={statusChange.onOpen}>
-          {statusChange.status === 'active' ? (
-            <>
-              <PowerOffIcon aria-hidden="true" />
-              Desativar serviço
-            </>
-          ) : (
-            <>
-              <PowerIcon aria-hidden="true" />
-              Reativar serviço
-            </>
-          )}
-        </Button>
-      }
+      actions={<ActiveStatusChangeButton change={statusChange} disabled={isSaving} />}
     />
   );
 }
