@@ -36,7 +36,7 @@ builder.Services
 builder.Services.AddIdentityInfrastructure(builder.Configuration);
 builder.Services.AddSharedKernel();
 builder.Services.AddIdentityApplication();
-builder.Services.AddHostedService<DatabaseSeeder>();
+builder.Services.AddSingleton<DatabaseSeeder>();
 
 builder.Services.AddIdentityCors(builder.Configuration);
 builder.Services.AddOpenIddict()
@@ -98,6 +98,12 @@ builder.Services.AddOpenIddict()
     });
 
 var app = builder.Build();
+
+if (args.Contains("--migrate"))
+{
+    await app.Services.GetRequiredService<DatabaseSeeder>().RunAsync();
+    return;
+}
 
 app.UseForwardedHeaders();
 app.UseExceptionHandler();

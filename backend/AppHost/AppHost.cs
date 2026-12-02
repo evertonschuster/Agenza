@@ -31,6 +31,15 @@ var servicesDatabase = builder.AddConnectionString(
         $"Port={postgresEndpoint.Property(EndpointProperty.Port)};" +
         $"Database=appdb;Username=services_app;Password={developmentPassword}"));
 
+var identityMigrator = builder.AddDotnetProject(
+        "identity-migrator",
+        "../services/identity-service/IdentityService.Api/IdentityService.Api.csproj",
+        options => options.LaunchProfileName = "https")
+    .WithArgs("--migrate")
+    .WithReference(identityDatabase, connectionName: "Default")
+    .WithEnvironment("IdentityClients__TenantProvisioning__Secret", developmentPassword)
+    .WaitFor(appdb);
+
 var identityService = builder.AddDotnetProject(
         "identity-service",
         "../services/identity-service/IdentityService.Api/IdentityService.Api.csproj",
@@ -39,6 +48,15 @@ var identityService = builder.AddDotnetProject(
     .WithHttpsEndpoint(port: 7081, name: "https")
     .WithReference(identityDatabase, connectionName: "Default")
     .WithEnvironment("IdentityClients__TenantProvisioning__Secret", developmentPassword)
+    .WaitForCompletion(identityMigrator);
+
+var servicesMigrator = builder.AddDotnetProject(
+        "services-migrator",
+        "../services/services-service/ServicesService.Api/ServicesService.Api.csproj",
+        options => options.LaunchProfileName = "http")
+    .WithArgs("--migrate")
+    .WithReference(servicesDatabase, connectionName: "Default")
+    .WithReference(identityService)
     .WaitFor(appdb);
 
 var servicesService = builder.AddDotnetProject(
@@ -48,7 +66,8 @@ var servicesService = builder.AddDotnetProject(
     .WithHttpEndpoint(port: 5080, name: "http")
     .WithReference(servicesDatabase, connectionName: "Default")
     .WithReference(identityService)
-    .WaitFor(identityService);
+    .WaitFor(identityService)
+    .WaitForCompletion(servicesMigrator);
 
 builder.AddDotnetProject(
         "services-mcp",
@@ -58,8 +77,8 @@ builder.AddDotnetProject(
     .WithReference(servicesDatabase, connectionName: "Default")
     .WithReference(identityService)
     .WaitFor(identityService)
-    // The services API owns the schema migrations this host reads.
-    .WaitFor(servicesService)
+    // The services migrator owns the schema this host reads.
+    .WaitForCompletion(servicesMigrator)
     .WithHttpHealthCheck("/health", endpointName: "https");
 
 builder.AddViteApp("admin-frontend", "../../apps/admin-frontend")

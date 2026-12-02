@@ -3,29 +3,13 @@ using ServicesService.Infrastructure.Persistence;
 
 namespace ServicesService.Api.Setup;
 
-public class DatabaseMigrator : IHostedService
+public static class DatabaseMigrator
 {
-    private readonly IServiceProvider _serviceProvider;
-    private readonly IConfiguration _configuration;
-
-    public DatabaseMigrator(IServiceProvider serviceProvider, IConfiguration configuration)
+    public static async Task RunAsync(IServiceProvider services, CancellationToken cancellationToken = default)
     {
-        _serviceProvider = serviceProvider;
-        _configuration = configuration;
-    }
-
-    public async Task StartAsync(CancellationToken cancellationToken)
-    {
-        if (!_configuration.GetValue<bool>("DatabaseBootstrap:RunOnStartup"))
-        {
-            return;
-        }
-
-        using var scope = _serviceProvider.CreateScope();
+        using var scope = services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<ServicesDataContext>();
 
         await dbContext.Database.MigrateAsync(cancellationToken);
     }
-
-    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }
