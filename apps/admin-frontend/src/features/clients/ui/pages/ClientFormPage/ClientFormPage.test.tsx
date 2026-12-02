@@ -237,18 +237,18 @@ describe('ClientFormPage', () => {
 
       expect(
         await screen.findByText(
-          'Informe um telefone brasileiro com DDD, como (11) 91234-5678 ou +55 (11) 91234-5678.',
+          'Informe um telefone com 8 a 15 dígitos, usando apenas espaços, +, parênteses e hífen na formatação.',
         ),
       ).toBeInTheDocument();
       expect(phone).toHaveFocus();
       expect(mockCreate).not.toHaveBeenCalled();
 
       await user.clear(phone);
-      await user.type(phone, '(11) 91234-5678');
+      await user.type(phone, '3333-4444');
       await user.click(screen.getByRole('button', { name: 'Salvar' }));
 
       await waitFor(() => expect(mockCreate).toHaveBeenCalledTimes(1));
-      expect(lastPayload()).toMatchObject({ phone: '(11) 91234-5678' });
+      expect(lastPayload()).toMatchObject({ phone: '3333-4444' });
     });
 
     it('saves a person described only by the name, then returns to the Pessoas area', async () => {
@@ -420,7 +420,7 @@ describe('ClientFormPage', () => {
 
       expect(await screen.findByText('Informe um e-mail válido.')).toBeInTheDocument();
       expect(screen.getByText('Informe um CPF válido.')).toBeInTheDocument();
-      expect(screen.getByText(/Informe um telefone brasileiro com DDD/)).toBeInTheDocument();
+      expect(screen.getByText(/Informe um telefone com 8 a 15 dígitos/)).toBeInTheDocument();
       expect(screen.getByLabelText('Nome completo')).toHaveValue('Maria Souza');
       expect(screen.getByLabelText('E-mail')).toHaveValue('maria@example');
       expect(mockCreate).not.toHaveBeenCalled();
@@ -1146,7 +1146,7 @@ describe('ClientFormPage, editing a person', () => {
 
     expect(
       await screen.findByText(
-        'Informe um telefone brasileiro com DDD, como (11) 91234-5678 ou +55 (11) 91234-5678.',
+        'Informe um telefone com 8 a 15 dígitos, usando apenas espaços, +, parênteses e hífen na formatação.',
       ),
     ).toBeInTheDocument();
     expect(mockUpdate).not.toHaveBeenCalled();

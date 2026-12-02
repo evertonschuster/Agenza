@@ -231,6 +231,23 @@ describe('clientFormSchema', () => {
   });
 
   describe('contact details', () => {
+    it('aceita telefone local ou internacional nos três campos de contato', () => {
+      const result = clientFormSchema.safeParse(
+        values({
+          phone: '3333-4444',
+          guardians: [guardian({ phone: '+1 212 555-1234' })],
+          referenceContacts: [reference({ phone: '912345678' })],
+        }),
+      );
+
+      expect(result.success).toBe(true);
+      expect(result.data).toMatchObject({
+        phone: '3333-4444',
+        guardians: [{ phone: '+1 212 555-1234' }],
+        referenceContacts: [{ phone: '912345678' }],
+      });
+    });
+
     it('recusa telefone incompleto nos campos da pessoa e dos contatos vinculados', () => {
       const issues = issuesOf(
         values({
@@ -242,17 +259,17 @@ describe('clientFormSchema', () => {
 
       for (const path of ['phone', 'guardians.0.phone', 'referenceContacts.0.phone']) {
         expect(issues[path]).toBe(
-          'Informe um telefone brasileiro com DDD, como (11) 91234-5678 ou +55 (11) 91234-5678.',
+          'Informe um telefone com 8 a 15 dígitos, usando apenas espaços, +, parênteses e hífen na formatação.',
         );
       }
     });
 
     it('rejects an invalid phone', () => {
       expect(issuesOf(values({ phone: 'telefone' }))['phone']).toContain(
-        'Informe um telefone brasileiro com DDD',
+        'Informe um telefone com 8 a 15 dígitos',
       );
       expect(issuesOf(values({ phone: '1'.repeat(21) }))['phone']).toContain(
-        'Informe um telefone brasileiro com DDD',
+        'Informe um telefone com 8 a 15 dígitos',
       );
     });
 
@@ -293,7 +310,7 @@ describe('clientFormSchema', () => {
 
       expect(issues['guardians.1.name']).toBe('O nome do responsável é obrigatório.');
       expect(issues['guardians.1.relationship']).toBe('O vínculo do responsável é obrigatório.');
-      expect(issues['guardians.1.phone']).toContain('Informe um telefone brasileiro com DDD');
+      expect(issues['guardians.1.phone']).toContain('Informe um telefone com 8 a 15 dígitos');
       expect(issues['guardians.1.cpf']).toBe('Informe um CPF válido.');
       expect(Object.keys(issues).some((path) => path.startsWith('guardians.0'))).toBe(false);
     });
@@ -318,7 +335,7 @@ describe('clientFormSchema', () => {
         'O vínculo da pessoa de referência é obrigatório.',
       );
       expect(issues['referenceContacts.0.phone']).toContain(
-        'Informe um telefone brasileiro com DDD',
+        'Informe um telefone com 8 a 15 dígitos',
       );
     });
 
