@@ -4,8 +4,8 @@ public sealed record PhoneNumber : IStringValueObject<PhoneNumber>
 {
     public const int MaxLength = 20;
 
-    private static readonly string InvalidMessage =
-        $"Informe um telefone válido, com até {MaxLength} caracteres entre dígitos, espaços, +, parênteses e hífen.";
+    private const string InvalidMessage =
+        "Informe um telefone com 8 a 15 dígitos, usando apenas espaços, +, parênteses e hífen na formatação.";
 
     public string Value { get; }
 
@@ -33,11 +33,13 @@ public sealed record PhoneNumber : IStringValueObject<PhoneNumber>
 
     private static bool HasValidShape(string value)
     {
-        if (value.Length > MaxLength || !value.Any(char.IsAsciiDigit))
+        if (value.Length is 0 or > MaxLength
+            || value.LastIndexOf('+') > 0
+            || !value.All(character => char.IsAsciiDigit(character) || character is ' ' or '+' or '(' or ')' or '-'))
         {
             return false;
         }
 
-        return value.All(character => char.IsAsciiDigit(character) || character is ' ' or '+' or '(' or ')' or '-');
+        return value.Count(char.IsAsciiDigit) is >= 8 and <= 15;
     }
 }

@@ -470,7 +470,7 @@ export interface paths {
           /** @description Trecho do nome, do e-mail ou do CPF do cliente, com ou sem máscara. Ignora maiúsculas e minúsculas. Ausente, vazio ou somente espaços não aplica filtro. Limite de 254 caracteres após remover espaços nas extremidades. */
           Search?: string;
           /** @description Situação do cliente: active (somente ativos), inactive (somente inativos) ou all (todos). Ausente lista todos. */
-          Status?: 'active' | 'inactive' | 'all';
+          Status?: 'Active' | 'Inactive' | 'All';
           /** @description Página dos resultados, começando em 1. Padrão: 1. */
           Page?: number;
           /** @description Quantidade de itens por página, entre 1 e 100. Padrão: 20. */
@@ -2359,7 +2359,7 @@ export interface components {
        * @description Data de nascimento no formato AAAA-MM-DD, no passado e com até 120 anos. Menores de 18 anos exigem ao menos um responsável. Omita se não souber.
        */
       birthDate?: null | Date;
-      /** @description Telefone com até 20 caracteres, só dígitos, espaços, +, parênteses e hífen, com ao menos um dígito. Omita se não houver. */
+      /** @description Telefone com 8 a 15 dígitos, sem exigir DDD ou código de país. Aceita + no início, espaços, parênteses e hífen na formatação, com até 20 caracteres. Omita se não houver. */
       phone?: null | string;
       /** @description E-mail com até 254 caracteres. Não pode já estar em uso por outro cliente ativo. Omita se não houver. */
       email?: null | string;
@@ -2592,7 +2592,7 @@ export interface components {
        * @description Data de nascimento final no formato AAAA-MM-DD, no passado e com até 120 anos. Menores de 18 anos exigem ao menos um responsável. Envie null para ficar sem data.
        */
       birthDate: null | Date;
-      /** @description Telefone final com até 20 caracteres, só dígitos, espaços, +, parênteses e hífen, com ao menos um dígito. Envie null para ficar sem telefone. */
+      /** @description Telefone final com 8 a 15 dígitos, sem exigir DDD ou código de país. Aceita + no início, espaços, parênteses e hífen na formatação, com até 20 caracteres. Envie null para ficar sem telefone. */
       phone: null | string;
       /** @description E-mail final com até 254 caracteres. Não pode já estar em uso por outro cliente ativo. Envie null para ficar sem e-mail. */
       email: null | string;
