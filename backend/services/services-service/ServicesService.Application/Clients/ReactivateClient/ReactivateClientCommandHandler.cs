@@ -18,7 +18,7 @@ public sealed class ReactivateClientCommandHandler(
 
         var tags = await GetTagsAsync(client, cancellationToken);
 
-        if (client.Status == ClientStatus.Active)
+        if (client.Status == Status.Active)
         {
             return ClientResponse.FromClient(client, tags);
         }

@@ -26,6 +26,8 @@ individual use cases belong in code and tests, not in the guide.
 ## Invariants
 
 - Each service belongs to a context; an operation that fits it does not need another service.
+- Active/inactive entity states share `Status` in the domain's `Common` namespace; do not
+  declare a separate status enum per entity. Query filters may include options such as `All`.
 - Domain stays free of infrastructure and packages, and may reference the shared value objects. The
   handler orchestrates the operation through ports; the domain keeps its invariants.
 - Expected failures use Result. Input validation, domain, current state and persistence have

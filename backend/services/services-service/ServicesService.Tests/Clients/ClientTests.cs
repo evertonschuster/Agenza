@@ -24,7 +24,7 @@ public class ClientTests
         var client = result.Value;
         client.Id.Should().NotBe(Guid.Empty);
         client.TenantId.Should().Be(Guid.Empty);
-        client.Status.Should().Be(ClientStatus.Active);
+        client.Status.Should().Be(Status.Active);
         client.FullName.Should().Be(ClientTestData.Name());
         client.BirthDate.Should().BeNull();
         client.Phone.Should().BeNull();

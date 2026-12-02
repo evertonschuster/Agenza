@@ -142,7 +142,7 @@ public class ClientRepository : RepositoryBase<Client>, IClientRepository
         return Set
             .FirstOrDefaultAsync(
                 c => c.Email == email
-                    && c.Status == ClientStatus.Active
+                    && c.Status == Status.Active
                     && (excludeClientId == null || c.Id != excludeClientId),
                 cancellationToken);
     }

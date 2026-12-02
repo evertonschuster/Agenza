@@ -8,7 +8,7 @@ public class ServiceStatusTests
     [Fact]
     public void Criar_ComecaDisponivelParaAgendamento()
     {
-        NewService().Status.Should().Be(ServiceStatus.Active);
+        NewService().Status.Should().Be(Status.Active);
     }
 
     [Fact]
@@ -19,7 +19,7 @@ public class ServiceStatusTests
         var result = service.Inactivate();
 
         result.IsSuccess.Should().BeTrue();
-        service.Status.Should().Be(ServiceStatus.Inactive);
+        service.Status.Should().Be(Status.Inactive);
     }
 
     [Fact]
@@ -32,7 +32,7 @@ public class ServiceStatusTests
 
         result.IsFailure.Should().BeTrue();
         result.Error.Should().Be(Service.AlreadyInactive);
-        service.Status.Should().Be(ServiceStatus.Inactive);
+        service.Status.Should().Be(Status.Inactive);
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public class ServiceStatusTests
         var result = service.Reactivate();
 
         result.IsSuccess.Should().BeTrue();
-        service.Status.Should().Be(ServiceStatus.Active);
+        service.Status.Should().Be(Status.Active);
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public class ServiceStatusTests
 
         result.IsFailure.Should().BeTrue();
         result.Error.Should().Be(Service.AlreadyActive);
-        service.Status.Should().Be(ServiceStatus.Active);
+        service.Status.Should().Be(Status.Active);
     }
 
     [Fact]
@@ -80,6 +80,6 @@ public class ServiceStatusTests
         var result = service.Update(new ServiceData("Limpeza 2", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(130m, 10m).Value, null, ServiceModality.InPersonOnly, null, null));
 
         result.IsSuccess.Should().BeTrue();
-        service.Status.Should().Be(ServiceStatus.Inactive);
+        service.Status.Should().Be(Status.Inactive);
     }
 }

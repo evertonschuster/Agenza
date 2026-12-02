@@ -53,8 +53,8 @@ public class ReactivateClientCommandHandlerTests
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Id.Should().Be(_client.Id);
-        result.Value.Status.Should().Be(ClientStatus.Active);
-        _client.Status.Should().Be(ClientStatus.Active);
+        result.Value.Status.Should().Be(Status.Active);
+        _client.Status.Should().Be(Status.Active);
         await _repository.Received(1).UpdateAsync(_client, Arg.Any<CancellationToken>());
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
         _repository.DidNotReceive().Add(Arg.Any<Client>());
@@ -89,7 +89,7 @@ public class ReactivateClientCommandHandlerTests
         var result = await Handler().Handle(new ReactivateClientCommand(client.Id), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
-        result.Value.Status.Should().Be(ClientStatus.Active);
+        result.Value.Status.Should().Be(Status.Active);
         await _repository.DidNotReceive().FindActiveByEmailAsync(Arg.Any<EmailAddress>(), Arg.Any<Guid?>(), Arg.Any<CancellationToken>());
         await _repository.DidNotReceive().FindByCpfAsync(Arg.Any<CpfNumber>(), Arg.Any<Guid?>(), Arg.Any<CancellationToken>());
     }
@@ -131,7 +131,7 @@ public class ReactivateClientCommandHandlerTests
             ["clientId"] = other.Id.ToString(),
             ["clientName"] = "Paula Rocha",
         });
-        _client.Status.Should().Be(ClientStatus.Inactive);
+        _client.Status.Should().Be(Status.Inactive);
         await AssertNothingWasPersisted();
     }
 
@@ -156,7 +156,7 @@ public class ReactivateClientCommandHandlerTests
             ["clientId"] = other.Id.ToString(),
             ["clientName"] = "Paula Rocha",
         });
-        _client.Status.Should().Be(ClientStatus.Inactive);
+        _client.Status.Should().Be(Status.Inactive);
         await AssertNothingWasPersisted();
     }
 
@@ -200,7 +200,7 @@ public class ReactivateClientCommandHandlerTests
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Id.Should().Be(_client.Id);
-        result.Value.Status.Should().Be(ClientStatus.Active);
+        result.Value.Status.Should().Be(Status.Active);
         result.Value.Guardians.Should().HaveCount(2);
         await _repository.DidNotReceive().FindByCpfAsync(Arg.Any<CpfNumber>(), Arg.Any<Guid?>(), Arg.Any<CancellationToken>());
         await _repository.DidNotReceive().FindActiveByEmailAsync(Arg.Any<EmailAddress>(), Arg.Any<Guid?>(), Arg.Any<CancellationToken>());

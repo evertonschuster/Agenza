@@ -34,8 +34,8 @@ public class DeactivateServiceCommandHandlerTests
         var result = await _handler.Handle(new DeactivateServiceCommand(service.Id), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
-        result.Value.Status.Should().Be(ServiceStatus.Inactive);
-        service.Status.Should().Be(ServiceStatus.Inactive);
+        result.Value.Status.Should().Be(Status.Inactive);
+        service.Status.Should().Be(Status.Inactive);
         await _serviceRepository.Received(1).UpdateAsync(service, Arg.Any<CancellationToken>());
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
@@ -50,7 +50,7 @@ public class DeactivateServiceCommandHandlerTests
         var result = await _handler.Handle(new DeactivateServiceCommand(service.Id), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
-        result.Value.Status.Should().Be(ServiceStatus.Inactive);
+        result.Value.Status.Should().Be(Status.Inactive);
         await _serviceRepository.DidNotReceive().UpdateAsync(Arg.Any<Service>(), Arg.Any<CancellationToken>());
         await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }

@@ -7,7 +7,7 @@ public class ServiceConfiguration : IEntityTypeConfiguration<Service>
 {
     public void Configure(EntityTypeBuilder<Service> builder)
     {
-        var statuses = string.Join(", ", Enum.GetNames<ServiceStatus>().Select(status => $"'{status}'"));
+        var statuses = string.Join(", ", Enum.GetNames<Status>().Select(status => $"'{status}'"));
         builder.ToTable(
             "Services",
             table =>

@@ -50,7 +50,7 @@ public sealed class GetServiceByIdQueryHandlerTests
         response.ReturnSuggestionDays.Should().Be(30);
         response.CategoryId.Should().Be(category.Id);
         response.CategoryName.Should().Be("Consultas");
-        response.Status.Should().Be(inactive ? ServiceStatus.Inactive : ServiceStatus.Active);
+        response.Status.Should().Be(inactive ? Status.Inactive : Status.Active);
         response.Tags.Select(tag => (tag.Id, tag.Name, tag.Color)).Should().Equal(
             (allergy.Id, "Alergia", "#ef4444"), (vip.Id, "VIP", "#0d9488"));
         await _tags.Received(1).GetByIdsAsync(

@@ -30,23 +30,23 @@ public class ClientListFilterTests
     [Fact]
     public void TheTextTheCpfDigitsAndTheStatus_AreKeptExactlyAsGiven()
     {
-        var filter = new ClientListFilter(1, 20, " Maria ", "1.2-3", ClientStatus.Inactive);
+        var filter = new ClientListFilter(1, 20, " Maria ", "1.2-3", Status.Inactive);
 
         filter.Text.Should().Be(" Maria ");
         filter.CpfDigits.Should().Be("1.2-3");
-        filter.Status.Should().Be(ClientStatus.Inactive);
+        filter.Status.Should().Be(Status.Inactive);
     }
 
     [Fact]
     public void TwoFiltersWithTheSameValues_AreEqual()
     {
-        var filter = new ClientListFilter(2, 20, "maria", null, ClientStatus.Active);
+        var filter = new ClientListFilter(2, 20, "maria", null, Status.Active);
 
-        filter.Should().Be(new ClientListFilter(2, 20, "maria", null, ClientStatus.Active));
-        filter.Should().NotBe(new ClientListFilter(3, 20, "maria", null, ClientStatus.Active));
-        filter.Should().NotBe(new ClientListFilter(2, 20, "maria", null, ClientStatus.Inactive));
-        filter.Should().NotBe(new ClientListFilter(2, 20, "mario", null, ClientStatus.Active));
-        filter.Should().NotBe(new ClientListFilter(2, 20, "maria", "123", ClientStatus.Active));
+        filter.Should().Be(new ClientListFilter(2, 20, "maria", null, Status.Active));
+        filter.Should().NotBe(new ClientListFilter(3, 20, "maria", null, Status.Active));
+        filter.Should().NotBe(new ClientListFilter(2, 20, "maria", null, Status.Inactive));
+        filter.Should().NotBe(new ClientListFilter(2, 20, "mario", null, Status.Active));
+        filter.Should().NotBe(new ClientListFilter(2, 20, "maria", "123", Status.Active));
     }
 
     [Fact]
