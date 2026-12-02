@@ -231,12 +231,28 @@ describe('clientFormSchema', () => {
   });
 
   describe('contact details', () => {
+    it('recusa telefone incompleto nos campos da pessoa e dos contatos vinculados', () => {
+      const issues = issuesOf(
+        values({
+          phone: '123',
+          guardians: [guardian({ phone: '123' })],
+          referenceContacts: [reference({ phone: '123' })],
+        }),
+      );
+
+      for (const path of ['phone', 'guardians.0.phone', 'referenceContacts.0.phone']) {
+        expect(issues[path]).toBe(
+          'Informe um telefone brasileiro com DDD, como (11) 91234-5678 ou +55 (11) 91234-5678.',
+        );
+      }
+    });
+
     it('rejects an invalid phone', () => {
       expect(issuesOf(values({ phone: 'telefone' }))['phone']).toContain(
-        'Informe um telefone válido',
+        'Informe um telefone brasileiro com DDD',
       );
       expect(issuesOf(values({ phone: '1'.repeat(21) }))['phone']).toContain(
-        'Informe um telefone válido',
+        'Informe um telefone brasileiro com DDD',
       );
     });
 
@@ -277,7 +293,7 @@ describe('clientFormSchema', () => {
 
       expect(issues['guardians.1.name']).toBe('O nome do responsável é obrigatório.');
       expect(issues['guardians.1.relationship']).toBe('O vínculo do responsável é obrigatório.');
-      expect(issues['guardians.1.phone']).toContain('Informe um telefone válido');
+      expect(issues['guardians.1.phone']).toContain('Informe um telefone brasileiro com DDD');
       expect(issues['guardians.1.cpf']).toBe('Informe um CPF válido.');
       expect(Object.keys(issues).some((path) => path.startsWith('guardians.0'))).toBe(false);
     });
@@ -301,7 +317,9 @@ describe('clientFormSchema', () => {
       expect(issues['referenceContacts.0.relationship']).toBe(
         'O vínculo da pessoa de referência é obrigatório.',
       );
-      expect(issues['referenceContacts.0.phone']).toContain('Informe um telefone válido');
+      expect(issues['referenceContacts.0.phone']).toContain(
+        'Informe um telefone brasileiro com DDD',
+      );
     });
 
     it('limits how many contacts can be added', () => {
