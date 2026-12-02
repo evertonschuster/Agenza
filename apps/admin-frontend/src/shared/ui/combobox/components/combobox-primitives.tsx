@@ -52,10 +52,7 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
   return (
     <ComboboxPrimitive.Empty
       data-slot="combobox-empty"
-      className={cn(
-        'hidden w-full justify-center py-2 text-center text-sm text-muted-foreground group-data-empty/combobox-content:flex group-data-empty/combobox-palette-content:flex',
-        className,
-      )}
+      className={cn('w-full py-2 text-center text-sm text-muted-foreground empty:p-0', className)}
       {...props}
     />
   );
