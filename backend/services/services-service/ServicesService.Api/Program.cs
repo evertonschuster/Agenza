@@ -38,7 +38,6 @@ builder.Services.AddIdentityServiceAuthentication(builder.Configuration, audienc
 builder.Services.AddSharedKernel();
 builder.Services.AddServicesApplication();
 builder.Services.AddServicesInfrastructure(builder.Configuration);
-builder.Services.AddHostedService<DatabaseMigrator>();
 
 var spaOrigin = builder.Configuration["Cors:SpaOrigin"] ?? "http://localhost:5173";
 builder.Services.AddCors(options =>
@@ -50,6 +49,12 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+if (args.Contains("--migrate"))
+{
+    await DatabaseMigrator.RunAsync(app.Services);
+    return;
+}
 
 app.UseForwardedHeaders();
 app.UseExceptionHandler();

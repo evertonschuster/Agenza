@@ -6,7 +6,7 @@ using OpenIddict.Abstractions;
 
 namespace IdentityService.Api.Seed;
 
-public class DatabaseSeeder : IHostedService
+public class DatabaseSeeder
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly IConfiguration _configuration;
@@ -19,13 +19,8 @@ public class DatabaseSeeder : IHostedService
         _logger = logger;
     }
 
-    public async Task StartAsync(CancellationToken cancellationToken)
+    public async Task RunAsync(CancellationToken cancellationToken = default)
     {
-        if (!_configuration.GetValue<bool>("DatabaseBootstrap:RunOnStartup"))
-        {
-            return;
-        }
-
         using var scope = _serviceProvider.CreateScope();
         var services = scope.ServiceProvider;
 
@@ -36,8 +31,6 @@ public class DatabaseSeeder : IHostedService
         await SeedOAuthAsync(services, cancellationToken);
         await SeedDemoTenantAsync(services, cancellationToken);
     }
-
-    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
     private async Task SeedOAuthAsync(IServiceProvider services, CancellationToken cancellationToken)
     {
