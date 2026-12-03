@@ -34,8 +34,13 @@ var servicesDatabase = builder.AddConnectionString(
 var identityMigrator = builder.AddDotnetProject(
         "identity-migrator",
         "../services/identity-service/IdentityService.Api/IdentityService.Api.csproj",
-        options => options.LaunchProfileName = "https")
+        options =>
+        {
+            options.ExcludeLaunchProfile = true;
+            options.ExcludeKestrelEndpoints = true;
+        })
     .WithArgs("--migrate")
+    .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
     .WithReference(identityDatabase, connectionName: "Default")
     .WithEnvironment("IdentityClients__TenantProvisioning__Secret", developmentPassword)
     .WaitFor(appdb);
@@ -53,8 +58,13 @@ var identityService = builder.AddDotnetProject(
 var servicesMigrator = builder.AddDotnetProject(
         "services-migrator",
         "../services/services-service/ServicesService.Api/ServicesService.Api.csproj",
-        options => options.LaunchProfileName = "http")
+        options =>
+        {
+            options.ExcludeLaunchProfile = true;
+            options.ExcludeKestrelEndpoints = true;
+        })
     .WithArgs("--migrate")
+    .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
     .WithReference(servicesDatabase, connectionName: "Default")
     .WithReference(identityService)
     .WaitFor(appdb);
