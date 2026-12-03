@@ -1,5 +1,8 @@
 using Admin.Logging;
 
+const string DatabaseConnectionName = "Default";
+const string HttpsName = "https";
+
 var builder = DistributedApplication.CreateBuilder(args);
 
 builder.Services.AddReadableLogging(builder.Configuration, builder.Environment);
@@ -34,19 +37,19 @@ var servicesDatabase = builder.AddConnectionString(
 var identityMigrator = builder.AddDotnetProject(
         "identity-migrator",
         "../services/identity-service/IdentityService.Api/IdentityService.Api.csproj",
-        options => options.LaunchProfileName = "https")
+        options => options.LaunchProfileName = HttpsName)
     .WithArgs("--migrate")
-    .WithReference(identityDatabase, connectionName: "Default")
+    .WithReference(identityDatabase, connectionName: DatabaseConnectionName)
     .WithEnvironment("IdentityClients__TenantProvisioning__Secret", developmentPassword)
     .WaitFor(appdb);
 
 var identityService = builder.AddDotnetProject(
         "identity-service",
         "../services/identity-service/IdentityService.Api/IdentityService.Api.csproj",
-        options => options.LaunchProfileName = "https")
+        options => options.LaunchProfileName = HttpsName)
     .WithHttpEndpoint(port: 5081, name: "http")
-    .WithHttpsEndpoint(port: 7081, name: "https")
-    .WithReference(identityDatabase, connectionName: "Default")
+    .WithHttpsEndpoint(port: 7081, name: HttpsName)
+    .WithReference(identityDatabase, connectionName: DatabaseConnectionName)
     .WithEnvironment("IdentityClients__TenantProvisioning__Secret", developmentPassword)
     .WaitForCompletion(identityMigrator);
 
@@ -55,7 +58,7 @@ var servicesMigrator = builder.AddDotnetProject(
         "../services/services-service/ServicesService.Api/ServicesService.Api.csproj",
         options => options.LaunchProfileName = "http")
     .WithArgs("--migrate")
-    .WithReference(servicesDatabase, connectionName: "Default")
+    .WithReference(servicesDatabase, connectionName: DatabaseConnectionName)
     .WithReference(identityService)
     .WaitFor(appdb);
 
@@ -64,7 +67,7 @@ var servicesService = builder.AddDotnetProject(
         "../services/services-service/ServicesService.Api/ServicesService.Api.csproj",
         options => options.LaunchProfileName = "http")
     .WithHttpEndpoint(port: 5080, name: "http")
-    .WithReference(servicesDatabase, connectionName: "Default")
+    .WithReference(servicesDatabase, connectionName: DatabaseConnectionName)
     .WithReference(identityService)
     .WaitFor(identityService)
     .WaitForCompletion(servicesMigrator);
@@ -72,21 +75,21 @@ var servicesService = builder.AddDotnetProject(
 builder.AddDotnetProject(
         "services-mcp",
         "../services/services-service/ServicesService.Mcp/ServicesService.Mcp.csproj",
-        options => options.LaunchProfileName = "https")
-    .WithHttpsEndpoint(port: 7091, name: "https")
-    .WithReference(servicesDatabase, connectionName: "Default")
+        options => options.LaunchProfileName = HttpsName)
+    .WithHttpsEndpoint(port: 7091, name: HttpsName)
+    .WithReference(servicesDatabase, connectionName: DatabaseConnectionName)
     .WithReference(identityService)
     .WaitFor(identityService)
     // The services migrator owns the schema this host reads.
     .WaitForCompletion(servicesMigrator)
-    .WithHttpHealthCheck("/health", endpointName: "https");
+    .WithHttpHealthCheck("/health", endpointName: HttpsName);
 
 builder.AddViteApp("admin-frontend", "../../apps/admin-frontend")
     .WithHttpEndpoint(port: 5173)
     .WithReference(servicesService)
     .WithReference(identityService)
     .WithEnvironment("VITE_API_BASE_URL", servicesService.GetEndpoint("http"))
-    .WithEnvironment("VITE_OIDC_AUTHORITY", identityService.GetEndpoint("https"))
+    .WithEnvironment("VITE_OIDC_AUTHORITY", identityService.GetEndpoint(HttpsName))
     .WithEnvironment("VITE_OIDC_CLIENT_ID", "admin-panel")
     .WithEnvironment("VITE_OIDC_REDIRECT_URI", "http://localhost:5173/callback")
     .WithEnvironment("VITE_OIDC_POST_LOGOUT_REDIRECT_URI", "http://localhost:5173/login")
