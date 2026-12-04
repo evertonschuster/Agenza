@@ -6,10 +6,13 @@ namespace ServicesService.Application.Clients.DeleteClient;
 public sealed class DeleteClientCommandHandler(
     IClientRepository clientRepository,
     IAppointmentRepository appointmentRepository,
+    IAppointmentReferenceLock referenceLock,
     IUnitOfWork unitOfWork) : ICommandHandler<DeleteClientCommand>
 {
     public async Task<Result> Handle(DeleteClientCommand command, CancellationToken cancellationToken)
     {
+        await referenceLock.HoldClientForDeletionAsync(command.ClientId, cancellationToken);
+
         var client = await clientRepository.GetByIdAsync(command.ClientId, cancellationToken);
         if (client is null)
         {

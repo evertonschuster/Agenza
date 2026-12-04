@@ -8,23 +8,28 @@ public sealed class DeleteServiceCommandHandler : ICommandHandler<DeleteServiceC
 {
     private readonly IServiceRepository _serviceRepository;
     private readonly IAppointmentRepository _appointmentRepository;
+    private readonly IAppointmentReferenceLock _referenceLock;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<DeleteServiceCommandHandler> _logger;
 
     public DeleteServiceCommandHandler(
         IServiceRepository serviceRepository,
         IAppointmentRepository appointmentRepository,
+        IAppointmentReferenceLock referenceLock,
         IUnitOfWork unitOfWork,
         ILogger<DeleteServiceCommandHandler> logger)
     {
         _serviceRepository = serviceRepository;
         _appointmentRepository = appointmentRepository;
+        _referenceLock = referenceLock;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
 
     public async Task<Result> Handle(DeleteServiceCommand command, CancellationToken cancellationToken)
     {
+        await _referenceLock.HoldServiceForDeletionAsync(command.ServiceId, cancellationToken);
+
         var service = await _serviceRepository.GetByIdAsync(command.ServiceId, cancellationToken);
         if (service is null)
         {

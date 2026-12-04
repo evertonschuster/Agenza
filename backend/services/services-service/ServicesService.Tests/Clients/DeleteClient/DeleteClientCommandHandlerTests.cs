@@ -8,6 +8,7 @@ public class DeleteClientCommandHandlerTests
 {
     private readonly IClientRepository _repository = Substitute.For<IClientRepository>();
     private readonly IAppointmentRepository _appointments = Substitute.For<IAppointmentRepository>();
+    private readonly IAppointmentReferenceLock _lock = Substitute.For<IAppointmentReferenceLock>();
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly Client _client = ClientWithContacts();
 
@@ -19,7 +20,7 @@ public class DeleteClientCommandHandlerTests
         _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>()).Returns(PersistenceResult.Success(1));
     }
 
-    private DeleteClientCommandHandler Handler() => new(_repository, _appointments, _unitOfWork);
+    private DeleteClientCommandHandler Handler() => new(_repository, _appointments, _lock, _unitOfWork);
 
     private static Client ClientWithContacts()
     {
@@ -37,6 +38,18 @@ public class DeleteClientCommandHandlerTests
         _repository.DidNotReceive().Remove(Arg.Any<Client>());
         await _repository.DidNotReceive().UpdateAsync(Arg.Any<Client>(), Arg.Any<CancellationToken>());
         await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_ExcluiSegurandoATrancaDaPessoaAntesDeChecarOsAgendamentos()
+    {
+        await Handler().Handle(new DeleteClientCommand(_client.Id), CancellationToken.None);
+
+        Received.InOrder(() =>
+        {
+            _lock.HoldClientForDeletionAsync(_client.Id, Arg.Any<CancellationToken>());
+            _appointments.HasAppointmentsAsync(_client.Id, Arg.Any<CancellationToken>());
+        });
     }
 
     [Fact]

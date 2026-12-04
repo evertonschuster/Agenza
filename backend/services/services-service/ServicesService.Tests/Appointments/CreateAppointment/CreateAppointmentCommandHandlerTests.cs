@@ -10,6 +10,7 @@ public class CreateAppointmentCommandHandlerTests
     private readonly IAppointmentRepository _appointments = Substitute.For<IAppointmentRepository>();
     private readonly IClientRepository _clients = Substitute.For<IClientRepository>();
     private readonly IServiceRepository _services = Substitute.For<IServiceRepository>();
+    private readonly IAppointmentReferenceLock _lock = Substitute.For<IAppointmentReferenceLock>();
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly Client _client = AppointmentTestData.NewClient();
     private readonly Service _service = AppointmentTestData.NewService();
@@ -22,13 +23,26 @@ public class CreateAppointmentCommandHandlerTests
     }
 
     private CreateAppointmentCommandHandler Handler() =>
-        new(_appointments, _clients, _services, _unitOfWork, new FixedTimeProvider(AppointmentTestData.Now));
+        new(_appointments, _clients, _services, _lock, _unitOfWork, new FixedTimeProvider(AppointmentTestData.Now));
 
     private CreateAppointmentCommand Command(
         AppointmentModality? modality = null,
         DateTimeOffset? startsAt = null,
         AdministrativeNotes? notes = null) =>
         new(_client.Id, _service.Id, startsAt ?? AppointmentTestData.Tomorrow, modality, notes);
+
+    [Fact]
+    public async Task Handle_SegueATrancaDoClienteEDoServicoAntesDeLerEGravar()
+    {
+        await Handler().Handle(Command(), CancellationToken.None);
+
+        Received.InOrder(() =>
+        {
+            _lock.HoldForBookingAsync(_client.Id, _service.Id, Arg.Any<CancellationToken>());
+            _clients.GetByIdAsync(_client.Id, Arg.Any<CancellationToken>());
+            _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>());
+        });
+    }
 
     [Fact]
     public async Task Handle_ComClienteServicoDiaEHora_MarcaOAgendamentoComoAgendado()
