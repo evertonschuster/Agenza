@@ -27,8 +27,12 @@ public sealed class ClientsTools(IDispatcher dispatcher)
         UseStructuredContent = true,
         OutputSchemaType = typeof(PagedResult<ClientListItemResponse>))]
     [Description(
-        "Lista os clientes da empresa autenticada, com busca opcional, filtro de situação e paginação. " +
-        "A busca por trecho vale para nome e e-mail e, quando o texto parece um CPF, também para o CPF, com ou sem máscara. " +
+        "Lista os clientes da empresa autenticada, com busca opcional, filtros de situação, etiqueta e mês de aniversário e paginação. " +
+        "A busca por trecho vale para nome e e-mail e, quando o texto parece um CPF ou telefone, também para esses campos, com ou sem máscara. " +
+        "O telefone aceita trechos de 1 a 15 dígitos, sem inferir DDD ou código do país. " +
+        "Use tagId de list_tags para filtrar por uma etiqueta e birthdayMonth de 1 a 12 para aniversariantes, independentemente do ano. " +
+        "Clientes sem nascimento não entram no filtro de aniversário; nascidos em 29 de fevereiro aparecem em fevereiro. " +
+        "Os filtros informados são combinados. " +
         "Ignora maiúsculas e minúsculas. Sem filtro de situação, retorna ativos e inativos; use status active para ver só os ativos. " +
         "Os resultados são ordenados por nome e, em caso de empate, por ID. " +
         "Cada item traz ID, nome, data de nascimento, telefone, e-mail, CPF, situação e etiquetas. " +
@@ -36,7 +40,7 @@ public sealed class ClientsTools(IDispatcher dispatcher)
         "Uma busca sem correspondência ou uma página além dos resultados retorna uma lista vazia. " +
         "Não informe usuário ou empresa como entrada.")]
     public async Task<CallToolResult> ListClients(
-        [Description("Filtros opcionais de busca, situação e paginação dos clientes. Omita para usar a paginação padrão, sem filtro.")]
+        [Description("Filtros opcionais de busca, situação, etiqueta, mês de aniversário e paginação dos clientes. Omita para usar a paginação padrão, sem filtro.")]
         ListClientsQuery? query = null,
         CancellationToken cancellationToken = default)
     {
@@ -56,7 +60,7 @@ public sealed class ClientsTools(IDispatcher dispatcher)
         "Consulta um cliente da empresa autenticada pelo ID e retorna o cadastro completo: " +
         "nome, data de nascimento, telefone, e-mail, CPF, observações administrativas, situação, " +
         "responsáveis, contatos de referência com suas finalidades e etiquetas. " +
-        "Use o ID retornado por list_clients. Se você só tiver o nome, o e-mail ou o CPF, use list_clients. " +
+        "Use o ID retornado por list_clients. Se você só tiver o nome, o e-mail, o CPF ou o telefone, use list_clients. " +
         "Um ID que não existe na empresa retorna não encontrado.")]
     public async Task<CallToolResult> GetClientById(
         [Description("Identificador do cliente a consultar.")]
@@ -80,7 +84,7 @@ public sealed class ClientsTools(IDispatcher dispatcher)
         "Cria um cliente na empresa autenticada e retorna o cadastro criado, com o ID. " +
         "Só o nome completo é obrigatório; omita os campos que você não tiver, sem inventar dados. " +
         "Cada chamada bem-sucedida cria um novo cliente: esta ferramenta não é idempotente e não deve ser repetida para o mesmo cadastro. " +
-        "Antes de criar, procure o cliente com list_clients (por nome, e-mail ou CPF) para não duplicar. " +
+        "Antes de criar, procure o cliente com list_clients (por nome, e-mail, CPF ou telefone) para não duplicar. " +
         "Um CPF já cadastrado, ou um e-mail já usado por cliente ativo, retorna conflito com o ID do cliente existente em fieldErrors; " +
         "consulte-o com get_client_by_id. Sem CPF e sem e-mail, o sistema não detecta duplicidade. " +
         "Menores de 18 anos exigem ao menos um responsável. " +
@@ -107,7 +111,7 @@ public sealed class ClientsTools(IDispatcher dispatcher)
         "Edita um cliente da empresa autenticada e retorna o cadastro salvo. " +
         "A edição substitui o cadastro inteiro: envie o ID e os valores finais de todos os campos. " +
         "Antes de editar, consulte o cliente com get_client_by_id e repita os valores atuais dos campos que não mudam; " +
-        "se você só tiver o nome, o e-mail ou o CPF, comece com list_clients. " +
+        "se você só tiver o nome, o e-mail, o CPF ou o telefone, comece com list_clients. " +
         "Um campo enviado como null, ou omitido, fica vazio, e uma lista vazia, nula ou omitida em guardians, referenceContacts " +
         "ou tagIds remove todos os itens atuais, então envie sempre todos os campos e todos os itens que devem permanecer. " +
         "A situação (ativo ou inativo) não muda por esta ferramenta. " +
@@ -136,7 +140,7 @@ public sealed class ClientsTools(IDispatcher dispatcher)
     [Description(
         "Desativa um cliente da empresa autenticada, mudando a situação para inativo, e retorna o cadastro atualizado. " +
         "O cadastro e o histórico são preservados e a operação é reversível. " +
-        "Use o ID retornado por list_clients ou get_client_by_id; se você só tiver o nome, o e-mail ou o CPF, use list_clients. " +
+        "Use o ID retornado por list_clients ou get_client_by_id; se você só tiver o nome, o e-mail, o CPF ou o telefone, use list_clients. " +
         "Desativar um cliente que já está inativo não altera nada e retorna o cadastro atual. " +
         "Se a desativação for recusada com conflito (Client.HasUpcomingAppointments) por agendamentos futuros não cancelados, " +
         "informe o usuário, porque esses agendamentos precisam ser resolvidos antes. " +
@@ -163,7 +167,7 @@ public sealed class ClientsTools(IDispatcher dispatcher)
         OutputSchemaType = typeof(ClientResponse))]
     [Description(
         "Reativa um cliente inativo da empresa autenticada, mudando a situação para ativo, e retorna o cadastro atualizado. " +
-        "Use o ID retornado por list_clients ou get_client_by_id; se você só tiver o nome, o e-mail ou o CPF, use list_clients " +
+        "Use o ID retornado por list_clients ou get_client_by_id; se você só tiver o nome, o e-mail, o CPF ou o telefone, use list_clients " +
         "com status inactive. " +
         "Reativar um cliente que já está ativo não altera nada e retorna o cadastro atual. " +
         "A reativação é recusada com conflito quando o CPF do cliente já é usado por outra pessoa (Client.DuplicateCpf) " +
