@@ -22,37 +22,54 @@ public sealed class CheckAppointmentOverlapQueryHandler(
                 Error.NotFound("Service.NotFound", "O serviço não foi encontrado."));
         }
 
-        var blockedFrom = Appointment.BlockedFromFor(query.StartsAt, service.ScheduleBuffer.BeforeMinutes);
-        var blockedUntil = Appointment.BlockedUntilFor(
-            query.StartsAt,
-            service.Duration.DefaultMinutes,
-            service.ScheduleBuffer.AfterMinutes);
-
+        var (blockedFrom, blockedUntil) = BlockedWindowFor(service, query.StartsAt);
         var overlapping = await appointmentRepository.ListOverlappingAsync(
             blockedFrom,
             blockedUntil,
             MaxResults,
             cancellationToken);
 
-        var clientIds = overlapping.Select(appointment => appointment.ClientId).Distinct().ToList();
-        var serviceIds = overlapping.Select(appointment => appointment.ServiceId).Distinct().ToList();
-        var clients = await clientRepository.GetByIdsAsync(clientIds, cancellationToken);
-        var services = await serviceRepository.GetByIdsAsync(serviceIds, cancellationToken);
+        return Result.Success(await ToResponsesAsync(overlapping, cancellationToken));
+    }
+
+    private static (DateTimeOffset From, DateTimeOffset Until) BlockedWindowFor(Service service, DateTimeOffset startsAt) =>
+        (Appointment.BlockedFromFor(startsAt, service.ScheduleBuffer.BeforeMinutes),
+         Appointment.BlockedUntilFor(startsAt, service.Duration.DefaultMinutes, service.ScheduleBuffer.AfterMinutes));
+
+    private async Task<IReadOnlyList<AppointmentOverlapResponse>> ToResponsesAsync(
+        IReadOnlyList<Appointment> appointments,
+        CancellationToken cancellationToken)
+    {
+        if (appointments.Count == 0)
+        {
+            return [];
+        }
+
+        var clients = await clientRepository.GetByIdsAsync(
+            appointments.Select(appointment => appointment.ClientId).Distinct().ToList(),
+            cancellationToken);
+        var services = await serviceRepository.GetByIdsAsync(
+            appointments.Select(appointment => appointment.ServiceId).Distinct().ToList(),
+            cancellationToken);
 
         var clientsById = clients.ToDictionary(client => client.Id);
-        var servicesById = services.ToDictionary(found => found.Id);
+        var servicesById = services.ToDictionary(service => service.Id);
 
-        var overlaps = overlapping
-            .Where(appointment => clientsById.ContainsKey(appointment.ClientId))
-            .Where(appointment => servicesById.ContainsKey(appointment.ServiceId))
-            .Select(appointment => new AppointmentOverlapResponse(
-                appointment.Id,
-                AppointmentClientSummary.FromClient(clientsById[appointment.ClientId]),
-                AppointmentServiceSummary.FromService(servicesById[appointment.ServiceId]),
-                appointment.StartsAt,
-                appointment.EndsAt))
-            .ToList();
+        var responses = new List<AppointmentOverlapResponse>(appointments.Count);
+        foreach (var appointment in appointments)
+        {
+            if (clientsById.TryGetValue(appointment.ClientId, out var client)
+                && servicesById.TryGetValue(appointment.ServiceId, out var service))
+            {
+                responses.Add(new AppointmentOverlapResponse(
+                    appointment.Id,
+                    AppointmentClientSummary.FromClient(client),
+                    AppointmentServiceSummary.FromService(service),
+                    appointment.StartsAt,
+                    appointment.EndsAt));
+            }
+        }
 
-        return overlaps;
+        return responses;
     }
 }
