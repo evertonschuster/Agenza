@@ -69,6 +69,11 @@ to seven days since the latest commit, HEAD/branch reflog entry or verified PR m
 age estimate, not proof that a session has finished. Unverified work older than 30 days is only
 flagged for review; age alone never permits deletion.
 
+A worktree with pending tracked changes or new non-ignored files may also be removed when its named
+branch has had no Git changes for at least seven days (`-PendingAfterDays`). This age uses the latest
+commit or branch reflog entry, not file modification dates. Integration and the other protections
+still apply. A detached checkout does not qualify for this exception.
+
 Close the sessions using the selected worktrees, inspect the report, then simulate the exact
 selection. Paths and branch names below are examples; replace them with entries from your report:
 
@@ -86,7 +91,7 @@ work. Worktrees are processed before branches, so both can be selected in the sa
 `Export-Csv`. Messages from `-WhatIf` and applied operations are separate from the report objects.
 
 The primary checkout, caller's checkout, script's checkout, protected branches, locked worktrees,
-Git operations in progress and local changes are preserved. Only dependencies, build outputs,
+Git operations in progress and recent pending work are preserved. Only dependencies, build outputs,
 coverage and Python caches in the script's allowlist are disposable ignored files; other ignored
 files block removal. Submodules, embedded Git repositories and symbolic links/junctions also block
 removal. Default permitted roots are the primary checkout's three `.claude/worktrees` locations;
@@ -95,12 +100,24 @@ preserved for application-managed cleanup; declare any customized app root with 
 Unregistered leftover directories, remote branches and stashes are never removed.
 
 Apply creates a verified Git bundle, a recovery ref and an `actions.jsonl` journal under the shared
-Git directory's `worktree-cleanup/<run>/` before deleting each item. No worktree is force-removed.
-Backups contain committed history; disposable ignored files are not backed up. The journal records
-the bundle path and its ref. To recover, use those exact values with a new branch name:
+Git directory's `worktree-cleanup/<run>/` before deleting each item. For the pending-work exception,
+the bundle also contains a stash-compatible snapshot of staged changes, unstaged changes and new
+non-ignored files, without cleaning the original checkout. The script verifies this state again
+before force-removing the selected worktree; a failed backup or changed state blocks removal.
+Intent-to-add entries (`git add -N`) require manual review because tree snapshots do not retain
+their index flag.
+Disposable ignored files are not backed up. The journal records the bundle path and its ref in
+`Backup`. To recover committed history, use those exact values with a new branch name:
 
 ```powershell
 git fetch '<bundle path from journal>' '<ref from journal>:refs/heads/recovery/finished-task'
+```
+
+For a backup with `HasPendingChanges`, fetch its ref into `refs/worktree-cleanup/recovered` instead.
+In a clean checkout of the original `Item.Head`, restore the files and staging with:
+
+```powershell
+git stash apply --index refs/worktree-cleanup/recovered
 ```
 
 Verification uses disposable local repositories, without changing the real worktrees:

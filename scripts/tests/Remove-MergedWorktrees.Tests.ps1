@@ -30,7 +30,7 @@ function Test-Git([string] $At, [string[]] $Arguments) {
     $output -join "`n"
 }
 
-function New-Fixture([switch] $Merged) {
+function New-Fixture([switch] $Merged, [int] $BranchAgeDays = 0) {
     $directory = Join-Path $testRoot ([Guid]::NewGuid().ToString('N'))
     $repo = Join-Path $directory 'repo'
     $remotePath = Join-Path $directory 'remote.git'
@@ -50,11 +50,17 @@ function New-Fixture([switch] $Merged) {
     Test-Git $repo @('worktree', 'add', '-b', 'feature/test', $worktree) | Out-Null
     Set-Content -LiteralPath (Join-Path $worktree 'feature.txt') -Value 'feature'
     Test-Git $worktree @('add', '.') | Out-Null
-    Test-Git $worktree @('commit', '-m', 'feature') | Out-Null
+    $previousDate = $env:GIT_COMMITTER_DATE
+    try {
+        if ($BranchAgeDays) { $env:GIT_COMMITTER_DATE = [DateTimeOffset]::UtcNow.AddDays(-$BranchAgeDays).ToString('o') }
+        Test-Git $worktree @('commit', '-m', 'feature') | Out-Null
+    }
+    finally { $env:GIT_COMMITTER_DATE = $previousDate }
     if ($Merged) {
         Test-Git $repo @('merge', '--ff-only', 'feature/test') | Out-Null
         Test-Git $repo @('push', 'origin', 'main') | Out-Null
     }
+    if ($BranchAgeDays) { Test-Git $repo @('reflog', 'expire', '--expire=all', '--all') | Out-Null }
     [pscustomobject]@{ Repo = $repo; Remote = $remotePath; Worktree = $worktree }
 }
 
@@ -180,6 +186,115 @@ try {
         [IO.Directory]::CreateDirectory($nested) | Out-Null
         Test-Git $nested @('init') | Out-Null
         Assert ((WorktreeRow (Plan $f) $f).Reason -match 'aninhado') 'Repositório aninhado não foi protegido.'
+    }
+    Test-Case 'branch com sete dias permite remover pendências e recuperá-las com staging' {
+        $f = New-Fixture -Merged -BranchAgeDays 7
+        Set-Content -LiteralPath (Join-Path $f.Worktree 'tracked.txt') -Value 'staged'
+        Test-Git $f.Worktree @('add', 'tracked.txt') | Out-Null
+        Set-Content -LiteralPath (Join-Path $f.Worktree 'tracked.txt') -Value 'unstaged'
+        Remove-Item -LiteralPath (Join-Path $f.Worktree 'feature.txt')
+        [IO.File]::WriteAllBytes((Join-Path $f.Worktree 'binary.bin'), [byte[]]@(0, 1, 2, 255))
+        Test-Git $f.Worktree @('add', 'binary.bin') | Out-Null
+        [IO.File]::WriteAllBytes((Join-Path $f.Worktree 'binary.bin'), [byte[]]@(0, 9, 8, 255))
+        Set-Content -LiteralPath (Join-Path $f.Worktree "novo João's.txt") -Value 'arquivo novo'
+        $status = Test-Git $f.Worktree @('status', '--porcelain=v1', '-z')
+        $staged = Test-Git $f.Worktree @('diff', '--cached', '--binary')
+        $unstaged = Test-Git $f.Worktree @('diff', '--binary')
+        $head = Test-Git $f.Worktree @('rev-parse', 'HEAD')
+        $row = WorktreeRow (Plan $f) $f
+        Assert ($row.Eligible -and $row.HasPendingChanges -and $row.BranchAgeDays -ge 7) "Pendências antigas deveriam ser candidatas: $($row.Reason)"
+        Plan $f @{ Apply = $true; ConfirmInactive = $true; WorktreePath = @($f.Worktree); WhatIf = $true } | Out-Null
+        Assert ((Test-Git $f.Worktree @('status', '--porcelain=v1', '-z')) -eq $status) 'A simulação alterou pendências.'
+        Assert (-not (Test-Path -LiteralPath (Join-Path $f.Repo '.git/worktree-cleanup'))) 'A simulação criou backup.'
+        $rows = Plan $f @{ Apply = $true; ConfirmInactive = $true; WorktreePath = @($f.Worktree); Confirm = $false }
+        Assert (-not (Test-Path -LiteralPath $f.Worktree)) 'A worktree antiga deveria ser removida.'
+        Assert (@($rows | Where-Object Action -eq 'Removida').Count -eq 1) 'Somente a worktree selecionada deveria ser removida.'
+        $journal = @(Get-ChildItem -LiteralPath (Join-Path $f.Repo '.git/worktree-cleanup') -Recurse -Filter 'actions.jsonl')[0]
+        $backup = @(Get-Content -LiteralPath $journal.FullName | ConvertFrom-Json | Where-Object Status -eq 'backup')[0].Backup
+        Assert $backup.HasPendingChanges 'O registro deveria identificar um backup de pendências.'
+        $restore = Join-Path (Split-Path $f.Repo -Parent) 'restore-pending'
+        Test-Git $f.Repo @('init', $restore) | Out-Null
+        Test-Git $restore @('fetch', $backup.Bundle, "$($backup.Ref):refs/worktree-cleanup/recovered") | Out-Null
+        Test-Git $restore @('switch', '-c', 'recovered', $head) | Out-Null
+        Test-Git $restore @('stash', 'apply', '--index', 'refs/worktree-cleanup/recovered') | Out-Null
+        Assert ((Test-Git $restore @('status', '--porcelain=v1', '-z')) -eq $status) 'O status recuperado diverge.'
+        Assert ((Test-Git $restore @('diff', '--cached', '--binary')) -eq $staged) 'O staging não foi recuperado.'
+        Assert ((Test-Git $restore @('diff', '--binary')) -eq $unstaged) 'As alterações fora do staging não foram recuperadas.'
+        Assert ((Get-Content -LiteralPath (Join-Path $restore "novo João's.txt")) -eq 'arquivo novo') 'O arquivo novo não foi recuperado.'
+        Assert ([Convert]::ToHexString([IO.File]::ReadAllBytes((Join-Path $restore 'binary.bin'))) -eq '000908FF') 'O binário não foi recuperado.'
+    }
+    Test-Case 'movimentação recente da branch bloqueia pendências mesmo com commit antigo' {
+        $f = New-Fixture -Merged -BranchAgeDays 8
+        $head = Test-Git $f.Worktree @('rev-parse', 'HEAD')
+        Test-Git $f.Repo @('update-ref', '--create-reflog', 'refs/heads/feature/test', 'HEAD^') | Out-Null
+        Test-Git $f.Repo @('update-ref', 'refs/heads/feature/test', $head) | Out-Null
+        Set-Content -LiteralPath (Join-Path $f.Worktree 'tracked.txt') -Value 'pendente'
+        $row = WorktreeRow (Plan $f) $f
+        Assert (-not $row.Eligible) "O reflog recente deveria bloquear a exceção: $($row.Reason)"
+    }
+    Test-Case 'pendências antigas não dispensam integração nem proteção de arquivos ignorados' {
+        $f = New-Fixture -BranchAgeDays 8
+        Set-Content -LiteralPath (Join-Path $f.Worktree 'tracked.txt') -Value 'pendente'
+        Assert (-not (WorktreeRow (Plan $f) $f).Eligible) 'A exceção não deveria dispensar integração.'
+        $f = New-Fixture -Merged -BranchAgeDays 8
+        Set-Content -LiteralPath (Join-Path $f.Worktree '.env') -Value 'preservar'
+        Assert ((WorktreeRow (Plan $f) $f).Reason -match 'ignorados') 'Arquivos ignorados desconhecidos deveriam continuar protegidos.'
+        Test-Git $f.Worktree @('switch', '--detach') | Out-Null
+        Remove-Item -LiteralPath (Join-Path $f.Worktree '.env')
+        Set-Content -LiteralPath (Join-Path $f.Worktree 'tracked.txt') -Value 'pendente'
+        Assert (-not (WorktreeRow (Plan $f) $f).Eligible) 'Checkout sem branch não deveria usar a exceção.'
+    }
+    Test-Case 'falha ao verificar backup preserva a worktree e suas pendências' {
+        $f = New-Fixture -Merged -BranchAgeDays 8
+        Set-Content -LiteralPath (Join-Path $f.Worktree 'tracked.txt') -Value 'preservar'
+        $global:cleanupGitExecutable = (Get-Command git -CommandType Application | Select-Object -First 1).Source
+        function global:git {
+            if ($args -contains 'bundle' -and $args -contains 'verify') { $global:LASTEXITCODE = 1; return }
+            & $global:cleanupGitExecutable @args
+        }
+        $threw = $false
+        try { Plan $f @{ Apply = $true; ConfirmInactive = $true; WorktreePath = @($f.Worktree); Confirm = $false } | Out-Null }
+        catch { $threw = $true }
+        finally { Remove-Item Function:\git; Remove-Variable cleanupGitExecutable -Scope Global }
+        Assert $threw 'A falha do backup deveria interromper a remoção.'
+        Assert ((Get-Content -LiteralPath (Join-Path $f.Worktree 'tracked.txt')) -eq 'preservar') 'A pendência foi perdida.'
+    }
+    Test-Case 'pendência oculta por assume-unchanged não autoriza forçar branch recente' {
+        $f = New-Fixture -Merged
+        Test-Git $f.Worktree @('update-index', '--assume-unchanged', 'tracked.txt') | Out-Null
+        Set-Content -LiteralPath (Join-Path $f.Worktree 'tracked.txt') -Value 'preservar pendência oculta'
+        $threw = $false
+        try { Plan $f @{ Apply = $true; ConfirmInactive = $true; WorktreePath = @($f.Worktree); Confirm = $false } | Out-Null }
+        catch { $threw = $true }
+        Assert $threw 'Pendência oculta não deveria autorizar remoção forçada de branch recente.'
+        Assert ((Get-Content -LiteralPath (Join-Path $f.Worktree 'tracked.txt')) -eq 'preservar pendência oculta') 'A pendência oculta foi perdida.'
+    }
+    Test-Case 'índice com intenção de adicionar preserva a worktree antiga' {
+        $f = New-Fixture -Merged -BranchAgeDays 8
+        Set-Content -LiteralPath (Join-Path $f.Worktree 'intent.txt') -Value 'preservar intenção de adicionar'
+        Test-Git $f.Worktree @('add', '-N', 'intent.txt') | Out-Null
+        $row = WorktreeRow (Plan $f) $f
+        Assert (-not $row.Eligible -and $row.Reason -match 'intenção') 'O estado especial do índice deveria bloquear o snapshot.'
+    }
+    Test-Case 'alteração local após o backup impede a remoção' {
+        $f = New-Fixture -Merged -BranchAgeDays 8
+        Set-Content -LiteralPath (Join-Path $f.Worktree 'tracked.txt') -Value 'preservar'
+        $global:cleanupGitExecutable = (Get-Command git -CommandType Application | Select-Object -First 1).Source
+        $global:cleanupLateFile = Join-Path $f.Worktree 'depois-do-backup.txt'
+        function global:git {
+            & $global:cleanupGitExecutable @args
+            $code = $LASTEXITCODE
+            if ($code -eq 0 -and $args -contains 'bundle' -and $args -contains 'verify') {
+                [IO.File]::WriteAllText($global:cleanupLateFile, 'preservar mudança concorrente')
+            }
+            $global:LASTEXITCODE = $code
+        }
+        $threw = $false
+        try { Plan $f @{ Apply = $true; ConfirmInactive = $true; WorktreePath = @($f.Worktree); Confirm = $false } | Out-Null }
+        catch { $threw = $true }
+        finally { Remove-Item Function:\git; Remove-Variable cleanupGitExecutable, cleanupLateFile -Scope Global }
+        Assert $threw 'Uma alteração após o backup deveria bloquear a remoção.'
+        Assert (Test-Path -LiteralPath (Join-Path $f.Worktree 'depois-do-backup.txt')) 'A mudança concorrente foi perdida.'
     }
     Test-Case 'PR squash comprova o tip exato, preservando commits posteriores' {
         $f = New-Fixture
