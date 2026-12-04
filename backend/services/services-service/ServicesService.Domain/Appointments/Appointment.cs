@@ -6,6 +6,8 @@ public class Appointment : TenantOwnedEntity
 
     public static readonly DomainError StartsAtOutOfRange = new("Appointment.StartsAtOutOfRange", $"O horário do agendamento deve estar a até {MaxDistanceYears} anos do passado ou do futuro.");
 
+    public static readonly DomainError DurationInvalid = new("Appointment.DurationInvalid", "A duração do agendamento deve ser de pelo menos 1 minuto.");
+
     public static readonly DomainError ModalityInvalid = new("Appointment.ModalityInvalid", "A modalidade do agendamento deve ser presencial ou online.");
 
     public static readonly DomainError ModalityRequired = new("Appointment.ModalityRequired", "Escolha entre presencial e online para este serviço.");
@@ -48,6 +50,11 @@ public class Appointment : TenantOwnedEntity
         if (!IsWithinReach(startsAt, now))
         {
             return DomainResult.Failure<Appointment>(StartsAtOutOfRange);
+        }
+
+        if (data.DurationMinutes < 1)
+        {
+            return DomainResult.Failure<Appointment>(DurationInvalid);
         }
 
         if (!Enum.IsDefined(data.Modality))

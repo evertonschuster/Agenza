@@ -85,6 +85,19 @@ public class AppointmentTests
         result.Error.Should().Be(Appointment.StartsAtOutOfRange);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-30)]
+    public void Create_ComDuracaoMenorQueUmMinuto_Recusa(int minutes)
+    {
+        var data = AppointmentTestData.Data() with { DurationMinutes = minutes };
+
+        var result = Appointment.Create(data, AppointmentTestData.Now);
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Should().Be(Appointment.DurationInvalid);
+    }
+
     [Fact]
     public void Create_ComModalidadeInexistente_Recusa()
     {
