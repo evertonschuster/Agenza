@@ -1,6 +1,5 @@
 namespace ServicesService.Domain.Appointments;
 
-// The service's duration as it was when the appointment was booked; a later edit of the service does not reach it.
 public sealed record BookedDuration : IObjectValueObject<BookedDuration>
 {
     public const string AllRequired = "Informe a duração mínima, a padrão e a máxima do atendimento.";

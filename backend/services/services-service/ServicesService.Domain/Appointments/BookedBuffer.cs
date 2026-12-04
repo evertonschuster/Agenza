@@ -1,6 +1,5 @@
 namespace ServicesService.Domain.Appointments;
 
-// The service's preparation (before) and interval (after) as they were when the appointment was booked.
 public sealed record BookedBuffer : IObjectValueObject<BookedBuffer>
 {
     public const string Invalid = "O tempo de preparo e o intervalo do atendimento não podem ser negativos.";

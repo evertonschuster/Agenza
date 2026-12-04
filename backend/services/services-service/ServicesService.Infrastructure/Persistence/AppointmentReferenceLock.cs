@@ -5,9 +5,7 @@ namespace ServicesService.Infrastructure.Persistence;
 
 public class AppointmentReferenceLock(ServicesDataContext dbContext) : IAppointmentReferenceLock
 {
-    // Shared locks let bookings run together; a deletion takes the exclusive one and waits for them, then
-    // its own appointment check sees what they committed. The reverse order makes the booking's later reads
-    // find the row soft-deleted.
+    // A booking takes shared locks and a deletion the exclusive one, so whichever commits first is seen by the other.
     public async Task HoldForBookingAsync(Guid clientId, Guid serviceId, CancellationToken cancellationToken)
     {
         await EnsureTransactionAsync(cancellationToken);

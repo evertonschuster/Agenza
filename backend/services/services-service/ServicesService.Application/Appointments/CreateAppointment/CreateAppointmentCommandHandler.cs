@@ -3,7 +3,6 @@ using ServicesService.Application.Abstractions;
 
 namespace ServicesService.Application.Appointments.CreateAppointment;
 
-// An overlap with another appointment never refuses a booking: CheckAppointmentOverlap is the warning, the owner decides.
 public sealed class CreateAppointmentCommandHandler(
     IAppointmentRepository appointmentRepository,
     IClientRepository clientRepository,

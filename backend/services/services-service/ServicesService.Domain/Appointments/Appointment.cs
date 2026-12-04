@@ -1,7 +1,5 @@
 namespace ServicesService.Domain.Appointments;
 
-// Client and service state (existence, active) and overlap with other appointments are handler rules; this root
-// only guards what it can see: its own time window and the shape of what was frozen at booking.
 public class Appointment : TenantOwnedEntity
 {
     public const int MaxDistanceYears = 5;
@@ -32,7 +30,6 @@ public class Appointment : TenantOwnedEntity
     public Pricing Pricing { get; private set; }
     public AdministrativeNotes? Notes { get; private set; }
 
-    // What the appointment takes from the agenda, preparation and interval included: the overlap check compares these.
     public DateTimeOffset BlockedFrom { get; private set; }
     public DateTimeOffset BlockedUntil { get; private set; }
 
@@ -92,8 +89,6 @@ public class Appointment : TenantOwnedEntity
         return startsAt.AddMinutes(defaultMinutes + afterMinutes);
     }
 
-    // The modality a booking takes, from what the service offers and what was asked; a service that offers one format
-    // fixes it, one that offers both needs the choice.
     public static DomainResult<AppointmentModality> ResolveModality(
         bool serviceAttendsInPerson,
         bool serviceAttendsOnline,
