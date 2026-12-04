@@ -40,7 +40,8 @@ public class AppointmentRepository : RepositoryBase<Appointment>, IAppointmentRe
     public async Task<IReadOnlyList<Appointment>> ListOverlappingAsync(BlockedWindow window, int limit, CancellationToken cancellationToken)
     {
         return await Set
-            .Where(appointment => appointment.StartsAt.AddMinutes(-appointment.Buffer.BeforeMinutes) < window.Until && appointment.StartsAt.AddMinutes(appointment.Duration.DefaultMinutes + appointment.Buffer.AfterMinutes) > window.From)
+            .Where(appointment => appointment.StartsAt.AddMinutes(-appointment.Buffer.BeforeMinutes) < window.Until)
+            .Where(appointment => appointment.EndsAt.AddMinutes(appointment.Buffer.AfterMinutes) > window.From)
             .OrderBy(appointment => appointment.StartsAt)
             .ThenBy(appointment => appointment.Id)
             .Take(limit)

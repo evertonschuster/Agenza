@@ -13,8 +13,8 @@ using ServicesService.Infrastructure.Persistence;
 namespace ServicesService.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(ServicesDataContext))]
-[Migration("20261204212758_AddAppointments")]
-partial class _20261204212758_AddAppointments
+[Migration("20261204213142_AddAppointments")]
+partial class _20261204213142_AddAppointments
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -47,6 +47,9 @@ partial class _20261204212758_AddAppointments
 
                 b.Property<Guid?>("DeletedBy")
                     .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("EndsAt")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("Modality")
                     .IsRequired()
@@ -134,6 +137,8 @@ partial class _20261204212758_AddAppointments
                         t.HasCheckConstraint("CK_Appointments_Duration", "\"Duration_MinMinutes\" >= 1 AND \"Duration_MinMinutes\" <= \"Duration_DefaultMinutes\" AND \"Duration_DefaultMinutes\" <= \"Duration_MaxMinutes\"");
 
                         t.HasCheckConstraint("CK_Appointments_Modality", "\"Modality\" IN ('InPerson', 'Online')");
+
+                        t.HasCheckConstraint("CK_Appointments_Period", "\"StartsAt\" < \"EndsAt\"");
 
                         t.HasCheckConstraint("CK_Appointments_Pricing", "\"Pricing_Price\" BETWEEN 0 AND 99999999.99 AND \"Pricing_MaxDiscountPercentage\" BETWEEN 0 AND 100");
 

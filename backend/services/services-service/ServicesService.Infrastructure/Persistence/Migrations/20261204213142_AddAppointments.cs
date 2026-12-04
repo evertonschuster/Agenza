@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace ServicesService.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261204212758_AddAppointments : Migration
+public partial class _20261204213142_AddAppointments : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -20,6 +20,7 @@ public partial class _20261204212758_AddAppointments : Migration
                 ClientId = table.Column<Guid>(type: "uuid", nullable: false),
                 ServiceId = table.Column<Guid>(type: "uuid", nullable: false),
                 StartsAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                EndsAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                 Modality = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                 Status = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                 Notes = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
@@ -45,6 +46,7 @@ public partial class _20261204212758_AddAppointments : Migration
                 table.CheckConstraint("CK_Appointments_Buffer", "\"Buffer_BeforeMinutes\" >= 0 AND \"Buffer_AfterMinutes\" >= 0");
                 table.CheckConstraint("CK_Appointments_Duration", "\"Duration_MinMinutes\" >= 1 AND \"Duration_MinMinutes\" <= \"Duration_DefaultMinutes\" AND \"Duration_DefaultMinutes\" <= \"Duration_MaxMinutes\"");
                 table.CheckConstraint("CK_Appointments_Modality", "\"Modality\" IN ('InPerson', 'Online')");
+                table.CheckConstraint("CK_Appointments_Period", "\"StartsAt\" < \"EndsAt\"");
                 table.CheckConstraint("CK_Appointments_Pricing", "\"Pricing_Price\" BETWEEN 0 AND 99999999.99 AND \"Pricing_MaxDiscountPercentage\" BETWEEN 0 AND 100");
                 table.CheckConstraint("CK_Appointments_Status", "\"Status\" IN ('Scheduled')");
                 table.ForeignKey(

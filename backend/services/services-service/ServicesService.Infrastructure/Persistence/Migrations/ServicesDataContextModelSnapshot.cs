@@ -17,7 +17,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204212758_AddAppointments";
+    public override string LastMigrationId => "20261204213142_AddAppointments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -49,6 +49,9 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
 
                 b.Property<Guid?>("DeletedBy")
                     .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("EndsAt")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("Modality")
                     .IsRequired()
@@ -136,6 +139,8 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                         t.HasCheckConstraint("CK_Appointments_Duration", "\"Duration_MinMinutes\" >= 1 AND \"Duration_MinMinutes\" <= \"Duration_DefaultMinutes\" AND \"Duration_DefaultMinutes\" <= \"Duration_MaxMinutes\"");
 
                         t.HasCheckConstraint("CK_Appointments_Modality", "\"Modality\" IN ('InPerson', 'Online')");
+
+                        t.HasCheckConstraint("CK_Appointments_Period", "\"StartsAt\" < \"EndsAt\"");
 
                         t.HasCheckConstraint("CK_Appointments_Pricing", "\"Pricing_Price\" BETWEEN 0 AND 99999999.99 AND \"Pricing_MaxDiscountPercentage\" BETWEEN 0 AND 100");
 

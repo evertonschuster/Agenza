@@ -17,6 +17,7 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
                 table.HasCheckConstraint("CK_Appointments_Modality", $"\"Modality\" IN ({modalities})");
                 table.HasCheckConstraint("CK_Appointments_Duration", "\"Duration_MinMinutes\" >= 1 AND \"Duration_MinMinutes\" <= \"Duration_DefaultMinutes\" AND \"Duration_DefaultMinutes\" <= \"Duration_MaxMinutes\"");
                 table.HasCheckConstraint("CK_Appointments_Buffer", "\"Buffer_BeforeMinutes\" >= 0 AND \"Buffer_AfterMinutes\" >= 0");
+                table.HasCheckConstraint("CK_Appointments_Period", "\"StartsAt\" < \"EndsAt\"");
                 table.HasCheckConstraint("CK_Appointments_Pricing", FormattableString.Invariant($"\"Pricing_Price\" BETWEEN 0 AND {Pricing.MaxPrice} AND \"Pricing_MaxDiscountPercentage\" BETWEEN 0 AND {Pricing.MaxDiscountLimit}"));
             });
         builder.HasKey(a => a.Id);
@@ -26,6 +27,7 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
         builder.Property(a => a.ClientId).IsRequired();
         builder.Property(a => a.ServiceId).IsRequired();
         builder.Property(a => a.StartsAt).IsRequired();
+        builder.Property(a => a.EndsAt).IsRequired();
         builder.Property(a => a.Status).IsRequired().HasConversion<string>().HasMaxLength(16);
         builder.Property(a => a.Modality).IsRequired().HasConversion<string>().HasMaxLength(16);
 
