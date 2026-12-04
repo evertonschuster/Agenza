@@ -78,7 +78,7 @@ public class CreateAppointmentCommandHandlerTests
     [Fact]
     public async Task Handle_ComOutroAgendamentoNoMesmoHorario_NaoBloqueiaAMarcacao()
     {
-        _appointments.ListOverlappingAsync(Arg.Any<BlockedWindow>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
+        _appointments.ListOverlappingAsync(Arg.Any<DateTimeOffset>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
             .Returns([AppointmentTestData.NewAppointment(startsAt: AppointmentTestData.Tomorrow)]);
 
         var result = await Handler().Handle(Command(), CancellationToken.None);

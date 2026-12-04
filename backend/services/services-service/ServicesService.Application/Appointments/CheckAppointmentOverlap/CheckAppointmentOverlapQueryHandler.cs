@@ -19,8 +19,8 @@ public sealed class CheckAppointmentOverlapQueryHandler(
             return Result.Failure<IReadOnlyList<AppointmentOverlapResponse>>(AppointmentErrors.ServiceNotFound);
         }
 
-        var window = BlockedWindow.Of(query.StartsAt, service.ScheduleBuffer.BeforeMinutes, service.Duration.DefaultMinutes, service.ScheduleBuffer.AfterMinutes);
-        var overlapping = await appointmentRepository.ListOverlappingAsync(window, MaxResults, cancellationToken);
+        var endsAt = query.StartsAt.AddMinutes(service.Duration.DefaultMinutes);
+        var overlapping = await appointmentRepository.ListOverlappingAsync(query.StartsAt, endsAt, MaxResults, cancellationToken);
         var responses = await ToResponsesAsync(overlapping, cancellationToken);
 
         return Result.Success(responses);
