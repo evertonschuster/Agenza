@@ -13,7 +13,7 @@ public static class StatusFilterExtensions
         };
     }
 
-    public static Status? ToStatus(this StatusFilter? filter, StatusFilter defaultFilter)
+    public static Status? ToStatus(this StatusFilter? filter, StatusFilter defaultFilter = StatusFilter.Active)
     {
         return (filter ?? defaultFilter).ToStatus();
     }

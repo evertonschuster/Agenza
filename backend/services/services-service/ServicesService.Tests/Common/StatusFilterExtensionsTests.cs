@@ -5,6 +5,16 @@ namespace ServicesService.Tests.Common;
 public class StatusFilterExtensionsTests
 {
     [Theory]
+    [InlineData(null, Status.Active)]
+    [InlineData(StatusFilter.Active, Status.Active)]
+    [InlineData(StatusFilter.Inactive, Status.Inactive)]
+    [InlineData(StatusFilter.All, null)]
+    public void ToStatus_SemPadraoExplicito_UsaAtivoSomenteQuandoFiltroEstaNulo(StatusFilter? filter, Status? expected)
+    {
+        filter.ToStatus().Should().Be(expected);
+    }
+
+    [Theory]
     [InlineData(StatusFilter.Active, Status.Active)]
     [InlineData(StatusFilter.Inactive, Status.Inactive)]
     [InlineData(StatusFilter.All, null)]

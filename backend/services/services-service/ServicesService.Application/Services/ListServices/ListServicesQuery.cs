@@ -21,7 +21,7 @@ public sealed record ListServicesQuery(
         var exactCode = int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var code) && code > 0
             ? code
             : (int?)null;
-        var status = Status.ToStatus(defaultFilter: StatusFilter.Active);
+        var status = Status.ToStatus();
 
         return new ServiceListFilter(Page, PageSize, text, CategoryId, TagId, exactCode, status);
     }
