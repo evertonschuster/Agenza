@@ -17,7 +17,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204211517_AddAppointments";
+    public override string LastMigrationId => "20261204212758_AddAppointments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -126,8 +126,6 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TenantId");
 
                 b.HasIndex("TenantId", "ServiceId");
-
-                b.HasIndex("TenantId", "StartsAt");
 
                 b.HasIndex("TenantId", "ClientId", "StartsAt");
 

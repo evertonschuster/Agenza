@@ -13,8 +13,8 @@ using ServicesService.Infrastructure.Persistence;
 namespace ServicesService.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(ServicesDataContext))]
-[Migration("20261204211517_AddAppointments")]
-partial class _20261204211517_AddAppointments
+[Migration("20261204212758_AddAppointments")]
+partial class _20261204212758_AddAppointments
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -124,8 +124,6 @@ partial class _20261204211517_AddAppointments
                 b.HasIndex("TenantId");
 
                 b.HasIndex("TenantId", "ServiceId");
-
-                b.HasIndex("TenantId", "StartsAt");
 
                 b.HasIndex("TenantId", "ClientId", "StartsAt");
 

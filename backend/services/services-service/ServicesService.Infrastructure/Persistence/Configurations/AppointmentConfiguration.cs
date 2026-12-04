@@ -41,7 +41,6 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
             .HasPrincipalKey(s => new { s.TenantId, s.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(a => new { a.TenantId, a.StartsAt });
         builder.HasIndex(a => new { a.TenantId, a.ClientId, a.StartsAt });
         builder.HasIndex(a => new { a.TenantId, a.ServiceId });
     }

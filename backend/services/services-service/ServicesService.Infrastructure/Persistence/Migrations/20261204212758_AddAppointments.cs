@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace ServicesService.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261204211517_AddAppointments : Migration
+public partial class _20261204212758_AddAppointments : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -86,12 +86,6 @@ public partial class _20261204211517_AddAppointments : Migration
             schema: "services",
             table: "Appointments",
             columns: new[] { "TenantId", "ServiceId" });
-
-        migrationBuilder.CreateIndex(
-            name: "IX_Appointments_TenantId_StartsAt",
-            schema: "services",
-            table: "Appointments",
-            columns: new[] { "TenantId", "StartsAt" });
     }
 
     /// <inheritdoc />
