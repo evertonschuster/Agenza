@@ -126,10 +126,7 @@ public class AppointmentTests
     [Theory]
     [InlineData(true, false, AppointmentModality.InPerson)]
     [InlineData(false, true, AppointmentModality.Online)]
-    public void ResolveModality_ComServicoDeUmaModalidadeEMesmaEscolha_Aceita(
-        bool inPerson,
-        bool online,
-        AppointmentModality requested)
+    public void ResolveModality_ComServicoDeUmaModalidadeEMesmaEscolha_Aceita(bool inPerson, bool online, AppointmentModality requested)
     {
         var result = Appointment.ResolveModality(inPerson, online, requested);
 
@@ -139,10 +136,7 @@ public class AppointmentTests
     [Theory]
     [InlineData(true, false, AppointmentModality.Online)]
     [InlineData(false, true, AppointmentModality.InPerson)]
-    public void ResolveModality_ComEscolhaQueOServicoNaoAtende_Recusa(
-        bool inPerson,
-        bool online,
-        AppointmentModality requested)
+    public void ResolveModality_ComEscolhaQueOServicoNaoAtende_Recusa(bool inPerson, bool online, AppointmentModality requested)
     {
         var result = Appointment.ResolveModality(inPerson, online, requested);
 
@@ -177,14 +171,7 @@ public class AppointmentTests
             .ToAppointmentData(service, AppointmentModality.InPerson);
         var appointment = Appointment.Create(data, AppointmentTestData.Now).Value;
 
-        var edited = new ServiceData(
-            "Limpeza de pele premium",
-            null,
-            ServiceDuration.Create(60, 90, 120).Value,
-            ScheduleBuffer.Create(20, 15).Value,
-            Pricing.Create(300.00m, 5m).Value,
-            null,
-            ServiceModality.Create(true, true).Value);
+        var edited = new ServiceData("Limpeza de pele premium", null, ServiceDuration.Create(60, 90, 120).Value, ScheduleBuffer.Create(20, 15).Value, Pricing.Create(300.00m, 5m).Value, null, ServiceModality.Create(true, true).Value);
         service.Update(edited).IsSuccess.Should().BeTrue();
 
         appointment.Duration.DefaultMinutes.Should().Be(45);

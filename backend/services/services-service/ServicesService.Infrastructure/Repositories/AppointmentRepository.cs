@@ -24,9 +24,7 @@ public class AppointmentRepository : RepositoryBase<Appointment>, IAppointmentRe
     {
         var now = _timeProvider.GetUtcNow();
 
-        return AnyAsync(
-            appointment => appointment.ClientId == clientId && appointment.StartsAt > now,
-            cancellationToken);
+        return AnyAsync(appointment => appointment.ClientId == clientId && appointment.StartsAt > now, cancellationToken);
     }
 
     public Task<bool> HasAppointmentsAsync(Guid clientId, CancellationToken cancellationToken)

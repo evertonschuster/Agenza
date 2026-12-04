@@ -21,36 +21,23 @@ public sealed class CreateAppointmentCommandHandler(
         var service = await serviceRepository.GetByIdAsync(command.ServiceId, cancellationToken);
         if (service is null)
         {
-            return Result.Failure<AppointmentResponse>(
-                Error.NotFound("Service.NotFound", "O serviço não foi encontrado."));
+            return Result.Failure<AppointmentResponse>(Error.NotFound("Service.NotFound", "O serviço não foi encontrado."));
         }
 
         if (client.Status == Status.Inactive)
         {
-            return Result.Failure<AppointmentResponse>(Error.Conflict(
-                "Appointment.ClientInactive",
-                "A pessoa está inativa e não pode receber agendamentos.",
-                field: "ClientId"));
+            return Result.Failure<AppointmentResponse>(Error.Conflict("Appointment.ClientInactive", "A pessoa está inativa e não pode receber agendamentos.", field: "ClientId"));
         }
 
         if (service.Status == Status.Inactive)
         {
-            return Result.Failure<AppointmentResponse>(Error.Conflict(
-                "Appointment.ServiceInactive",
-                "O serviço está indisponível para agendamento.",
-                field: "ServiceId"));
+            return Result.Failure<AppointmentResponse>(Error.Conflict("Appointment.ServiceInactive", "O serviço está indisponível para agendamento.", field: "ServiceId"));
         }
 
-        var modalityResult = Appointment.ResolveModality(
-            service.Modality.AttendsInPerson,
-            service.Modality.AttendsOnline,
-            command.Modality);
+        var modalityResult = Appointment.ResolveModality(service.Modality.AttendsInPerson, service.Modality.AttendsOnline, command.Modality);
         if (modalityResult.IsFailure)
         {
-            return Result.Failure<AppointmentResponse>(Error.Conflict(
-                modalityResult.Error.Code,
-                modalityResult.Error.Message,
-                field: "Modality"));
+            return Result.Failure<AppointmentResponse>(Error.Conflict(modalityResult.Error.Code, modalityResult.Error.Message, field: "Modality"));
         }
 
         var data = command.ToAppointmentData(service, modalityResult.Value);
@@ -66,9 +53,7 @@ public sealed class CreateAppointmentCommandHandler(
         var saveResult = await unitOfWork.SaveChangesAsync(cancellationToken);
         if (saveResult.IsFailure)
         {
-            return Result.Failure<AppointmentResponse>(Error.Conflict(
-                "Appointment.SaveFailed",
-                "Não foi possível salvar o agendamento. Tente novamente."));
+            return Result.Failure<AppointmentResponse>(Error.Conflict("Appointment.SaveFailed", "Não foi possível salvar o agendamento. Tente novamente."));
         }
 
         return AppointmentResponse.FromAppointment(appointment, client, service);

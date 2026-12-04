@@ -72,9 +72,7 @@ public class CreateAppointmentCommandHandlerTests
     [Fact]
     public async Task Handle_ComHorarioQueJaPassou_PermiteMarcar()
     {
-        var result = await Handler().Handle(
-            Command(startsAt: AppointmentTestData.Now.AddDays(-3)),
-            CancellationToken.None);
+        var result = await Handler().Handle(Command(startsAt: AppointmentTestData.Now.AddDays(-3)), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
@@ -83,11 +81,7 @@ public class CreateAppointmentCommandHandlerTests
     [Fact]
     public async Task Handle_ComOutroAgendamentoNoMesmoHorario_NaoBloqueiaAMarcacao()
     {
-        _appointments.ListOverlappingAsync(
-                Arg.Any<DateTimeOffset>(),
-                Arg.Any<DateTimeOffset>(),
-                Arg.Any<int>(),
-                Arg.Any<CancellationToken>())
+        _appointments.ListOverlappingAsync(Arg.Any<DateTimeOffset>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
             .Returns([AppointmentTestData.NewAppointment(startsAt: AppointmentTestData.Tomorrow)]);
 
         var result = await Handler().Handle(Command(), CancellationToken.None);
@@ -110,9 +104,7 @@ public class CreateAppointmentCommandHandlerTests
         var online = AppointmentTestData.NewService(attendsInPerson: false, attendsOnline: true);
         _services.GetByIdAsync(online.Id, Arg.Any<CancellationToken>()).Returns(online);
 
-        var result = await Handler().Handle(
-            new CreateAppointmentCommand(_client.Id, online.Id, AppointmentTestData.Tomorrow),
-            CancellationToken.None);
+        var result = await Handler().Handle(new CreateAppointmentCommand(_client.Id, online.Id, AppointmentTestData.Tomorrow), CancellationToken.None);
 
         result.Value.Modality.Should().Be(AppointmentModality.Online);
     }
@@ -123,9 +115,7 @@ public class CreateAppointmentCommandHandlerTests
         var both = AppointmentTestData.NewService(attendsInPerson: true, attendsOnline: true);
         _services.GetByIdAsync(both.Id, Arg.Any<CancellationToken>()).Returns(both);
 
-        var result = await Handler().Handle(
-            new CreateAppointmentCommand(_client.Id, both.Id, AppointmentTestData.Tomorrow),
-            CancellationToken.None);
+        var result = await Handler().Handle(new CreateAppointmentCommand(_client.Id, both.Id, AppointmentTestData.Tomorrow), CancellationToken.None);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Type.Should().Be(ErrorType.Conflict);
@@ -141,9 +131,7 @@ public class CreateAppointmentCommandHandlerTests
         var both = AppointmentTestData.NewService(attendsInPerson: true, attendsOnline: true);
         _services.GetByIdAsync(both.Id, Arg.Any<CancellationToken>()).Returns(both);
 
-        var result = await Handler().Handle(
-            new CreateAppointmentCommand(_client.Id, both.Id, AppointmentTestData.Tomorrow, AppointmentModality.Online),
-            CancellationToken.None);
+        var result = await Handler().Handle(new CreateAppointmentCommand(_client.Id, both.Id, AppointmentTestData.Tomorrow, AppointmentModality.Online), CancellationToken.None);
 
         result.Value.Modality.Should().Be(AppointmentModality.Online);
     }
@@ -192,9 +180,7 @@ public class CreateAppointmentCommandHandlerTests
     [Fact]
     public async Task Handle_ComClienteDesconhecido_RetornaNaoEncontrado()
     {
-        var result = await Handler().Handle(
-            new CreateAppointmentCommand(Guid.NewGuid(), _service.Id, AppointmentTestData.Tomorrow),
-            CancellationToken.None);
+        var result = await Handler().Handle(new CreateAppointmentCommand(Guid.NewGuid(), _service.Id, AppointmentTestData.Tomorrow), CancellationToken.None);
 
         result.Error.Type.Should().Be(ErrorType.NotFound);
         result.Error.Code.Should().Be("Client.NotFound");
@@ -204,9 +190,7 @@ public class CreateAppointmentCommandHandlerTests
     [Fact]
     public async Task Handle_ComServicoDesconhecido_RetornaNaoEncontrado()
     {
-        var result = await Handler().Handle(
-            new CreateAppointmentCommand(_client.Id, Guid.NewGuid(), AppointmentTestData.Tomorrow),
-            CancellationToken.None);
+        var result = await Handler().Handle(new CreateAppointmentCommand(_client.Id, Guid.NewGuid(), AppointmentTestData.Tomorrow), CancellationToken.None);
 
         result.Error.Type.Should().Be(ErrorType.NotFound);
         result.Error.Code.Should().Be("Service.NotFound");
@@ -216,9 +200,7 @@ public class CreateAppointmentCommandHandlerTests
     [Fact]
     public async Task Handle_ComHorarioAMaisDeCincoAnos_RecusaENaoGrava()
     {
-        var result = await Handler().Handle(
-            Command(startsAt: AppointmentTestData.Now.AddYears(6)),
-            CancellationToken.None);
+        var result = await Handler().Handle(Command(startsAt: AppointmentTestData.Now.AddYears(6)), CancellationToken.None);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Type.Should().Be(ErrorType.Validation);

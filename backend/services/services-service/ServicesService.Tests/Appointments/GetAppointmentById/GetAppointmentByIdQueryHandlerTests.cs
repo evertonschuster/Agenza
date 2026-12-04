@@ -66,9 +66,7 @@ public class GetAppointmentByIdQueryHandlerTests
     [Fact]
     public async Task Validate_SemId_Recusa()
     {
-        var result = await new GetAppointmentByIdQueryValidator().ValidateAsync(
-            new GetAppointmentByIdQuery(Guid.Empty),
-            TestContext.Current.CancellationToken);
+        var result = await new GetAppointmentByIdQueryValidator().ValidateAsync(new GetAppointmentByIdQuery(Guid.Empty), TestContext.Current.CancellationToken);
 
         result.Errors.Should().ContainSingle(error => error.ErrorCode == "Appointment.IdRequired");
     }

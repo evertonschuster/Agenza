@@ -4,21 +4,13 @@ public class Appointment : TenantOwnedEntity
 {
     public const int MaxDistanceYears = 5;
 
-    public static readonly DomainError StartsAtOutOfRange = new(
-        "Appointment.StartsAtOutOfRange",
-        $"O horário do agendamento deve estar a até {MaxDistanceYears} anos do passado ou do futuro.");
+    public static readonly DomainError StartsAtOutOfRange = new("Appointment.StartsAtOutOfRange", $"O horário do agendamento deve estar a até {MaxDistanceYears} anos do passado ou do futuro.");
 
-    public static readonly DomainError ModalityInvalid = new(
-        "Appointment.ModalityInvalid",
-        "A modalidade do agendamento deve ser presencial ou online.");
+    public static readonly DomainError ModalityInvalid = new("Appointment.ModalityInvalid", "A modalidade do agendamento deve ser presencial ou online.");
 
-    public static readonly DomainError ModalityRequired = new(
-        "Appointment.ModalityRequired",
-        "Escolha entre presencial e online para este serviço.");
+    public static readonly DomainError ModalityRequired = new("Appointment.ModalityRequired", "Escolha entre presencial e online para este serviço.");
 
-    public static readonly DomainError ModalityNotOffered = new(
-        "Appointment.ModalityNotOffered",
-        "O serviço não é atendido na modalidade escolhida.");
+    public static readonly DomainError ModalityNotOffered = new("Appointment.ModalityNotOffered", "O serviço não é atendido na modalidade escolhida.");
 
     public Guid ClientId { get; private set; }
     public Guid ServiceId { get; private set; }

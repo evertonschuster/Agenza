@@ -14,11 +14,7 @@ public class CheckAppointmentOverlapQueryHandlerTests
     public CheckAppointmentOverlapQueryHandlerTests()
     {
         _services.GetByIdAsync(_service.Id, Arg.Any<CancellationToken>()).Returns(_service);
-        _appointments.ListOverlappingAsync(
-                Arg.Any<DateTimeOffset>(),
-                Arg.Any<DateTimeOffset>(),
-                Arg.Any<int>(),
-                Arg.Any<CancellationToken>())
+        _appointments.ListOverlappingAsync(Arg.Any<DateTimeOffset>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
             .Returns([]);
         _clients.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>()).Returns([]);
         _services.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>()).Returns([]);
@@ -42,11 +38,7 @@ public class CheckAppointmentOverlapQueryHandlerTests
     {
         await Handler().Handle(Query(), CancellationToken.None);
 
-        await _appointments.Received(1).ListOverlappingAsync(
-            AppointmentTestData.Tomorrow.AddMinutes(-10),
-            AppointmentTestData.Tomorrow.AddMinutes(45 + 5),
-            CheckAppointmentOverlapQueryHandler.MaxResults,
-            Arg.Any<CancellationToken>());
+        await _appointments.Received(1).ListOverlappingAsync(AppointmentTestData.Tomorrow.AddMinutes(-10), AppointmentTestData.Tomorrow.AddMinutes(45 + 5), CheckAppointmentOverlapQueryHandler.MaxResults, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -54,15 +46,8 @@ public class CheckAppointmentOverlapQueryHandlerTests
     {
         var client = AppointmentTestData.NewClient();
         var other = AppointmentTestData.NewService();
-        var existing = AppointmentTestData.NewAppointment(
-            clientId: client.Id,
-            serviceId: other.Id,
-            startsAt: AppointmentTestData.Tomorrow.AddMinutes(20));
-        _appointments.ListOverlappingAsync(
-                Arg.Any<DateTimeOffset>(),
-                Arg.Any<DateTimeOffset>(),
-                Arg.Any<int>(),
-                Arg.Any<CancellationToken>())
+        var existing = AppointmentTestData.NewAppointment(clientId: client.Id, serviceId: other.Id, startsAt: AppointmentTestData.Tomorrow.AddMinutes(20));
+        _appointments.ListOverlappingAsync(Arg.Any<DateTimeOffset>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
             .Returns([existing]);
         _clients.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>()).Returns([client]);
         _services.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>()).Returns([other]);
@@ -83,11 +68,7 @@ public class CheckAppointmentOverlapQueryHandlerTests
     {
         var first = AppointmentTestData.NewAppointment(startsAt: AppointmentTestData.Tomorrow);
         var second = AppointmentTestData.NewAppointment(startsAt: AppointmentTestData.Tomorrow.AddMinutes(10));
-        _appointments.ListOverlappingAsync(
-                Arg.Any<DateTimeOffset>(),
-                Arg.Any<DateTimeOffset>(),
-                Arg.Any<int>(),
-                Arg.Any<CancellationToken>())
+        _appointments.ListOverlappingAsync(Arg.Any<DateTimeOffset>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
             .Returns([first, second]);
 
         await Handler().Handle(Query(), CancellationToken.None);
@@ -99,9 +80,7 @@ public class CheckAppointmentOverlapQueryHandlerTests
     [Fact]
     public async Task Handle_ComServicoDesconhecido_RetornaNaoEncontrado()
     {
-        var result = await Handler().Handle(
-            new CheckAppointmentOverlapQuery(Guid.NewGuid(), AppointmentTestData.Tomorrow),
-            CancellationToken.None);
+        var result = await Handler().Handle(new CheckAppointmentOverlapQuery(Guid.NewGuid(), AppointmentTestData.Tomorrow), CancellationToken.None);
 
         result.Error.Type.Should().Be(ErrorType.NotFound);
         result.Error.Code.Should().Be("Service.NotFound");

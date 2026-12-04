@@ -15,18 +15,10 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
             {
                 table.HasCheckConstraint("CK_Appointments_Status", $"\"Status\" IN ({statuses})");
                 table.HasCheckConstraint("CK_Appointments_Modality", $"\"Modality\" IN ({modalities})");
-                table.HasCheckConstraint(
-                    "CK_Appointments_Duration",
-                    "\"Duration_MinMinutes\" >= 1 AND \"Duration_MinMinutes\" <= \"Duration_DefaultMinutes\" AND \"Duration_DefaultMinutes\" <= \"Duration_MaxMinutes\"");
-                table.HasCheckConstraint(
-                    "CK_Appointments_Buffer",
-                    "\"Buffer_BeforeMinutes\" >= 0 AND \"Buffer_AfterMinutes\" >= 0");
-                table.HasCheckConstraint(
-                    "CK_Appointments_Pricing",
-                    FormattableString.Invariant($"\"Pricing_Price\" BETWEEN 0 AND {Pricing.MaxPrice} AND \"Pricing_MaxDiscountPercentage\" BETWEEN 0 AND {Pricing.MaxDiscountLimit}"));
-                table.HasCheckConstraint(
-                    "CK_Appointments_BlockedWindow",
-                    "\"BlockedFrom\" <= \"StartsAt\" AND \"StartsAt\" < \"BlockedUntil\"");
+                table.HasCheckConstraint("CK_Appointments_Duration", "\"Duration_MinMinutes\" >= 1 AND \"Duration_MinMinutes\" <= \"Duration_DefaultMinutes\" AND \"Duration_DefaultMinutes\" <= \"Duration_MaxMinutes\"");
+                table.HasCheckConstraint("CK_Appointments_Buffer", "\"Buffer_BeforeMinutes\" >= 0 AND \"Buffer_AfterMinutes\" >= 0");
+                table.HasCheckConstraint("CK_Appointments_Pricing", FormattableString.Invariant($"\"Pricing_Price\" BETWEEN 0 AND {Pricing.MaxPrice} AND \"Pricing_MaxDiscountPercentage\" BETWEEN 0 AND {Pricing.MaxDiscountLimit}"));
+                table.HasCheckConstraint("CK_Appointments_BlockedWindow", "\"BlockedFrom\" <= \"StartsAt\" AND \"StartsAt\" < \"BlockedUntil\"");
             });
         builder.HasKey(a => a.Id);
         builder.HasAlternateKey(a => new { a.TenantId, a.Id });
