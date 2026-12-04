@@ -20,6 +20,13 @@ public class ClientRepository : RepositoryBase<Client>, IClientRepository
         return WithContacts(Set).FirstOrDefaultAsync(client => client.Id == clientId, cancellationToken);
     }
 
+    public async Task<IReadOnlyList<Client>> GetByIdsAsync(IReadOnlyCollection<Guid> clientIds, CancellationToken cancellationToken)
+    {
+        return await WithContacts(Set)
+            .Where(client => clientIds.Contains(client.Id))
+            .ToListAsync(cancellationToken);
+    }
+
     public Task<PagedResult<Client>> ListAsync(ClientListFilter filter, CancellationToken cancellationToken)
     {
         return ListPagedAsync(filter, query => FilterAndOrder(WithContacts(query), filter), cancellationToken);

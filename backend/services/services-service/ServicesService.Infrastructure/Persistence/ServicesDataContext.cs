@@ -22,6 +22,7 @@ public class ServicesDataContext : DbContext
     public DbSet<Service> Services => Set<Service>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Client> Clients => Set<Client>();
+    public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<TenantSequence> TenantSequences => Set<TenantSequence>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)

@@ -17,7 +17,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129160337_AddServiceClinicFieldsAndTagIds";
+    public override string LastMigrationId => "20261204115004_AddAppointments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -29,7 +29,131 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-        modelBuilder.Entity("ServicesService.Domain.Entities.Category", b =>
+        modelBuilder.Entity("ServicesService.Domain.Appointments.Appointment", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("BlockedFrom")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset>("BlockedUntil")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("ClientId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Modality")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<Guid>("ServiceId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("StartsAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid");
+
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Buffer", "ServicesService.Domain.Appointments.Appointment.Buffer#BookedBuffer", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<int>("AfterMinutes")
+                            .HasColumnType("integer");
+
+                        b1.Property<int>("BeforeMinutes")
+                            .HasColumnType("integer");
+                    });
+
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Duration", "ServicesService.Domain.Appointments.Appointment.Duration#BookedDuration", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<int>("DefaultMinutes")
+                            .HasColumnType("integer");
+
+                        b1.Property<int>("MaxMinutes")
+                            .HasColumnType("integer");
+
+                        b1.Property<int>("MinMinutes")
+                            .HasColumnType("integer");
+                    });
+
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Pricing", "ServicesService.Domain.Appointments.Appointment.Pricing#Pricing", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<decimal>("MaxDiscountPercentage")
+                            .HasPrecision(5, 2)
+                            .HasColumnType("numeric(5,2)");
+
+                        b1.Property<decimal>("Price")
+                            .HasPrecision(10, 2)
+                            .HasColumnType("numeric(10,2)");
+                    });
+
+                b.HasKey("Id");
+
+                b.HasAlternateKey("TenantId", "Id");
+
+                b.HasIndex("DeletedAt");
+
+                b.HasIndex("TenantId");
+
+                b.HasIndex("TenantId", "ServiceId");
+
+                b.HasIndex("TenantId", "BlockedFrom", "BlockedUntil");
+
+                b.HasIndex("TenantId", "ClientId", "StartsAt");
+
+                b.ToTable("Appointments", "services", t =>
+                    {
+                        t.HasCheckConstraint("CK_Appointments_BlockedWindow", "\"BlockedFrom\" <= \"StartsAt\" AND \"StartsAt\" < \"BlockedUntil\"");
+
+                        t.HasCheckConstraint("CK_Appointments_Buffer", "\"Buffer_BeforeMinutes\" >= 0 AND \"Buffer_AfterMinutes\" >= 0");
+
+                        t.HasCheckConstraint("CK_Appointments_Duration", "\"Duration_MinMinutes\" >= 1 AND \"Duration_MinMinutes\" <= \"Duration_DefaultMinutes\" AND \"Duration_DefaultMinutes\" <= \"Duration_MaxMinutes\"");
+
+                        t.HasCheckConstraint("CK_Appointments_Modality", "\"Modality\" IN ('InPerson', 'Online')");
+
+                        t.HasCheckConstraint("CK_Appointments_Pricing", "\"Pricing_Price\" BETWEEN 0 AND 99999999.99 AND \"Pricing_MaxDiscountPercentage\" BETWEEN 0 AND 100");
+
+                        t.HasCheckConstraint("CK_Appointments_Status", "\"Status\" IN ('Scheduled')");
+                    });
+            });
+
+        modelBuilder.Entity("ServicesService.Domain.Categories.Category", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -79,7 +203,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                 b.ToTable("Categories", "services");
             });
 
-        modelBuilder.Entity("ServicesService.Domain.Entities.Client", b =>
+        modelBuilder.Entity("ServicesService.Domain.Clients.Client", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -170,7 +294,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                     });
             });
 
-        modelBuilder.Entity("ServicesService.Domain.Entities.ClientGuardian", b =>
+        modelBuilder.Entity("ServicesService.Domain.Clients.ClientGuardian", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -228,7 +352,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                 b.ToTable("ClientGuardians", "services");
             });
 
-        modelBuilder.Entity("ServicesService.Domain.Entities.ClientReferenceContact", b =>
+        modelBuilder.Entity("ServicesService.Domain.Clients.ClientReferenceContact", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -288,7 +412,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                     });
             });
 
-        modelBuilder.Entity("ServicesService.Domain.Entities.ClientTag", b =>
+        modelBuilder.Entity("ServicesService.Domain.Clients.ClientTag", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -335,7 +459,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                 b.ToTable("ClientTags", "services");
             });
 
-        modelBuilder.Entity("ServicesService.Domain.Entities.Service", b =>
+        modelBuilder.Entity("ServicesService.Domain.Services.Service", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -400,7 +524,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                     .HasColumnType("xid")
                     .HasColumnName("xmin");
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "Duration", "ServicesService.Domain.Entities.Service.Duration#ServiceDuration", b1 =>
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Duration", "ServicesService.Domain.Services.Service.Duration#ServiceDuration", b1 =>
                     {
                         b1.IsRequired();
 
@@ -414,7 +538,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                             .HasColumnType("integer");
                     });
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "Modality", "ServicesService.Domain.Entities.Service.Modality#ServiceModality", b1 =>
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Modality", "ServicesService.Domain.Services.Service.Modality#ServiceModality", b1 =>
                     {
                         b1.IsRequired();
 
@@ -425,7 +549,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                             .HasColumnType("boolean");
                     });
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "PatientGuidance", "ServicesService.Domain.Entities.Service.PatientGuidance#PatientGuidance", b1 =>
+                b.ComplexProperty(typeof(Dictionary<string, object>), "PatientGuidance", "ServicesService.Domain.Services.Service.PatientGuidance#PatientGuidance", b1 =>
                     {
                         b1.IsRequired();
 
@@ -438,7 +562,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                             .HasColumnType("character varying(1000)");
                     });
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "Pricing", "ServicesService.Domain.Entities.Service.Pricing#Pricing", b1 =>
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Pricing", "ServicesService.Domain.Services.Service.Pricing#Pricing", b1 =>
                     {
                         b1.IsRequired();
 
@@ -451,7 +575,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                             .HasColumnType("numeric(10,2)");
                     });
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "ScheduleBuffer", "ServicesService.Domain.Entities.Service.ScheduleBuffer#ScheduleBuffer", b1 =>
+                b.ComplexProperty(typeof(Dictionary<string, object>), "ScheduleBuffer", "ServicesService.Domain.Services.Service.ScheduleBuffer#ScheduleBuffer", b1 =>
                     {
                         b1.IsRequired();
 
@@ -463,8 +587,6 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                     });
 
                 b.HasKey("Id");
-
-                b.HasAlternateKey("TenantId", "Id");
 
                 b.HasIndex("DeletedAt");
 
@@ -494,7 +616,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                     });
             });
 
-        modelBuilder.Entity("ServicesService.Domain.Entities.Tag", b =>
+        modelBuilder.Entity("ServicesService.Domain.Tags.Tag", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -570,9 +692,26 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                 b.ToTable("TenantSequences", "services");
             });
 
-        modelBuilder.Entity("ServicesService.Domain.Entities.ClientGuardian", b =>
+        modelBuilder.Entity("ServicesService.Domain.Appointments.Appointment", b =>
             {
-                b.HasOne("ServicesService.Domain.Entities.Client", null)
+                b.HasOne("ServicesService.Domain.Clients.Client", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId", "ClientId")
+                    .HasPrincipalKey("TenantId", "Id")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("ServicesService.Domain.Services.Service", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId", "ServiceId")
+                    .HasPrincipalKey("TenantId", "Id")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("ServicesService.Domain.Clients.ClientGuardian", b =>
+            {
+                b.HasOne("ServicesService.Domain.Clients.Client", null)
                     .WithMany("Guardians")
                     .HasForeignKey("TenantId", "ClientId")
                     .HasPrincipalKey("TenantId", "Id")
@@ -580,9 +719,9 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
-        modelBuilder.Entity("ServicesService.Domain.Entities.ClientReferenceContact", b =>
+        modelBuilder.Entity("ServicesService.Domain.Clients.ClientReferenceContact", b =>
             {
-                b.HasOne("ServicesService.Domain.Entities.Client", null)
+                b.HasOne("ServicesService.Domain.Clients.Client", null)
                     .WithMany("ReferenceContacts")
                     .HasForeignKey("TenantId", "ClientId")
                     .HasPrincipalKey("TenantId", "Id")
@@ -590,16 +729,16 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
-        modelBuilder.Entity("ServicesService.Domain.Entities.ClientTag", b =>
+        modelBuilder.Entity("ServicesService.Domain.Clients.ClientTag", b =>
             {
-                b.HasOne("ServicesService.Domain.Entities.Client", null)
+                b.HasOne("ServicesService.Domain.Clients.Client", null)
                     .WithMany("Tags")
                     .HasForeignKey("TenantId", "ClientId")
                     .HasPrincipalKey("TenantId", "Id")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("ServicesService.Domain.Entities.Tag", null)
+                b.HasOne("ServicesService.Domain.Tags.Tag", null)
                     .WithMany()
                     .HasForeignKey("TenantId", "TagId")
                     .HasPrincipalKey("TenantId", "Id")
@@ -607,16 +746,16 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
-        modelBuilder.Entity("ServicesService.Domain.Entities.Service", b =>
+        modelBuilder.Entity("ServicesService.Domain.Services.Service", b =>
             {
-                b.HasOne("ServicesService.Domain.Entities.Category", null)
+                b.HasOne("ServicesService.Domain.Categories.Category", null)
                     .WithMany()
                     .HasForeignKey("TenantId", "CategoryId")
                     .HasPrincipalKey("TenantId", "Id")
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
-        modelBuilder.Entity("ServicesService.Domain.Entities.Client", b =>
+        modelBuilder.Entity("ServicesService.Domain.Clients.Client", b =>
             {
                 b.Navigation("Guardians");
 

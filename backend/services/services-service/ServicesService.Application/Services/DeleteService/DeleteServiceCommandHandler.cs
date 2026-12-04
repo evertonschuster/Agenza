@@ -7,15 +7,18 @@ namespace ServicesService.Application.Services.DeleteService;
 public sealed class DeleteServiceCommandHandler : ICommandHandler<DeleteServiceCommand>
 {
     private readonly IServiceRepository _serviceRepository;
+    private readonly IAppointmentRepository _appointmentRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<DeleteServiceCommandHandler> _logger;
 
     public DeleteServiceCommandHandler(
         IServiceRepository serviceRepository,
+        IAppointmentRepository appointmentRepository,
         IUnitOfWork unitOfWork,
         ILogger<DeleteServiceCommandHandler> logger)
     {
         _serviceRepository = serviceRepository;
+        _appointmentRepository = appointmentRepository;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
@@ -27,6 +30,14 @@ public sealed class DeleteServiceCommandHandler : ICommandHandler<DeleteServiceC
         {
             return Result.Failure(
                 Error.NotFound("Service.NotFound", $"Serviço '{command.ServiceId}' não foi encontrado."));
+        }
+
+        var hasAppointments = await _appointmentRepository.HasAppointmentsForServiceAsync(service.Id, cancellationToken);
+        if (hasAppointments)
+        {
+            return Result.Failure(Error.Conflict(
+                "Service.HasAppointments",
+                "Não é possível excluir este serviço porque ele tem agendamentos registrados. Se ele não for mais oferecido, torne-o indisponível."));
         }
 
         _serviceRepository.Remove(service);

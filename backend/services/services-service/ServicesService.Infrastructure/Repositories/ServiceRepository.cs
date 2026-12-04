@@ -15,6 +15,13 @@ public class ServiceRepository : RepositoryBase<Service>, IServiceRepository
     {
     }
 
+    public async Task<IReadOnlyList<Service>> GetByIdsAsync(IReadOnlyCollection<Guid> serviceIds, CancellationToken cancellationToken)
+    {
+        return await Set
+            .Where(service => serviceIds.Contains(service.Id))
+            .ToListAsync(cancellationToken);
+    }
+
     public Task<PagedResult<Service>> ListAsync(ServiceListFilter filter, CancellationToken cancellationToken)
     {
         return ListPagedAsync(filter, query => FilterAndOrder(query, filter), cancellationToken);
