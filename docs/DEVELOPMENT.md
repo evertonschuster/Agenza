@@ -90,6 +90,7 @@ The script checks the remote base without fetching. If the local base is outdate
 `git fetch --prune origin` and repeat. Verification uses disposable local repositories:
 
 ```powershell
+pwsh -File .\scripts\tests\WorktreeCleanupRules.Tests.ps1
 pwsh -File .\scripts\tests\Remove-MergedWorktrees.Tests.ps1
 ```
 
