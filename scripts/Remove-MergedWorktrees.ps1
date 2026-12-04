@@ -1,5 +1,5 @@
 #Requires -Version 7.0
-[CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'High')]
+[CmdletBinding()]
 param(
     [string] $RepositoryPath = (Join-Path $PSScriptRoot '..'),
     [string] $Remote = 'origin',
@@ -8,19 +8,15 @@ param(
     [ValidateRange(0, 3650)] [int] $MergedAfterDays = 7,
     [ValidateRange(1, 3650)] [int] $PendingAfterDays = 7,
     [ValidateRange(1, 3650)] [int] $StaleAfterDays = 30,
-    [string[]] $WorktreePath = @(),
-    [string[]] $BranchName = @(),
     [string[]] $AllowedRoot = @(),
     [string[]] $ProtectedPath = @(),
-    [string[]] $ManagedRoot = @(),
-    [switch] $Apply,
-    [switch] $ConfirmInactive,
-    [switch] $AsJson
+    [string[]] $ManagedRoot = @()
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
+$script:pullCache = @{}
 
 function Invoke-CommandResult([string] $Command, [string[]] $Arguments) {
     if ($Command -eq 'git') { $Arguments = @('-c', 'core.longpaths=true') + $Arguments }
@@ -28,13 +24,8 @@ function Invoke-CommandResult([string] $Command, [string[]] $Arguments) {
     [pscustomobject]@{ Code = $LASTEXITCODE; Text = ($lines -join "`n") }
 }
 
-function Invoke-Git([string[]] $Arguments, [string] $At = $script:RepositoryPath, [string] $IndexFile) {
-    $previousIndex = $env:GIT_INDEX_FILE
-    try {
-        if ($IndexFile) { $env:GIT_INDEX_FILE = $IndexFile }
-        $result = Invoke-CommandResult git (@('--no-optional-locks', '-C', $At) + $Arguments)
-    }
-    finally { $env:GIT_INDEX_FILE = $previousIndex }
+function Invoke-Git([string[]] $Arguments, [string] $At = $script:RepositoryPath) {
+    $result = Invoke-CommandResult git (@('--no-optional-locks', '-C', $At) + $Arguments)
     if ($result.Code -ne 0) { throw "Falha no Git: $($Arguments[0]) (código $($result.Code))." }
     $result.Text
 }
@@ -86,12 +77,15 @@ function Get-Worktrees {
 
 function Get-GitHubPulls([string] $Head) {
     if (-not $script:GitHubRepository) { return @() }
+    if ($script:pullCache.ContainsKey($Head)) { return $script:pullCache[$Head] }
     $result = Invoke-CommandResult gh @('api', '--method', 'GET', '--paginate', '--slurp',
         "repos/$script:GitHubRepository/commits/$Head/pulls?per_page=100")
     if ($result.Code -ne 0) { throw 'GitHub indisponível; integração por PR não foi comprovada.' }
-    foreach ($page in ($result.Text | ConvertFrom-Json -NoEnumerate)) {
+    $pulls = @(foreach ($page in ($result.Text | ConvertFrom-Json -NoEnumerate)) {
         foreach ($pull in $page) { $pull }
-    }
+    })
+    $script:pullCache[$Head] = $pulls
+    $pulls
 }
 
 function Get-Integration([string] $Head, [string] $Branch) {
@@ -136,7 +130,7 @@ function Get-PendingState($Worktree) {
     [pscustomobject]@{ HasChanges = $pending; BranchAgeDays = $age; CanRemove = ($Worktree.Branch -and $age -ge $PendingAfterDays) }
 }
 
-function Get-WorktreeBlock($Worktree) {
+function Get-WorktreeBlock($Worktree, [switch] $Quick) {
     $path = $Worktree.Path
     foreach ($protected in $script:protectedCheckouts) {
         if (Test-SamePath $path $protected) { return 'checkout principal, atual ou do script' }
@@ -165,13 +159,13 @@ function Get-WorktreeBlock($Worktree) {
             return 'operação Git em andamento'
         }
     }
-    $visibleIndex = Invoke-Git @('diff', '--cached', '--ita-visible-in-index', '--name-only', '-z') $path
-    $committedIndex = Invoke-Git @('diff', '--cached', '--ita-invisible-in-index', '--name-only', '-z') $path
-    if ($visibleIndex -cne $committedIndex) { return 'índice com intenção de adicionar; revisar antes da limpeza' }
+    $indexEntries = (Invoke-Git @('ls-files', '-v', '-z') $path).Split([char]0)
+    if (@($indexEntries | Where-Object { $_ -cmatch '^[a-zS] ' }).Count) { return 'índice com arquivos ocultos; revisar antes da limpeza' }
     $pending = Get-PendingState $Worktree
     if ($pending.HasChanges -and -not $pending.CanRemove) {
         return 'alterações pendentes; exige branch sem alterações há pelo menos ' + $PendingAfterDays + ' dias'
     }
+    if ($Quick) { return $null }
     $submodules = Invoke-Git @('ls-files', '--stage') $path
     if ($submodules -match '(?m)^160000 ') { return 'contém submódulos' }
     $directories = [Collections.Generic.Stack[string]]::new()
@@ -199,11 +193,11 @@ function Get-WorktreeBlock($Worktree) {
     $null
 }
 
-function Get-Candidate([string] $Kind, [string] $Target, [string] $Head, [string] $Branch, $Worktree = $null) {
+function Get-Candidate([string] $Kind, [string] $Target, [string] $Head, [string] $Branch, $Worktree = $null, [object[]] $PlannedWorktrees = @()) {
     $row = [pscustomobject]@{
         Kind = $Kind; Target = $Target; Branch = $Branch; Head = $Head
         Eligible = $false; AgeDays = $null; BranchAgeDays = $null; HasPendingChanges = $null
-        Integration = ''; Reason = ''; Action = 'Preservada'
+        Integration = ''; Reason = ''
     }
     try {
         if ($Branch -match '^(main|master|develop|release(?:/.*)?)$' -or $Branch -ceq $BaseBranch) {
@@ -215,14 +209,18 @@ function Get-Candidate([string] $Kind, [string] $Target, [string] $Head, [string
             if ($symbolic.Code -ne 1) { throw 'Não foi possível verificar a referência da branch.' }
         }
         if ($Worktree) {
-            $block = Get-WorktreeBlock $Worktree
+            $block = Get-WorktreeBlock $Worktree -Quick
             if ($block) { $row.Reason = $block; return $row }
             $pending = Get-PendingState $Worktree
             $row.HasPendingChanges = $pending.HasChanges
             $row.BranchAgeDays = $pending.BranchAgeDays
         }
-        elseif (@(Get-Worktrees | Where-Object { $_.Branch -ceq $Branch }).Count) {
-            $row.Reason = 'branch em uma worktree; remova a worktree primeiro'; return $row
+        else {
+            foreach ($attached in @(Get-Worktrees | Where-Object { $_.Branch -ceq $Branch })) {
+                if (-not @($PlannedWorktrees | Where-Object { Test-SamePath $_.Target $attached.Path }).Count) {
+                    $row.Reason = 'branch em uma worktree preservada'; return $row
+                }
+            }
         }
         $activity = Get-LastActivity $Head $Branch $(if ($Worktree) { $Worktree.Path } else { '' })
         $integration = Get-Integration $Head $Branch
@@ -234,22 +232,27 @@ function Get-Candidate([string] $Kind, [string] $Target, [string] $Head, [string
         }
         $row.Integration = $integration.Evidence
         if ($row.AgeDays -lt $MergedAfterDays) { $row.Reason = 'dentro do prazo de retenção'; return $row }
+        if ($Worktree) {
+            $block = Get-WorktreeBlock $Worktree
+            if ($block) { $row.Reason = $block; return $row }
+        }
         $row.Eligible = $true
-        $row.Action = 'Candidata'
-        $row.Reason = if ($row.HasPendingChanges) { 'integrada; branch antiga com pendências; backup antes da remoção' }
-                      else { 'integrada; confirmar que nenhuma sessão usa este trabalho' }
+        $row.Reason = if ($row.HasPendingChanges) { 'integrada; branch antiga; pendências serão descartadas' }
+                      else { 'integrada e fora do prazo de retenção' }
     }
     catch { $row.Reason = "verificação incompleta: $($_.Exception.Message)" }
     $row
 }
 
 function Get-Plan {
-    foreach ($worktree in @(Get-Worktrees)) {
+    $worktreeRows = @(foreach ($worktree in @(Get-Worktrees)) {
         Get-Candidate 'Worktree' $worktree.Path $worktree.Head $worktree.Branch $worktree
-    }
+    })
+    $worktreeRows
+    $planned = @($worktreeRows | Where-Object Eligible)
     foreach ($line in (Invoke-Git @('for-each-ref', '--format=%(refname:short)|%(objectname)', 'refs/heads/')).Split("`n", [StringSplitOptions]::RemoveEmptyEntries)) {
         $parts = $line.Split('|')
-        Get-Candidate 'Branch' $parts[0] $parts[1] $parts[0]
+        Get-Candidate 'Branch' $parts[0] $parts[1] $parts[0] -PlannedWorktrees $planned
     }
 }
 
@@ -261,67 +264,6 @@ function Assert-BaseCurrent {
     }
 }
 
-function Get-WorktreeTrees([string] $Path) {
-    $id = [Guid]::NewGuid().ToString('N')
-    $index = Join-Path $script:runDirectory "$id.index"
-    $pathspec = Join-Path $script:runDirectory "$id.paths"
-    try {
-        $staged = Invoke-Git @('write-tree') $Path
-        Invoke-Git @('read-tree', $staged) $Path -IndexFile $index | Out-Null
-        Invoke-Git @('add', '-u', '--', '.') $Path -IndexFile $index | Out-Null
-        $working = Invoke-Git @('write-tree') $Path -IndexFile $index
-        $untrackedPaths = Invoke-Git @('ls-files', '--others', '--exclude-standard', '-z') $Path
-        Invoke-Git @('read-tree', '--empty') $Path -IndexFile $index | Out-Null
-        if ($untrackedPaths) {
-            [IO.File]::WriteAllText($pathspec, $untrackedPaths, [Text.UTF8Encoding]::new($false))
-            Invoke-Git @('--literal-pathspecs', 'add', '--pathspec-from-file', $pathspec, '--pathspec-file-nul') $Path -IndexFile $index | Out-Null
-        }
-        $untracked = Invoke-Git @('write-tree') $Path -IndexFile $index
-        [pscustomobject]@{ Index = $staged; Worktree = $working; Untracked = $untracked; HasUntracked = [bool] $untrackedPaths }
-    }
-    finally {
-        foreach ($file in @($index, "$index.lock", $pathspec)) { if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file } }
-    }
-}
-
-function New-BackupCommit([string] $Tree, [string[]] $Parents, [string] $Message) {
-    $arguments = @('-c', 'user.name=Worktree cleanup', '-c', 'user.email=worktree-cleanup@localhost',
-        '-c', 'commit.gpgsign=false', 'commit-tree', $Tree, '-m', $Message)
-    foreach ($parent in $Parents) { $arguments += @('-p', $parent) }
-    Invoke-Git $arguments
-}
-
-function Save-Backup($Row) {
-    $id = [Guid]::NewGuid().ToString('N')
-    $backupRef = "refs/worktree-cleanup/$id"
-    $tip = $Row.Head
-    $trees = $null
-    $hasPending = $false
-    if ($Row.Kind -eq 'Worktree') {
-        $trees = Get-WorktreeTrees $Row.Target
-        $headTree = Invoke-Git @('rev-parse', "$($Row.Head)^{tree}")
-        $hasPending = $trees.Index -ne $headTree -or $trees.Worktree -ne $headTree -or $trees.HasUntracked
-        if ($hasPending) {
-            $indexCommit = New-BackupCommit $trees.Index @($Row.Head) 'Índice antes da limpeza manual'
-            $parents = @($Row.Head, $indexCommit)
-            if ($trees.HasUntracked) { $parents += New-BackupCommit $trees.Untracked @() 'Arquivos novos antes da limpeza manual' }
-            # O formato de stash permite restaurar arquivos e staging sem alterar o checkout durante o backup.
-            $tip = New-BackupCommit $trees.Worktree $parents 'Pendências antes da limpeza manual'
-        }
-    }
-    Invoke-Git @('update-ref', $backupRef, $tip, ('0' * $Row.Head.Length)) | Out-Null
-    $bundle = Join-Path $script:runDirectory "$id.bundle"
-    Invoke-Git @('bundle', 'create', $bundle, $backupRef) | Out-Null
-    Invoke-Git @('bundle', 'verify', $bundle) | Out-Null
-    $backup = [pscustomobject]@{ Ref = $backupRef; Bundle = $bundle; Trees = $trees; HasPendingChanges = $hasPending }
-    [pscustomobject]@{ Time = [DateTimeOffset]::UtcNow; Status = 'backup'; Item = $Row; Backup = $backup } |
-        ConvertTo-Json -Depth 5 -Compress | Add-Content -LiteralPath $script:journal -Encoding utf8
-    $backup
-}
-
-if ($Apply -and (-not $ConfirmInactive -or (-not $WorktreePath.Count -and -not $BranchName.Count))) {
-    throw 'Para aplicar, selecione -WorktreePath e/ou -BranchName e informe -ConfirmInactive após encerrar as sessões correspondentes.'
-}
 $script:pathComparison = if ($IsWindows) { [StringComparison]::OrdinalIgnoreCase } else { [StringComparison]::Ordinal }
 $script:RepositoryPath = Get-AbsolutePath $RepositoryPath
 $script:RepositoryPath = Get-AbsolutePath (Invoke-Git @('rev-parse', '--show-toplevel'))
@@ -348,82 +290,64 @@ if (-not $GitHubRepository) {
 }
 if ($GitHubRepository -and $GitHubRepository -notmatch '^[\w.-]+/[\w.-]+$') { throw 'Repositório GitHub inválido.' }
 Assert-BaseCurrent
+Write-Host 'Analisando worktrees e branches locais...'
 $plan = @(Get-Plan)
-$selectedPaths = @($WorktreePath | ForEach-Object { Get-AbsolutePath $_ })
-foreach ($path in $selectedPaths) {
-    if (-not @($plan | Where-Object { $_.Kind -eq 'Worktree' -and (Test-SamePath $_.Target $path) }).Count) {
-        throw "Worktree não registrada: $path"
-    }
-}
-foreach ($branch in $BranchName) {
-    if (-not @($plan | Where-Object { $_.Kind -eq 'Branch' -and $_.Target -ceq $branch }).Count) {
-        throw "Branch local não encontrada: $branch"
-    }
-}
+Write-Host "Checkout principal: $primary"
+$plan | Select-Object @{ Name = 'Tipo'; Expression = { $_.Kind } },
+    @{ Name = 'Alvo'; Expression = {
+        if ($_.Kind -eq 'Worktree' -and (Test-Within $_.Target $primary)) { [IO.Path]::GetRelativePath($primary, $_.Target) }
+        else { $_.Target }
+    } },
+    @{ Name = 'Ação'; Expression = { if ($_.Eligible) { 'Excluir' } else { 'Preservar' } } },
+    @{ Name = 'Motivo'; Expression = { $_.Reason } } |
+    Format-Table -AutoSize -Wrap | Out-String -Width 200 | Write-Host
+$candidates = @($plan | Where-Object Eligible)
+if (-not $candidates.Count) { Write-Host 'Nenhum item elegível para exclusão.'; return }
+$worktreeCount = @($candidates | Where-Object Kind -eq 'Worktree').Count
+$branchCount = @($candidates | Where-Object Kind -eq 'Branch').Count
+Write-Host "Excluir: $worktreeCount worktree(s) e $branchCount branch(es) locais. Sem backup; pendências elegíveis serão descartadas."
+Write-Host 'Feche as sessões e editores que utilizam esses caminhos.'
+Write-Host 'Enter ou Y confirma a exclusão de todos os itens marcados; outra resposta cancela: ' -NoNewline
+$answer = [Console]::ReadLine()
+if ($null -eq $answer -or ($answer -ne '' -and $answer -ine 'Y')) { Write-Host 'Limpeza cancelada.'; return }
 
 $lock = $null
+$removed = 0
 try {
-    foreach ($row in $plan) {
-        $selected = if ($row.Kind -eq 'Worktree') { @($selectedPaths | Where-Object { Test-SamePath $_ $row.Target }).Count -gt 0 }
-                    else { $BranchName -ccontains $row.Target }
-        if (-not $Apply -or -not $selected) { continue }
+    $lockPath = Join-Path $script:commonDir 'worktree-cleanup.lock'
+    $lock = [IO.File]::Open($lockPath, [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+    foreach ($row in $candidates) {
+        $script:pullCache.Clear()
         Assert-BaseCurrent
-        $fresh = if ($row.Kind -eq 'Worktree') {
-            @(Get-Worktrees | Where-Object { Test-SamePath $_.Path $row.Target } | ForEach-Object {
-                Get-Candidate 'Worktree' $_.Path $_.Head $_.Branch $_
-            })
+        if ($row.Kind -eq 'Worktree') {
+            $worktree = @(Get-Worktrees | Where-Object { Test-SamePath $_.Path $row.Target })
+            if ($worktree.Count -ne 1 -or $worktree[0].Head -ne $row.Head -or $worktree[0].Branch -cne $row.Branch) {
+                throw 'O checkout mudou após o relatório; gere uma nova análise.'
+            }
+            $fresh = Get-Candidate 'Worktree' $worktree[0].Path $worktree[0].Head $worktree[0].Branch $worktree[0]
+            if (-not $fresh.Eligible) { Write-Host "Preservada: $($row.Target) — $($fresh.Reason)"; continue }
+            $pending = Get-PendingState $worktree[0]
+            if ($pending.HasChanges -and -not $pending.CanRemove) { throw 'A branch com pendências teve atividade recente; gere uma nova análise.' }
+            $latest = @(Get-Worktrees | Where-Object { Test-SamePath $_.Path $row.Target })
+            if ($latest.Count -ne 1 -or $latest[0].Head -ne $row.Head -or $latest[0].Branch -cne $row.Branch) {
+                throw 'O checkout mudou durante a verificação; gere uma nova análise.'
+            }
+            $arguments = @('worktree', 'remove')
+            if ($pending.HasChanges) { $arguments += '--force' }
+            Invoke-Git ($arguments + @('--', $row.Target)) | Out-Null
         }
         else {
             $head = Invoke-Git @('rev-parse', '--verify', "refs/heads/$($row.Branch)^{commit}")
-            @(Get-Candidate 'Branch' $row.Target $head $row.Branch)
-        }
-        $fresh = @($fresh)
-        if ($fresh.Count -ne 1 -or $fresh[0].Head -ne $row.Head) { throw 'O alvo mudou durante a execução; gere outro relatório.' }
-        $row = $fresh[0]
-        $index = [Array]::FindIndex($plan, [Predicate[object]] { param($item) $item.Kind -eq $row.Kind -and $item.Target -ceq $row.Target })
-        $plan[$index] = $row
-        if (-not $row.Eligible) { continue }
-        if (-not $PSCmdlet.ShouldProcess($row.Target, 'Salvar backup e remover item integrado')) { $row.Action = 'Simulada'; continue }
-        if (-not $lock) {
-            $lockPath = Join-Path $script:commonDir 'worktree-cleanup.lock'
-            $lock = [IO.File]::Open($lockPath, [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
-            $script:runDirectory = Join-Path $script:commonDir ('worktree-cleanup/' + [DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssZ') + '-' + [Guid]::NewGuid().ToString('N'))
-            [IO.Directory]::CreateDirectory($script:runDirectory) | Out-Null
-            $script:journal = Join-Path $script:runDirectory 'actions.jsonl'
-            Write-Host "Backups e registro: $script:runDirectory"
-        }
-        $backup = Save-Backup $row
-        if ($row.Kind -eq 'Worktree') {
-            $worktree = @(Get-Worktrees | Where-Object { Test-SamePath $_.Path $row.Target })
-            if ($worktree.Count -ne 1 -or $worktree[0].Head -ne $row.Head -or (Get-WorktreeBlock $worktree[0])) {
-                throw 'A worktree mudou ou deixou de ser segura após o backup.'
-            }
-            $trees = Get-WorktreeTrees $row.Target
-            if ($trees.Index -ne $backup.Trees.Index -or $trees.Worktree -ne $backup.Trees.Worktree -or $trees.Untracked -ne $backup.Trees.Untracked) {
-                throw 'As pendências mudaram após o backup; a worktree foi preservada.'
-            }
-            $latest = @(Get-Worktrees | Where-Object { Test-SamePath $_.Path $row.Target })
-            if ($latest.Count -ne 1 -or $latest[0].Head -ne $row.Head -or $latest[0].Branch -cne $row.Branch) {
-                throw 'O checkout mudou após o backup; a worktree foi preservada.'
-            }
-            if ($backup.HasPendingChanges -and -not (Get-PendingState $latest[0]).CanRemove) {
-                throw 'A branch tem atividade recente; a worktree com pendências foi preservada.'
-            }
-            $removeArguments = @('worktree', 'remove')
-            if ($backup.HasPendingChanges) { $removeArguments += '--force' }
-            Invoke-Git ($removeArguments + @('--', $row.Target)) | Out-Null
-        }
-        else {
+            if ($head -ne $row.Head) { throw 'A branch mudou após o relatório; gere uma nova análise.' }
+            $fresh = Get-Candidate 'Branch' $row.Target $head $row.Branch
+            if (-not $fresh.Eligible) { Write-Host "Preservada: $($row.Target) — $($fresh.Reason)"; continue }
             if (@(Get-Worktrees | Where-Object { $_.Branch -ceq $row.Branch }).Count) { throw 'A branch voltou a ser usada em uma worktree.' }
             # O SHA esperado impede apagar commits que chegaram depois do relatório.
             Invoke-Git @('update-ref', '--no-deref', '-d', "refs/heads/$($row.Branch)", $row.Head) | Out-Null
         }
-        $row.Action = 'Removida'
-        [pscustomobject]@{ Time = [DateTimeOffset]::UtcNow; Status = 'removed'; Item = $row } |
-            ConvertTo-Json -Depth 5 -Compress | Add-Content -LiteralPath $script:journal -Encoding utf8
+        $removed++
+        Write-Host "Removida: $($row.Target)"
     }
 }
 finally { if ($lock) { $lock.Dispose() } }
-
-if ($AsJson) { ConvertTo-Json -InputObject @($plan) -Depth 4 }
-else { $plan | Select-Object Kind, Target, Eligible, AgeDays, BranchAgeDays, HasPendingChanges, Integration, Reason, Action }
+Write-Host "Limpeza concluída: $removed item(ns) removido(s)."

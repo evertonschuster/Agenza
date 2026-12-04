@@ -62,65 +62,32 @@ scheduled. From the repository root:
 pwsh -File .\scripts\Remove-MergedWorktrees.ps1
 ```
 
-The default is a read-only report. It checks the remote base without fetching; if the local base
-is outdated, run `git fetch --prune origin` and repeat. Integration requires commit ancestry or a
-merged PR whose head covers the candidate and whose merge commit is in the base. Retention defaults
-to seven days since the latest commit, HEAD/branch reflog entry or verified PR merge. This is an
-age estimate, not proof that a session has finished. Unverified work older than 30 days is only
-flagged for review; age alone never permits deletion.
+The command analyzes worktrees and local branches, displays which items will be deleted or
+preserved, then asks for one confirmation. Enter or `Y` deletes all eligible items in that report;
+any other response or end of input cancels. Close the sessions and editors using the listed paths
+before confirming. There is no separate scan-only mode and no backup: eligible pending changes are
+discarded. Worktrees are removed before their branches; a branch remains if a worktree still uses
+it. The script rechecks eligibility after confirmation and never adds new targets to that report.
 
-A worktree with pending tracked changes or new non-ignored files may also be removed when its named
-branch has had no Git changes for at least seven days (`-PendingAfterDays`). This age uses the latest
-commit or branch reflog entry, not file modification dates. Integration and the other protections
-still apply. A detached checkout does not qualify for this exception.
+Integration requires commit ancestry or a merged PR whose head covers the candidate and whose merge
+commit is in the base. Retention defaults to seven days since the latest commit, HEAD/branch reflog
+entry or verified PR merge (`-MergedAfterDays`). Pending tracked changes and new non-ignored files
+can be discarded only when the named branch has had no Git changes for at least seven days
+(`-PendingAfterDays`), using the latest commit or branch reflog entry rather than file timestamps.
+Detached checkouts do not qualify for this exception. Unverified work older than 30 days
+(`-StaleAfterDays`) is only flagged for review; age alone never permits deletion.
 
-Close the sessions using the selected worktrees, inspect the report, then simulate the exact
-selection. Paths and branch names below are examples; replace them with entries from your report:
-
-```powershell
-pwsh -File .\scripts\Remove-MergedWorktrees.ps1 -Apply -ConfirmInactive `
-  -WorktreePath 'D:\Agenza\.claude\worktrees\finished-task' `
-  -BranchName 'codex/finished-task' -WhatIf
-```
-
-Remove `-WhatIf` to apply, with a confirmation for each eligible item. `-ConfirmInactive` declares
-that the selected sessions are closed; the script cannot discover running chats or editors.
-`-MergedAfterDays` changes retention, including `0` for immediate review and removal of integrated
-work. Worktrees are processed before branches, so both can be selected in the same invocation.
-`-AsJson` produces structured report data; ordinary PowerShell output can also be piped to
-`Export-Csv`. Messages from `-WhatIf` and applied operations are separate from the report objects.
-
-The primary checkout, caller's checkout, script's checkout, protected branches, locked worktrees,
-Git operations in progress and recent pending work are preserved. Only dependencies, build outputs,
+The primary, caller's and script's checkouts, protected branches, locked worktrees, Git operations
+in progress and index flags that hide changes are preserved. Only dependencies, build outputs,
 coverage and Python caches in the script's allowlist are disposable ignored files; other ignored
-files block removal. Submodules, embedded Git repositories and symbolic links/junctions also block
+files block removal. Submodules, embedded repositories, symbolic links and junctions also block
 removal. Default permitted roots are the primary checkout's three `.claude/worktrees` locations;
-add custom roots with `-AllowedRoot` and exclusions with `-ProtectedPath`. Known Codex roots are
-preserved for application-managed cleanup; declare any customized app root with `-ManagedRoot`.
-Unregistered leftover directories, remote branches and stashes are never removed.
+add custom roots with `-AllowedRoot` and exclusions with `-ProtectedPath`. Known Codex roots stay
+with application-managed cleanup; declare customized app roots with `-ManagedRoot`.
+Unregistered directories, remote branches and stashes are never removed.
 
-Apply creates a verified Git bundle, a recovery ref and an `actions.jsonl` journal under the shared
-Git directory's `worktree-cleanup/<run>/` before deleting each item. For the pending-work exception,
-the bundle also contains a stash-compatible snapshot of staged changes, unstaged changes and new
-non-ignored files, without cleaning the original checkout. The script verifies this state again
-before force-removing the selected worktree; a failed backup or changed state blocks removal.
-Intent-to-add entries (`git add -N`) require manual review because tree snapshots do not retain
-their index flag.
-Disposable ignored files are not backed up. The journal records the bundle path and its ref in
-`Backup`. To recover committed history, use those exact values with a new branch name:
-
-```powershell
-git fetch '<bundle path from journal>' '<ref from journal>:refs/heads/recovery/finished-task'
-```
-
-For a backup with `HasPendingChanges`, fetch its ref into `refs/worktree-cleanup/recovered` instead.
-In a clean checkout of the original `Item.Head`, restore the files and staging with:
-
-```powershell
-git stash apply --index refs/worktree-cleanup/recovered
-```
-
-Verification uses disposable local repositories, without changing the real worktrees:
+The script checks the remote base without fetching. If the local base is outdated, run
+`git fetch --prune origin` and repeat. Verification uses disposable local repositories:
 
 ```powershell
 pwsh -File .\scripts\tests\Remove-MergedWorktrees.Tests.ps1
