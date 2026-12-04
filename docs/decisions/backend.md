@@ -169,7 +169,7 @@ A rule that depends on the business's local day needs a new decision.
 ## Appointments
 
 ### Decision
-
+- **Booking never blocks on overlap.** `GET /appointments/overlaps` is the warning; the owner decides.
   The blocked window (preparation and interval included) is computed from `StartsAt` and the frozen
   duration and buffer, not stored, and compared half-open; the query bounds the start by the one-day
   cap so the `(TenantId, StartsAt)` index narrows the rows.
