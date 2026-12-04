@@ -14,8 +14,6 @@ namespace ServicesService.Api.Controllers;
 [Route("api/v{version:apiVersion}/appointments")]
 public class AppointmentsController : AgenzaControllerBase
 {
-    private const long MaxRequestBodyBytes = 16 * 1024;
-
     private readonly IDispatcher _dispatcher;
 
     public AppointmentsController(IDispatcher dispatcher)
@@ -24,7 +22,6 @@ public class AppointmentsController : AgenzaControllerBase
     }
 
     [HttpPost]
-    [RequestSizeLimit(MaxRequestBodyBytes)]
     [ProducesResponseType<ApiResponse<AppointmentResponse>>(StatusCodes.Status201Created)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status404NotFound)]
