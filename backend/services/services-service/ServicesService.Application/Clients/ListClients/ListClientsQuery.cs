@@ -14,7 +14,7 @@ public sealed record ListClientsQuery(
     {
         var text = Search?.Value;
         var cpfDigits = CpfDigitsOf(text);
-        var status = ToStatus(Status);
+        var status = Status.ToStatus(defaultFilter: StatusFilter.All);
 
         return new ClientListFilter(Page, PageSize, text, cpfDigits, status);
     }
@@ -33,20 +33,5 @@ public sealed record ListClientsQuery(
         }
 
         return digits;
-    }
-
-    private static Status? ToStatus(StatusFilter? status)
-    {
-        if (status is null or StatusFilter.All)
-        {
-            return null;
-        }
-
-        if (status == StatusFilter.Inactive)
-        {
-            return Domain.Common.Status.Inactive;
-        }
-
-        return Domain.Common.Status.Active;
     }
 }
