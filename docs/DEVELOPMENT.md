@@ -52,6 +52,63 @@ and CI exercises the same AppHost graph ([decisions/platform.md](decisions/platf
 These are local-demo administrative credentials; the services use the restricted roles created by
 `infra/postgres/init/001-service-roles.sh`.
 
+### Manual worktree cleanup
+
+Run [Remove-MergedWorktrees.ps1](../scripts/Remove-MergedWorktrees.ps1) manually with PowerShell 7
+and Git. GitHub PR verification also requires `gh` authenticated for the repository. Nothing is
+scheduled. From the repository root:
+
+```powershell
+pwsh -File .\scripts\Remove-MergedWorktrees.ps1
+```
+
+The default is a read-only report. It checks the remote base without fetching; if the local base
+is outdated, run `git fetch --prune origin` and repeat. Integration requires commit ancestry or a
+merged PR whose head covers the candidate and whose merge commit is in the base. Retention defaults
+to seven days since the latest commit, HEAD/branch reflog entry or verified PR merge. This is an
+age estimate, not proof that a session has finished. Unverified work older than 30 days is only
+flagged for review; age alone never permits deletion.
+
+Close the sessions using the selected worktrees, inspect the report, then simulate the exact
+selection. Paths and branch names below are examples; replace them with entries from your report:
+
+```powershell
+pwsh -File .\scripts\Remove-MergedWorktrees.ps1 -Apply -ConfirmInactive `
+  -WorktreePath 'D:\Agenza\.claude\worktrees\finished-task' `
+  -BranchName 'codex/finished-task' -WhatIf
+```
+
+Remove `-WhatIf` to apply, with a confirmation for each eligible item. `-ConfirmInactive` declares
+that the selected sessions are closed; the script cannot discover running chats or editors.
+`-MergedAfterDays` changes retention, including `0` for immediate review and removal of integrated
+work. Worktrees are processed before branches, so both can be selected in the same invocation.
+`-AsJson` produces structured report data; ordinary PowerShell output can also be piped to
+`Export-Csv`. Messages from `-WhatIf` and applied operations are separate from the report objects.
+
+The primary checkout, caller's checkout, script's checkout, protected branches, locked worktrees,
+Git operations in progress and local changes are preserved. Only dependencies, build outputs,
+coverage and Python caches in the script's allowlist are disposable ignored files; other ignored
+files block removal. Submodules, embedded Git repositories and symbolic links/junctions also block
+removal. Default permitted roots are the primary checkout's three `.claude/worktrees` locations;
+add custom roots with `-AllowedRoot` and exclusions with `-ProtectedPath`. Known Codex roots are
+preserved for application-managed cleanup; declare any customized app root with `-ManagedRoot`.
+Unregistered leftover directories, remote branches and stashes are never removed.
+
+Apply creates a verified Git bundle, a recovery ref and an `actions.jsonl` journal under the shared
+Git directory's `worktree-cleanup/<run>/` before deleting each item. No worktree is force-removed.
+Backups contain committed history; disposable ignored files are not backed up. The journal records
+the bundle path and its ref. To recover, use those exact values with a new branch name:
+
+```powershell
+git fetch '<bundle path from journal>' '<ref from journal>:refs/heads/recovery/finished-task'
+```
+
+Verification uses disposable local repositories, without changing the real worktrees:
+
+```powershell
+pwsh -File .\scripts\tests\Remove-MergedWorktrees.Tests.ps1
+```
+
 ## Adding a service
 
 Usually you don't: a capability that fits an existing business context is a feature inside that
