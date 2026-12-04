@@ -50,19 +50,16 @@ public class CreateAppointmentCommandHandlerTests
     {
         var result = await Handler().Handle(Command(), CancellationToken.None);
 
-        result.Value.DefaultMinutes.Should().Be(45);
         result.Value.EndsAt.Should().Be(AppointmentTestData.Tomorrow.AddMinutes(45));
     }
 
     [Fact]
-    public async Task Handle_GuardaDuracaoPreparoIntervaloPrecoEDescontoComoEstavamAoMarcar()
+    public async Task Handle_GuardaFimPreparoIntervaloPrecoEDescontoComoEstavamAoMarcar()
     {
         var result = await Handler().Handle(Command(), CancellationToken.None);
 
         var response = result.Value;
-        response.MinMinutes.Should().Be(30);
-        response.DefaultMinutes.Should().Be(45);
-        response.MaxMinutes.Should().Be(60);
+        response.EndsAt.Should().Be(AppointmentTestData.Tomorrow.AddMinutes(45));
         response.BeforeMinutes.Should().Be(10);
         response.AfterMinutes.Should().Be(5);
         response.Price.Should().Be(120.00m);

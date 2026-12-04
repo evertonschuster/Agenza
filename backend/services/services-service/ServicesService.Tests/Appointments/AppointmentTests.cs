@@ -40,26 +40,15 @@ public class AppointmentTests
     }
 
     [Fact]
-    public void Create_GuardaDuracaoPreparoIntervaloPrecoEDescontoMaximo()
+    public void Create_GuardaFimPreparoIntervaloPrecoEDescontoMaximo()
     {
         var appointment = AppointmentTestData.NewAppointment();
 
-        appointment.Duration.MinMinutes.Should().Be(30);
-        appointment.Duration.DefaultMinutes.Should().Be(45);
-        appointment.Duration.MaxMinutes.Should().Be(60);
+        appointment.EndsAt.Should().Be(appointment.StartsAt.AddMinutes(45));
         appointment.Buffer.BeforeMinutes.Should().Be(10);
         appointment.Buffer.AfterMinutes.Should().Be(5);
         appointment.Pricing.Price.Should().Be(120.00m);
         appointment.Pricing.MaxDiscountPercentage.Should().Be(15m);
-    }
-
-    [Fact]
-    public void Create_BloqueiaOAtendimentoComPreparoEIntervalo()
-    {
-        var appointment = AppointmentTestData.NewAppointment();
-
-        appointment.BlockedWindow.From.Should().Be(appointment.StartsAt.AddMinutes(-10));
-        appointment.BlockedWindow.Until.Should().Be(appointment.StartsAt.AddMinutes(45 + 5));
     }
 
     [Fact]
@@ -174,7 +163,7 @@ public class AppointmentTests
         var edited = new ServiceData("Limpeza de pele premium", null, ServiceDuration.Create(60, 90, 120).Value, ScheduleBuffer.Create(20, 15).Value, Pricing.Create(300.00m, 5m).Value, null, ServiceModality.Create(true, true).Value);
         service.Update(edited).IsSuccess.Should().BeTrue();
 
-        appointment.Duration.DefaultMinutes.Should().Be(45);
+        appointment.EndsAt.Should().Be(appointment.StartsAt.AddMinutes(45));
         appointment.Buffer.BeforeMinutes.Should().Be(10);
         appointment.Buffer.AfterMinutes.Should().Be(5);
         appointment.Pricing.Price.Should().Be(120.00m);

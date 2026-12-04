@@ -8,9 +8,6 @@ public sealed record AppointmentResponse(
     DateTimeOffset EndsAt,
     AppointmentModality Modality,
     AppointmentStatus Status,
-    int MinMinutes,
-    int DefaultMinutes,
-    int MaxMinutes,
     int BeforeMinutes,
     int AfterMinutes,
     decimal Price,
@@ -19,6 +16,6 @@ public sealed record AppointmentResponse(
 {
     public static AppointmentResponse FromAppointment(Appointment appointment, Client client, Service service)
     {
-        return new AppointmentResponse(appointment.Id, AppointmentClientSummary.FromClient(client), AppointmentServiceSummary.FromService(service), appointment.StartsAt, appointment.EndsAt, appointment.Modality, appointment.Status, appointment.Duration.MinMinutes, appointment.Duration.DefaultMinutes, appointment.Duration.MaxMinutes, appointment.Buffer.BeforeMinutes, appointment.Buffer.AfterMinutes, appointment.Pricing.Price, appointment.Pricing.MaxDiscountPercentage, appointment.Notes?.Value);
+        return new AppointmentResponse(appointment.Id, AppointmentClientSummary.FromClient(client), AppointmentServiceSummary.FromService(service), appointment.StartsAt, appointment.EndsAt, appointment.Modality, appointment.Status, appointment.Buffer.BeforeMinutes, appointment.Buffer.AfterMinutes, appointment.Pricing.Price, appointment.Pricing.MaxDiscountPercentage, appointment.Notes?.Value);
     }
 }

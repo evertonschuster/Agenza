@@ -171,8 +171,8 @@ A rule that depends on the business's local day needs a new decision.
 ### Decision
 
 - **Booking never blocks on overlap.** `GET /appointments/overlaps` is the warning; the owner decides.
-  `EndsAt` (`StartsAt` plus the default duration) is stored; the blocked window (preparation and
-  interval included) is computed from `StartsAt`, `EndsAt` and the frozen buffer, not stored, and
+  the blocked window (preparation and interval included) is computed from `StartsAt`, `EndsAt` and the
+  frozen buffer, not stored, and compared half-open.
   compared half-open.
 - **Booking and deletion are not serialized.** A person or service can be deleted after a booking
   read it and before the booking commits, leaving an appointment for a hidden record: its GET answers

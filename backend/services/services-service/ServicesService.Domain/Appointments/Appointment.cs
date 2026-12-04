@@ -18,16 +18,12 @@ public class Appointment : TenantOwnedEntity
     public DateTimeOffset EndsAt { get; private set; }
     public AppointmentModality Modality { get; private set; }
     public AppointmentStatus Status { get; private set; }
-    public BookedDuration Duration { get; private set; }
     public BookedBuffer Buffer { get; private set; }
     public Pricing Pricing { get; private set; }
     public AdministrativeNotes? Notes { get; private set; }
 
-    public BlockedWindow BlockedWindow => BlockedWindow.Of(StartsAt, Buffer.BeforeMinutes, Duration.DefaultMinutes, Buffer.AfterMinutes);
-
     private Appointment()
     {
-        Duration = null!;
         Buffer = null!;
         Pricing = null!;
     }
@@ -38,10 +34,9 @@ public class Appointment : TenantOwnedEntity
         ClientId = data.ClientId;
         ServiceId = data.ServiceId;
         StartsAt = startsAt;
-        EndsAt = startsAt.AddMinutes(data.Duration.DefaultMinutes);
+        EndsAt = startsAt.AddMinutes(data.DurationMinutes);
         Modality = data.Modality;
         Status = AppointmentStatus.Scheduled;
-        Duration = data.Duration;
         Buffer = data.Buffer;
         Pricing = data.Pricing;
         Notes = data.Notes;

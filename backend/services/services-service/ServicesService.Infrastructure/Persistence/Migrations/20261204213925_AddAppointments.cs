@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace ServicesService.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261204213142_AddAppointments : Migration
+public partial class _20261204213925_AddAppointments : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -26,9 +26,6 @@ public partial class _20261204213142_AddAppointments : Migration
                 Notes = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
                 Buffer_AfterMinutes = table.Column<int>(type: "integer", nullable: false),
                 Buffer_BeforeMinutes = table.Column<int>(type: "integer", nullable: false),
-                Duration_DefaultMinutes = table.Column<int>(type: "integer", nullable: false),
-                Duration_MaxMinutes = table.Column<int>(type: "integer", nullable: false),
-                Duration_MinMinutes = table.Column<int>(type: "integer", nullable: false),
                 Pricing_MaxDiscountPercentage = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: false),
                 Pricing_Price = table.Column<decimal>(type: "numeric(10,2)", precision: 10, scale: 2, nullable: false),
                 CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
@@ -44,7 +41,6 @@ public partial class _20261204213142_AddAppointments : Migration
                 table.PrimaryKey("PK_Appointments", x => x.Id);
                 table.UniqueConstraint("AK_Appointments_TenantId_Id", x => new { x.TenantId, x.Id });
                 table.CheckConstraint("CK_Appointments_Buffer", "\"Buffer_BeforeMinutes\" >= 0 AND \"Buffer_AfterMinutes\" >= 0");
-                table.CheckConstraint("CK_Appointments_Duration", "\"Duration_MinMinutes\" >= 1 AND \"Duration_MinMinutes\" <= \"Duration_DefaultMinutes\" AND \"Duration_DefaultMinutes\" <= \"Duration_MaxMinutes\"");
                 table.CheckConstraint("CK_Appointments_Modality", "\"Modality\" IN ('InPerson', 'Online')");
                 table.CheckConstraint("CK_Appointments_Period", "\"StartsAt\" < \"EndsAt\"");
                 table.CheckConstraint("CK_Appointments_Pricing", "\"Pricing_Price\" BETWEEN 0 AND 99999999.99 AND \"Pricing_MaxDiscountPercentage\" BETWEEN 0 AND 100");

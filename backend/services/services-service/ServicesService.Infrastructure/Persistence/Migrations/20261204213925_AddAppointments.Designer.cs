@@ -13,8 +13,8 @@ using ServicesService.Infrastructure.Persistence;
 namespace ServicesService.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(ServicesDataContext))]
-[Migration("20261204213142_AddAppointments")]
-partial class _20261204213142_AddAppointments
+[Migration("20261204213925_AddAppointments")]
+partial class _20261204213925_AddAppointments
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -91,20 +91,6 @@ partial class _20261204213142_AddAppointments
                             .HasColumnType("integer");
                     });
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "Duration", "ServicesService.Domain.Appointments.Appointment.Duration#BookedDuration", b1 =>
-                    {
-                        b1.IsRequired();
-
-                        b1.Property<int>("DefaultMinutes")
-                            .HasColumnType("integer");
-
-                        b1.Property<int>("MaxMinutes")
-                            .HasColumnType("integer");
-
-                        b1.Property<int>("MinMinutes")
-                            .HasColumnType("integer");
-                    });
-
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Pricing", "ServicesService.Domain.Appointments.Appointment.Pricing#Pricing", b1 =>
                     {
                         b1.IsRequired();
@@ -133,8 +119,6 @@ partial class _20261204213142_AddAppointments
                 b.ToTable("Appointments", "services", t =>
                     {
                         t.HasCheckConstraint("CK_Appointments_Buffer", "\"Buffer_BeforeMinutes\" >= 0 AND \"Buffer_AfterMinutes\" >= 0");
-
-                        t.HasCheckConstraint("CK_Appointments_Duration", "\"Duration_MinMinutes\" >= 1 AND \"Duration_MinMinutes\" <= \"Duration_DefaultMinutes\" AND \"Duration_DefaultMinutes\" <= \"Duration_MaxMinutes\"");
 
                         t.HasCheckConstraint("CK_Appointments_Modality", "\"Modality\" IN ('InPerson', 'Online')");
 

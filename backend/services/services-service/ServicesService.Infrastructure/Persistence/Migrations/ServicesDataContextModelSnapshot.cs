@@ -17,7 +17,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204213142_AddAppointments";
+    public override string LastMigrationId => "20261204213925_AddAppointments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -93,20 +93,6 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                             .HasColumnType("integer");
                     });
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "Duration", "ServicesService.Domain.Appointments.Appointment.Duration#BookedDuration", b1 =>
-                    {
-                        b1.IsRequired();
-
-                        b1.Property<int>("DefaultMinutes")
-                            .HasColumnType("integer");
-
-                        b1.Property<int>("MaxMinutes")
-                            .HasColumnType("integer");
-
-                        b1.Property<int>("MinMinutes")
-                            .HasColumnType("integer");
-                    });
-
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Pricing", "ServicesService.Domain.Appointments.Appointment.Pricing#Pricing", b1 =>
                     {
                         b1.IsRequired();
@@ -135,8 +121,6 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                 b.ToTable("Appointments", "services", t =>
                     {
                         t.HasCheckConstraint("CK_Appointments_Buffer", "\"Buffer_BeforeMinutes\" >= 0 AND \"Buffer_AfterMinutes\" >= 0");
-
-                        t.HasCheckConstraint("CK_Appointments_Duration", "\"Duration_MinMinutes\" >= 1 AND \"Duration_MinMinutes\" <= \"Duration_DefaultMinutes\" AND \"Duration_DefaultMinutes\" <= \"Duration_MaxMinutes\"");
 
                         t.HasCheckConstraint("CK_Appointments_Modality", "\"Modality\" IN ('InPerson', 'Online')");
 
