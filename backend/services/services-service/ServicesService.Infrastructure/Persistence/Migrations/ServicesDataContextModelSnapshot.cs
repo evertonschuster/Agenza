@@ -17,7 +17,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204115004_AddAppointments";
+    public override string LastMigrationId => "20261204211517_AddAppointments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -34,12 +34,6 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset>("BlockedFrom")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<DateTimeOffset>("BlockedUntil")
-                    .HasColumnType("timestamp with time zone");
 
                 b.Property<Guid>("ClientId")
                     .HasColumnType("uuid");
@@ -133,14 +127,12 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("TenantId", "ServiceId");
 
-                b.HasIndex("TenantId", "BlockedFrom", "BlockedUntil");
+                b.HasIndex("TenantId", "StartsAt");
 
                 b.HasIndex("TenantId", "ClientId", "StartsAt");
 
                 b.ToTable("Appointments", "services", t =>
                     {
-                        t.HasCheckConstraint("CK_Appointments_BlockedWindow", "\"BlockedFrom\" <= \"StartsAt\" AND \"StartsAt\" < \"BlockedUntil\"");
-
                         t.HasCheckConstraint("CK_Appointments_Buffer", "\"Buffer_BeforeMinutes\" >= 0 AND \"Buffer_AfterMinutes\" >= 0");
 
                         t.HasCheckConstraint("CK_Appointments_Duration", "\"Duration_MinMinutes\" >= 1 AND \"Duration_MinMinutes\" <= \"Duration_DefaultMinutes\" AND \"Duration_DefaultMinutes\" <= \"Duration_MaxMinutes\"");

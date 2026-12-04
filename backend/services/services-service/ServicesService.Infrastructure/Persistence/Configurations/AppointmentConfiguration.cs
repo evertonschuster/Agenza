@@ -18,7 +18,6 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
                 table.HasCheckConstraint("CK_Appointments_Duration", "\"Duration_MinMinutes\" >= 1 AND \"Duration_MinMinutes\" <= \"Duration_DefaultMinutes\" AND \"Duration_DefaultMinutes\" <= \"Duration_MaxMinutes\"");
                 table.HasCheckConstraint("CK_Appointments_Buffer", "\"Buffer_BeforeMinutes\" >= 0 AND \"Buffer_AfterMinutes\" >= 0");
                 table.HasCheckConstraint("CK_Appointments_Pricing", FormattableString.Invariant($"\"Pricing_Price\" BETWEEN 0 AND {Pricing.MaxPrice} AND \"Pricing_MaxDiscountPercentage\" BETWEEN 0 AND {Pricing.MaxDiscountLimit}"));
-                table.HasCheckConstraint("CK_Appointments_BlockedWindow", "\"BlockedFrom\" <= \"StartsAt\" AND \"StartsAt\" < \"BlockedUntil\"");
             });
         builder.HasKey(a => a.Id);
         builder.HasAlternateKey(a => new { a.TenantId, a.Id });
@@ -27,8 +26,6 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
         builder.Property(a => a.ClientId).IsRequired();
         builder.Property(a => a.ServiceId).IsRequired();
         builder.Property(a => a.StartsAt).IsRequired();
-        builder.Property(a => a.BlockedFrom).IsRequired();
-        builder.Property(a => a.BlockedUntil).IsRequired();
         builder.Property(a => a.Status).IsRequired().HasConversion<string>().HasMaxLength(16);
         builder.Property(a => a.Modality).IsRequired().HasConversion<string>().HasMaxLength(16);
 
@@ -44,7 +41,7 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
             .HasPrincipalKey(s => new { s.TenantId, s.Id })
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(a => new { a.TenantId, a.BlockedFrom, a.BlockedUntil });
+        builder.HasIndex(a => new { a.TenantId, a.StartsAt });
         builder.HasIndex(a => new { a.TenantId, a.ClientId, a.StartsAt });
         builder.HasIndex(a => new { a.TenantId, a.ServiceId });
     }

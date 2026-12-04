@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace ServicesService.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261204115004_AddAppointments : Migration
+public partial class _20261204211517_AddAppointments : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -23,8 +23,6 @@ public partial class _20261204115004_AddAppointments : Migration
                 Modality = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                 Status = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                 Notes = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
-                BlockedFrom = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                BlockedUntil = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                 Buffer_AfterMinutes = table.Column<int>(type: "integer", nullable: false),
                 Buffer_BeforeMinutes = table.Column<int>(type: "integer", nullable: false),
                 Duration_DefaultMinutes = table.Column<int>(type: "integer", nullable: false),
@@ -44,7 +42,6 @@ public partial class _20261204115004_AddAppointments : Migration
             {
                 table.PrimaryKey("PK_Appointments", x => x.Id);
                 table.UniqueConstraint("AK_Appointments_TenantId_Id", x => new { x.TenantId, x.Id });
-                table.CheckConstraint("CK_Appointments_BlockedWindow", "\"BlockedFrom\" <= \"StartsAt\" AND \"StartsAt\" < \"BlockedUntil\"");
                 table.CheckConstraint("CK_Appointments_Buffer", "\"Buffer_BeforeMinutes\" >= 0 AND \"Buffer_AfterMinutes\" >= 0");
                 table.CheckConstraint("CK_Appointments_Duration", "\"Duration_MinMinutes\" >= 1 AND \"Duration_MinMinutes\" <= \"Duration_DefaultMinutes\" AND \"Duration_DefaultMinutes\" <= \"Duration_MaxMinutes\"");
                 table.CheckConstraint("CK_Appointments_Modality", "\"Modality\" IN ('InPerson', 'Online')");
@@ -79,12 +76,6 @@ public partial class _20261204115004_AddAppointments : Migration
             column: "TenantId");
 
         migrationBuilder.CreateIndex(
-            name: "IX_Appointments_TenantId_BlockedFrom_BlockedUntil",
-            schema: "services",
-            table: "Appointments",
-            columns: new[] { "TenantId", "BlockedFrom", "BlockedUntil" });
-
-        migrationBuilder.CreateIndex(
             name: "IX_Appointments_TenantId_ClientId_StartsAt",
             schema: "services",
             table: "Appointments",
@@ -95,6 +86,12 @@ public partial class _20261204115004_AddAppointments : Migration
             schema: "services",
             table: "Appointments",
             columns: new[] { "TenantId", "ServiceId" });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_Appointments_TenantId_StartsAt",
+            schema: "services",
+            table: "Appointments",
+            columns: new[] { "TenantId", "StartsAt" });
     }
 
     /// <inheritdoc />

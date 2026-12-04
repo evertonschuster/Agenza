@@ -58,8 +58,8 @@ public class AppointmentTests
     {
         var appointment = AppointmentTestData.NewAppointment();
 
-        appointment.BlockedFrom.Should().Be(appointment.StartsAt.AddMinutes(-10));
-        appointment.BlockedUntil.Should().Be(appointment.StartsAt.AddMinutes(45 + 5));
+        appointment.BlockedWindow.From.Should().Be(appointment.StartsAt.AddMinutes(-10));
+        appointment.BlockedWindow.Until.Should().Be(appointment.StartsAt.AddMinutes(45 + 5));
     }
 
     [Fact]

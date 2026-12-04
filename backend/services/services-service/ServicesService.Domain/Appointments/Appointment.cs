@@ -22,10 +22,9 @@ public class Appointment : TenantOwnedEntity
     public Pricing Pricing { get; private set; }
     public AdministrativeNotes? Notes { get; private set; }
 
-    public DateTimeOffset BlockedFrom { get; private set; }
-    public DateTimeOffset BlockedUntil { get; private set; }
-
     public DateTimeOffset EndsAt => StartsAt.AddMinutes(Duration.DefaultMinutes);
+
+    public BlockedWindow BlockedWindow => BlockedWindow.Of(StartsAt, Buffer.BeforeMinutes, Duration.DefaultMinutes, Buffer.AfterMinutes);
 
     private Appointment()
     {
@@ -46,9 +45,6 @@ public class Appointment : TenantOwnedEntity
         Buffer = data.Buffer;
         Pricing = data.Pricing;
         Notes = data.Notes;
-        var blockedWindow = BlockedWindow.Of(startsAt, data.Buffer.BeforeMinutes, data.Duration.DefaultMinutes, data.Buffer.AfterMinutes);
-        BlockedFrom = blockedWindow.From;
-        BlockedUntil = blockedWindow.Until;
     }
 
     public static DomainResult<Appointment> Create(AppointmentData data, DateTimeOffset now)

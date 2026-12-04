@@ -13,8 +13,8 @@ using ServicesService.Infrastructure.Persistence;
 namespace ServicesService.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(ServicesDataContext))]
-[Migration("20261204115004_AddAppointments")]
-partial class _20261204115004_AddAppointments
+[Migration("20261204211517_AddAppointments")]
+partial class _20261204211517_AddAppointments
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -32,12 +32,6 @@ partial class _20261204115004_AddAppointments
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset>("BlockedFrom")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<DateTimeOffset>("BlockedUntil")
-                    .HasColumnType("timestamp with time zone");
 
                 b.Property<Guid>("ClientId")
                     .HasColumnType("uuid");
@@ -131,14 +125,12 @@ partial class _20261204115004_AddAppointments
 
                 b.HasIndex("TenantId", "ServiceId");
 
-                b.HasIndex("TenantId", "BlockedFrom", "BlockedUntil");
+                b.HasIndex("TenantId", "StartsAt");
 
                 b.HasIndex("TenantId", "ClientId", "StartsAt");
 
                 b.ToTable("Appointments", "services", t =>
                     {
-                        t.HasCheckConstraint("CK_Appointments_BlockedWindow", "\"BlockedFrom\" <= \"StartsAt\" AND \"StartsAt\" < \"BlockedUntil\"");
-
                         t.HasCheckConstraint("CK_Appointments_Buffer", "\"Buffer_BeforeMinutes\" >= 0 AND \"Buffer_AfterMinutes\" >= 0");
 
                         t.HasCheckConstraint("CK_Appointments_Duration", "\"Duration_MinMinutes\" >= 1 AND \"Duration_MinMinutes\" <= \"Duration_DefaultMinutes\" AND \"Duration_DefaultMinutes\" <= \"Duration_MaxMinutes\"");
