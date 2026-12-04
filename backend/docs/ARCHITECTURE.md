@@ -76,7 +76,7 @@ Vertical slices organise the Application layer; they do not replace the layers.
 <Service>.Domain/
   Common/
   <Context>/                               one folder per aggregate context (`Clients`, `Services`, `Tags`)
-                                           root, <Entity>Data, children, enums; one namespace per context
+                                           root, <Entity>Data, children; enums at the root, or in `Enums/` once there are several; one namespace per context
     <Group>/                               only for a cohesive subset (`Clients/Contacts`, `Services/ValueObjects`)
   ServiceValueObjects.cs                   anchor of the value-object scan
 <Service>.Application/
@@ -98,7 +98,7 @@ Vertical slices organise the Application layer; they do not replace the layers.
 <Service>.Tests/<Feature>/<Operation>/     handler, validator and binding tests
 ```
 
-**Domain layout.** `services-service` is the template: the Domain is split by aggregate context, never by technical type (no `Entities/` or `ValueObjects/` at the root; `identity-service` has a single entity and keeps `Entities/`). A subfolder inside a context groups a cohesive concept (`Contacts`) or a sizeable set of context-specific value objects, not a lone enum or record. A subfolder adds no namespace level: every type in `Clients/**` is in `ServicesService.Domain.Clients`, and Application, Infrastructure and Tests import the contexts as global usings in their `.csproj`. Test namespaces, in contrast, follow their folder. Contexts reference each other by id only, never by type. The why: [decisions/backend.md](../../docs/decisions/backend.md).
+**Domain layout.** `services-service` is the template: the Domain is split by aggregate context, never by technical type (no `Entities/` or `ValueObjects/` at the root; `identity-service` has a single entity and keeps `Entities/`). A subfolder inside a context groups a cohesive concept (`Contacts`) or a sizeable set of context-specific value objects, not a lone enum or record; a context with several enums keeps them in `Enums/` (`Appointments`). A subfolder adds no namespace level: every type in `Clients/**` is in `ServicesService.Domain.Clients`, and Application, Infrastructure and Tests import the contexts as global usings in their `.csproj`. Test namespaces, in contrast, follow their folder. Contexts reference each other by id only, never by type. The why: [decisions/backend.md](../../docs/decisions/backend.md).
 
 - Handlers and validators are registered by assembly scan, never by hand. Repositories and adapters are registered in Infrastructure's `DependencyInjection.cs`.
 - A type is born in its operation folder and moves to the feature root when a second operation needs
