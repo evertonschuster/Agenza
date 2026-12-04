@@ -17,8 +17,9 @@ public sealed record AppointmentResponse(
     decimal MaxDiscountPercentage,
     string? Notes)
 {
-    public static AppointmentResponse FromAppointment(Appointment appointment, Client client, Service service) =>
-        new(
+    public static AppointmentResponse FromAppointment(Appointment appointment, Client client, Service service)
+    {
+        return new AppointmentResponse(
             appointment.Id,
             AppointmentClientSummary.FromClient(client),
             AppointmentServiceSummary.FromService(service),
@@ -34,4 +35,5 @@ public sealed record AppointmentResponse(
             appointment.Pricing.Price,
             appointment.Pricing.MaxDiscountPercentage,
             appointment.Notes?.Value);
+    }
 }

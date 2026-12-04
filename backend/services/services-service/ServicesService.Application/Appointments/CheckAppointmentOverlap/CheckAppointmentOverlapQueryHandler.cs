@@ -22,7 +22,12 @@ public sealed class CheckAppointmentOverlapQueryHandler(
                 Error.NotFound("Service.NotFound", "O serviço não foi encontrado."));
         }
 
-        var (blockedFrom, blockedUntil) = BlockedWindowFor(service, query.StartsAt);
+        var blockedFrom = Appointment.BlockedFromFor(query.StartsAt, service.ScheduleBuffer.BeforeMinutes);
+        var blockedUntil = Appointment.BlockedUntilFor(
+            query.StartsAt,
+            service.Duration.DefaultMinutes,
+            service.ScheduleBuffer.AfterMinutes);
+
         var overlapping = await appointmentRepository.ListOverlappingAsync(
             blockedFrom,
             blockedUntil,
@@ -31,10 +36,6 @@ public sealed class CheckAppointmentOverlapQueryHandler(
 
         return Result.Success(await ToResponsesAsync(overlapping, cancellationToken));
     }
-
-    private static (DateTimeOffset From, DateTimeOffset Until) BlockedWindowFor(Service service, DateTimeOffset startsAt) =>
-        (Appointment.BlockedFromFor(startsAt, service.ScheduleBuffer.BeforeMinutes),
-         Appointment.BlockedUntilFor(startsAt, service.Duration.DefaultMinutes, service.ScheduleBuffer.AfterMinutes));
 
     private async Task<IReadOnlyList<AppointmentOverlapResponse>> ToResponsesAsync(
         IReadOnlyList<Appointment> appointments,

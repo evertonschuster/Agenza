@@ -77,14 +77,20 @@ public class Appointment : TenantOwnedEntity
         return DomainResult.Success(new Appointment(Guid.CreateVersion7(), data, startsAt));
     }
 
-    public static bool IsWithinReach(DateTimeOffset startsAt, DateTimeOffset now) =>
-        startsAt >= now.AddYears(-MaxDistanceYears) && startsAt <= now.AddYears(MaxDistanceYears);
+    public static bool IsWithinReach(DateTimeOffset startsAt, DateTimeOffset now)
+    {
+        return startsAt >= now.AddYears(-MaxDistanceYears) && startsAt <= now.AddYears(MaxDistanceYears);
+    }
 
-    public static DateTimeOffset BlockedFromFor(DateTimeOffset startsAt, int beforeMinutes) =>
-        startsAt.AddMinutes(-beforeMinutes);
+    public static DateTimeOffset BlockedFromFor(DateTimeOffset startsAt, int beforeMinutes)
+    {
+        return startsAt.AddMinutes(-beforeMinutes);
+    }
 
-    public static DateTimeOffset BlockedUntilFor(DateTimeOffset startsAt, int defaultMinutes, int afterMinutes) =>
-        startsAt.AddMinutes(defaultMinutes + afterMinutes);
+    public static DateTimeOffset BlockedUntilFor(DateTimeOffset startsAt, int defaultMinutes, int afterMinutes)
+    {
+        return startsAt.AddMinutes(defaultMinutes + afterMinutes);
+    }
 
     // The modality a booking takes, from what the service offers and what was asked; a service that offers one format
     // fixes it, one that offers both needs the choice.
