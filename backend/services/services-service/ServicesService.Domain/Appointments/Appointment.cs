@@ -46,8 +46,9 @@ public class Appointment : TenantOwnedEntity
         Buffer = data.Buffer;
         Pricing = data.Pricing;
         Notes = data.Notes;
-        BlockedFrom = BlockedFromFor(startsAt, data.Buffer.BeforeMinutes);
-        BlockedUntil = BlockedUntilFor(startsAt, data.Duration.DefaultMinutes, data.Buffer.AfterMinutes);
+        var blockedWindow = BlockedWindow.Of(startsAt, data.Buffer.BeforeMinutes, data.Duration.DefaultMinutes, data.Buffer.AfterMinutes);
+        BlockedFrom = blockedWindow.From;
+        BlockedUntil = blockedWindow.Until;
     }
 
     public static DomainResult<Appointment> Create(AppointmentData data, DateTimeOffset now)
@@ -69,16 +70,6 @@ public class Appointment : TenantOwnedEntity
     public static bool IsWithinReach(DateTimeOffset startsAt, DateTimeOffset now)
     {
         return startsAt >= now.AddYears(-MaxDistanceYears) && startsAt <= now.AddYears(MaxDistanceYears);
-    }
-
-    public static DateTimeOffset BlockedFromFor(DateTimeOffset startsAt, int beforeMinutes)
-    {
-        return startsAt.AddMinutes(-beforeMinutes);
-    }
-
-    public static DateTimeOffset BlockedUntilFor(DateTimeOffset startsAt, int defaultMinutes, int afterMinutes)
-    {
-        return startsAt.AddMinutes(defaultMinutes + afterMinutes);
     }
 
     public static DomainResult<AppointmentModality> ResolveModality(bool serviceAttendsInPerson, bool serviceAttendsOnline, AppointmentModality? requested)

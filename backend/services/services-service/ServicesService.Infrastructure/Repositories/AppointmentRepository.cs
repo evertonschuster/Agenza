@@ -37,10 +37,10 @@ public class AppointmentRepository : RepositoryBase<Appointment>, IAppointmentRe
         return AnyAsync(appointment => appointment.ServiceId == serviceId, cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Appointment>> ListOverlappingAsync(DateTimeOffset blockedFrom, DateTimeOffset blockedUntil, int limit, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Appointment>> ListOverlappingAsync(BlockedWindow window, int limit, CancellationToken cancellationToken)
     {
         return await Set
-            .Where(appointment => appointment.BlockedFrom < blockedUntil && appointment.BlockedUntil > blockedFrom)
+            .Where(appointment => appointment.BlockedFrom < window.Until && appointment.BlockedUntil > window.From)
             .OrderBy(appointment => appointment.StartsAt)
             .ThenBy(appointment => appointment.Id)
             .Take(limit)

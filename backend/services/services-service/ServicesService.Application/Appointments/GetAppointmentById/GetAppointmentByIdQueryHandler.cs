@@ -13,19 +13,19 @@ public sealed class GetAppointmentByIdQueryHandler(
         var appointment = await appointmentRepository.GetByIdAsync(query.AppointmentId, cancellationToken);
         if (appointment is null)
         {
-            return Result.Failure<AppointmentResponse>(Error.NotFound("Appointment.NotFound", "O agendamento não foi encontrado."));
+            return Result.Failure<AppointmentResponse>(AppointmentErrors.AppointmentNotFound);
         }
 
         var client = await clientRepository.GetByIdAsync(appointment.ClientId, cancellationToken);
         if (client is null)
         {
-            return Result.Failure<AppointmentResponse>(Error.NotFound("Client.NotFound", "A pessoa não foi encontrada."));
+            return Result.Failure<AppointmentResponse>(AppointmentErrors.ClientNotFound);
         }
 
         var service = await serviceRepository.GetByIdAsync(appointment.ServiceId, cancellationToken);
         if (service is null)
         {
-            return Result.Failure<AppointmentResponse>(Error.NotFound("Service.NotFound", "O serviço não foi encontrado."));
+            return Result.Failure<AppointmentResponse>(AppointmentErrors.ServiceNotFound);
         }
 
         return AppointmentResponse.FromAppointment(appointment, client, service);

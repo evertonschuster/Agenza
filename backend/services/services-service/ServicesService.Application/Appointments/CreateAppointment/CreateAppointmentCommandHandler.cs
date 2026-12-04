@@ -15,47 +15,57 @@ public sealed class CreateAppointmentCommandHandler(
         var client = await clientRepository.GetByIdAsync(command.ClientId, cancellationToken);
         if (client is null)
         {
-            return Result.Failure<AppointmentResponse>(Error.NotFound("Client.NotFound", "A pessoa não foi encontrada."));
+            return Result.Failure<AppointmentResponse>(AppointmentErrors.ClientNotFound);
         }
 
         var service = await serviceRepository.GetByIdAsync(command.ServiceId, cancellationToken);
         if (service is null)
         {
-            return Result.Failure<AppointmentResponse>(Error.NotFound("Service.NotFound", "O serviço não foi encontrado."));
+            return Result.Failure<AppointmentResponse>(AppointmentErrors.ServiceNotFound);
         }
 
+        var unavailable = FindUnavailableParty(client, service);
+        if (unavailable is { } unavailableError)
+        {
+            return Result.Failure<AppointmentResponse>(unavailableError);
+        }
+
+        var modality = Appointment.ResolveModality(service.Modality.AttendsInPerson, service.Modality.AttendsOnline, command.Modality);
+        if (modality.IsFailure)
+        {
+            return Result.Failure<AppointmentResponse>(AppointmentErrors.ModalityRefused(modality.Error));
+        }
+
+        var created = Appointment.Create(command.ToAppointmentData(service, modality.Value), timeProvider.GetUtcNow());
+        if (created.IsFailure)
+        {
+            return Result.Failure<AppointmentResponse>(created.Error.ToApplicationError());
+        }
+
+        var appointment = created.Value;
+        appointmentRepository.Add(appointment);
+
+        var saved = await unitOfWork.SaveChangesAsync(cancellationToken);
+        if (saved.IsFailure)
+        {
+            return Result.Failure<AppointmentResponse>(AppointmentErrors.SaveFailed);
+        }
+
+        return AppointmentResponse.FromAppointment(appointment, client, service);
+    }
+
+    private static Error? FindUnavailableParty(Client client, Service service)
+    {
         if (client.Status == Status.Inactive)
         {
-            return Result.Failure<AppointmentResponse>(Error.Conflict("Appointment.ClientInactive", "A pessoa está inativa e não pode receber agendamentos.", field: "ClientId"));
+            return AppointmentErrors.ClientInactive;
         }
 
         if (service.Status == Status.Inactive)
         {
-            return Result.Failure<AppointmentResponse>(Error.Conflict("Appointment.ServiceInactive", "O serviço está indisponível para agendamento.", field: "ServiceId"));
+            return AppointmentErrors.ServiceInactive;
         }
 
-        var modalityResult = Appointment.ResolveModality(service.Modality.AttendsInPerson, service.Modality.AttendsOnline, command.Modality);
-        if (modalityResult.IsFailure)
-        {
-            return Result.Failure<AppointmentResponse>(Error.Conflict(modalityResult.Error.Code, modalityResult.Error.Message, field: "Modality"));
-        }
-
-        var data = command.ToAppointmentData(service, modalityResult.Value);
-        var appointmentResult = Appointment.Create(data, timeProvider.GetUtcNow());
-        if (appointmentResult.IsFailure)
-        {
-            return Result.Failure<AppointmentResponse>(appointmentResult.Error.ToApplicationError());
-        }
-
-        var appointment = appointmentResult.Value;
-        appointmentRepository.Add(appointment);
-
-        var saveResult = await unitOfWork.SaveChangesAsync(cancellationToken);
-        if (saveResult.IsFailure)
-        {
-            return Result.Failure<AppointmentResponse>(Error.Conflict("Appointment.SaveFailed", "Não foi possível salvar o agendamento. Tente novamente."));
-        }
-
-        return AppointmentResponse.FromAppointment(appointment, client, service);
+        return null;
     }
 }

@@ -16,15 +16,14 @@ public sealed class CheckAppointmentOverlapQueryHandler(
         var service = await serviceRepository.GetByIdAsync(query.ServiceId, cancellationToken);
         if (service is null)
         {
-            return Result.Failure<IReadOnlyList<AppointmentOverlapResponse>>(Error.NotFound("Service.NotFound", "O serviço não foi encontrado."));
+            return Result.Failure<IReadOnlyList<AppointmentOverlapResponse>>(AppointmentErrors.ServiceNotFound);
         }
 
-        var blockedFrom = Appointment.BlockedFromFor(query.StartsAt, service.ScheduleBuffer.BeforeMinutes);
-        var blockedUntil = Appointment.BlockedUntilFor(query.StartsAt, service.Duration.DefaultMinutes, service.ScheduleBuffer.AfterMinutes);
+        var window = BlockedWindow.Of(query.StartsAt, service.ScheduleBuffer.BeforeMinutes, service.Duration.DefaultMinutes, service.ScheduleBuffer.AfterMinutes);
+        var overlapping = await appointmentRepository.ListOverlappingAsync(window, MaxResults, cancellationToken);
+        var responses = await ToResponsesAsync(overlapping, cancellationToken);
 
-        var overlapping = await appointmentRepository.ListOverlappingAsync(blockedFrom, blockedUntil, MaxResults, cancellationToken);
-
-        return Result.Success(await ToResponsesAsync(overlapping, cancellationToken));
+        return Result.Success(responses);
     }
 
     private async Task<IReadOnlyList<AppointmentOverlapResponse>> ToResponsesAsync(IReadOnlyList<Appointment> appointments, CancellationToken cancellationToken)
@@ -34,22 +33,43 @@ public sealed class CheckAppointmentOverlapQueryHandler(
             return [];
         }
 
-        var clients = await clientRepository.GetByIdsAsync(appointments.Select(appointment => appointment.ClientId).Distinct().ToList(), cancellationToken);
-        var services = await serviceRepository.GetByIdsAsync(appointments.Select(appointment => appointment.ServiceId).Distinct().ToList(), cancellationToken);
-
-        var clientsById = clients.ToDictionary(client => client.Id);
-        var servicesById = services.ToDictionary(service => service.Id);
+        var clientsById = await LoadClientsByIdAsync(appointments, cancellationToken);
+        var servicesById = await LoadServicesByIdAsync(appointments, cancellationToken);
 
         var responses = new List<AppointmentOverlapResponse>(appointments.Count);
         foreach (var appointment in appointments)
         {
-            if (clientsById.TryGetValue(appointment.ClientId, out var client)
-                && servicesById.TryGetValue(appointment.ServiceId, out var service))
+            if (!clientsById.TryGetValue(appointment.ClientId, out var client)
+                || !servicesById.TryGetValue(appointment.ServiceId, out var service))
             {
-                responses.Add(new AppointmentOverlapResponse(appointment.Id, AppointmentClientSummary.FromClient(client), AppointmentServiceSummary.FromService(service), appointment.StartsAt, appointment.EndsAt));
+                continue;
             }
+
+            responses.Add(new AppointmentOverlapResponse(appointment.Id, AppointmentClientSummary.FromClient(client), AppointmentServiceSummary.FromService(service), appointment.StartsAt, appointment.EndsAt));
         }
 
         return responses;
+    }
+
+    private async Task<Dictionary<Guid, Client>> LoadClientsByIdAsync(IReadOnlyList<Appointment> appointments, CancellationToken cancellationToken)
+    {
+        var clientIds = appointments
+            .Select(appointment => appointment.ClientId)
+            .Distinct()
+            .ToList();
+        var clients = await clientRepository.GetByIdsAsync(clientIds, cancellationToken);
+
+        return clients.ToDictionary(client => client.Id);
+    }
+
+    private async Task<Dictionary<Guid, Service>> LoadServicesByIdAsync(IReadOnlyList<Appointment> appointments, CancellationToken cancellationToken)
+    {
+        var serviceIds = appointments
+            .Select(appointment => appointment.ServiceId)
+            .Distinct()
+            .ToList();
+        var services = await serviceRepository.GetByIdsAsync(serviceIds, cancellationToken);
+
+        return services.ToDictionary(service => service.Id);
     }
 }
