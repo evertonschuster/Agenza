@@ -16,6 +16,11 @@ public sealed record AppointmentResponse(
 {
     public static AppointmentResponse FromAppointment(Appointment appointment, Client client, Service service)
     {
-        return new AppointmentResponse(appointment.Id, AppointmentClientSummary.FromClient(client), AppointmentServiceSummary.FromService(service), appointment.StartsAt, appointment.EndsAt, appointment.Modality, appointment.Status, appointment.Buffer.BeforeMinutes, appointment.Buffer.AfterMinutes, appointment.Pricing.Price, appointment.Pricing.MaxDiscountPercentage, appointment.Notes?.Value);
+        var clientSummary = AppointmentClientSummary.FromClient(client);
+        var serviceSummary = AppointmentServiceSummary.FromService(service);
+        var buffer = appointment.Buffer;
+        var pricing = appointment.Pricing;
+
+        return new AppointmentResponse(appointment.Id, clientSummary, serviceSummary, appointment.StartsAt, appointment.EndsAt, appointment.Modality, appointment.Status, buffer.BeforeMinutes, buffer.AfterMinutes, pricing.Price, pricing.MaxDiscountPercentage, appointment.Notes?.Value);
     }
 }

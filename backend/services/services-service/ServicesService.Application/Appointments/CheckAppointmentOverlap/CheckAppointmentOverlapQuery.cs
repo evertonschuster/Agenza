@@ -14,4 +14,13 @@ public sealed record AppointmentOverlapResponse(
     AppointmentClientSummary Client,
     AppointmentServiceSummary Service,
     DateTimeOffset StartsAt,
-    DateTimeOffset EndsAt);
+    DateTimeOffset EndsAt)
+{
+    public static AppointmentOverlapResponse FromAppointment(Appointment appointment, Client client, Service service)
+    {
+        var clientSummary = AppointmentClientSummary.FromClient(client);
+        var serviceSummary = AppointmentServiceSummary.FromService(service);
+
+        return new AppointmentOverlapResponse(appointment.Id, clientSummary, serviceSummary, appointment.StartsAt, appointment.EndsAt);
+    }
+}
