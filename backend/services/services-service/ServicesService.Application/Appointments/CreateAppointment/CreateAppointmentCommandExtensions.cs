@@ -2,10 +2,7 @@ namespace ServicesService.Application.Appointments.CreateAppointment;
 
 public static class CreateAppointmentCommandExtensions
 {
-    public static AppointmentData ToAppointmentData(
-        this CreateAppointmentCommand command,
-        Service service,
-        AppointmentModality modality)
+    public static AppointmentData ToAppointmentData(this CreateAppointmentCommand command, Service service, AppointmentModality modality)
     {
         var duration = BookedDuration.Create(
             service.Duration.MinMinutes,

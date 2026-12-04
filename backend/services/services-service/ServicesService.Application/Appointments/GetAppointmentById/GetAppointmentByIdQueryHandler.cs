@@ -8,9 +8,7 @@ public sealed class GetAppointmentByIdQueryHandler(
     IClientRepository clientRepository,
     IServiceRepository serviceRepository) : IQueryHandler<GetAppointmentByIdQuery, AppointmentResponse>
 {
-    public async Task<Result<AppointmentResponse>> Handle(
-        GetAppointmentByIdQuery query,
-        CancellationToken cancellationToken)
+    public async Task<Result<AppointmentResponse>> Handle(GetAppointmentByIdQuery query, CancellationToken cancellationToken)
     {
         var appointment = await appointmentRepository.GetByIdAsync(query.AppointmentId, cancellationToken);
         if (appointment is null)

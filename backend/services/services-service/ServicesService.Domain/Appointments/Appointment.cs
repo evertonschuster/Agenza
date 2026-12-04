@@ -89,10 +89,7 @@ public class Appointment : TenantOwnedEntity
         return startsAt.AddMinutes(defaultMinutes + afterMinutes);
     }
 
-    public static DomainResult<AppointmentModality> ResolveModality(
-        bool serviceAttendsInPerson,
-        bool serviceAttendsOnline,
-        AppointmentModality? requested)
+    public static DomainResult<AppointmentModality> ResolveModality(bool serviceAttendsInPerson, bool serviceAttendsOnline, AppointmentModality? requested)
     {
         if (serviceAttendsInPerson && serviceAttendsOnline)
         {

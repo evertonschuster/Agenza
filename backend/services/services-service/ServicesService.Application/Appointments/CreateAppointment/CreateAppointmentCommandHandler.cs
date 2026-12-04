@@ -10,9 +10,7 @@ public sealed class CreateAppointmentCommandHandler(
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider) : ICommandHandler<CreateAppointmentCommand, AppointmentResponse>
 {
-    public async Task<Result<AppointmentResponse>> Handle(
-        CreateAppointmentCommand command,
-        CancellationToken cancellationToken)
+    public async Task<Result<AppointmentResponse>> Handle(CreateAppointmentCommand command, CancellationToken cancellationToken)
     {
         var client = await clientRepository.GetByIdAsync(command.ClientId, cancellationToken);
         if (client is null)

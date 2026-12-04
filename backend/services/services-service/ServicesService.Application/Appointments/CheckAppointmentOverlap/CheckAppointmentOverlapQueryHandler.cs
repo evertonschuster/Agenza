@@ -11,9 +11,7 @@ public sealed class CheckAppointmentOverlapQueryHandler(
 {
     public const int MaxResults = 20;
 
-    public async Task<Result<IReadOnlyList<AppointmentOverlapResponse>>> Handle(
-        CheckAppointmentOverlapQuery query,
-        CancellationToken cancellationToken)
+    public async Task<Result<IReadOnlyList<AppointmentOverlapResponse>>> Handle(CheckAppointmentOverlapQuery query, CancellationToken cancellationToken)
     {
         var service = await serviceRepository.GetByIdAsync(query.ServiceId, cancellationToken);
         if (service is null)
@@ -37,9 +35,7 @@ public sealed class CheckAppointmentOverlapQueryHandler(
         return Result.Success(await ToResponsesAsync(overlapping, cancellationToken));
     }
 
-    private async Task<IReadOnlyList<AppointmentOverlapResponse>> ToResponsesAsync(
-        IReadOnlyList<Appointment> appointments,
-        CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<AppointmentOverlapResponse>> ToResponsesAsync(IReadOnlyList<Appointment> appointments, CancellationToken cancellationToken)
     {
         if (appointments.Count == 0)
         {

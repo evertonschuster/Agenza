@@ -36,9 +36,7 @@ public class AppointmentsController : AgenzaControllerBase
     [ProducesResponseType<ApiResponse<IReadOnlyList<AppointmentOverlapResponse>>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> CheckOverlap(
-        [FromQuery] CheckAppointmentOverlapQuery query,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> CheckOverlap([FromQuery] CheckAppointmentOverlapQuery query, CancellationToken cancellationToken)
     {
         var result = await _dispatcher.Query(query, cancellationToken);
         return result.ToActionResult(this, overlaps => Ok(overlaps));
