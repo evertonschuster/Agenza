@@ -7,7 +7,6 @@ public sealed class CreateAppointmentCommandHandler(
     IAppointmentRepository appointmentRepository,
     IClientRepository clientRepository,
     IServiceRepository serviceRepository,
-    IAppointmentReferenceLock referenceLock,
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider) : ICommandHandler<CreateAppointmentCommand, AppointmentResponse>
 {
@@ -15,8 +14,6 @@ public sealed class CreateAppointmentCommandHandler(
         CreateAppointmentCommand command,
         CancellationToken cancellationToken)
     {
-        await referenceLock.HoldForBookingAsync(command.ClientId, command.ServiceId, cancellationToken);
-
         var client = await clientRepository.GetByIdAsync(command.ClientId, cancellationToken);
         if (client is null)
         {

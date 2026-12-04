@@ -38,7 +38,6 @@ public static class DependencyInjection
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IClientRepository, ClientRepository>();
         services.AddScoped<IAppointmentRepository, AppointmentRepository>();
-        services.AddScoped<IAppointmentReferenceLock, AppointmentReferenceLock>();
         services.AddScoped<ICodeGenerator, CodeGenerator>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
