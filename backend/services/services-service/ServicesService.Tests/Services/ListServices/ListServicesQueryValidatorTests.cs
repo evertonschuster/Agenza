@@ -6,6 +6,30 @@ public class ListServicesQueryValidatorTests
 {
     private readonly ListServicesQueryValidator _validator = new();
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData(ServiceStatusFilter.Active)]
+    [InlineData(ServiceStatusFilter.Inactive)]
+    [InlineData(ServiceStatusFilter.All)]
+    public void Validate_ComSituacaoValidaOuAusente_Aceita(ServiceStatusFilter? status)
+    {
+        _validator.Validate(new ListServicesQuery(Status: status)).IsValid.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(4)]
+    public void Validate_ComSituacaoDesconhecida_RecusaNoCampoStatus(int status)
+    {
+        var result = _validator.Validate(new ListServicesQuery(Status: (ServiceStatusFilter)status));
+
+        var error = result.Errors.Should().ContainSingle().Subject;
+        error.PropertyName.Should().Be("Status");
+        error.ErrorCode.Should().Be("Service.StatusInvalid");
+        error.ErrorMessage.Should().Be("A situação deve ser active, inactive ou all.");
+    }
+
     public static TheoryData<string, ListServicesQuery, string, string> EveryRule()
     {
         return new TheoryData<string, ListServicesQuery, string, string>

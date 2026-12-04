@@ -22,9 +22,16 @@ public class ServiceRepository : RepositoryBase<Service>, IServiceRepository
 
     private static IOrderedQueryable<Service> FilterAndOrder(IQueryable<Service> query, ServiceListFilter filter)
     {
+        if (filter.Status is { } status)
+        {
+            query = query.Where(service => service.Status == status);
+        }
+
         if (filter.Text is { } text)
         {
-            query = query.Where(service => EF.Property<string>(service, "NameNormalized").Contains(text));
+            query = filter.ExactCode is { } code
+                ? query.Where(service => EF.Property<string>(service, "NameNormalized").Contains(text) || service.Code == code)
+                : query.Where(service => EF.Property<string>(service, "NameNormalized").Contains(text));
         }
 
         if (filter.CategoryId is { } categoryId)

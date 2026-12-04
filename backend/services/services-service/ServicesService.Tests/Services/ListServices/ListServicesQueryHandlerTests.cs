@@ -156,32 +156,32 @@ public class ListServicesQueryHandlerTests
     }
 
     [Fact]
-    public async Task Handle_PassesTheFiltersAndThePageToTheRepositoryAsOneFilter()
+    public async Task Handle_ComTodosOsFiltros_EncaminhaBuscaCodigoCategoriaEtiquetaESituacaoAoRepositorio()
     {
         var handler = CreateHandler(out var serviceRepository);
         var categoryId = Guid.NewGuid();
         var tagId = Guid.NewGuid();
-        var search = SearchText.Create("  Cut ").Value;
+        var search = SearchText.Create("  123 ").Value;
 
         var result = await handler.Handle(
-            new ListServicesQuery(Search: search, CategoryId: categoryId, TagId: tagId) { Page = 2, PageSize = 5 },
+            new ListServicesQuery(Search: search, CategoryId: categoryId, TagId: tagId, Status: ServiceStatusFilter.Inactive) { Page = 2, PageSize = 5 },
             CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
         await serviceRepository.Received(1).ListAsync(
-            Arg.Is(new ServiceListFilter(2, 5, "cut", categoryId, tagId)),
+            Arg.Is(new ServiceListFilter(2, 5, "123", categoryId, tagId, 123, Status.Inactive)),
             Arg.Any<CancellationToken>());
     }
 
     [Fact]
-    public async Task Handle_WithoutFilters_AsksForTheFirstPageWithNoFilter()
+    public async Task Handle_SemParametros_PedePrimeiraPaginaSomenteDeAtivos()
     {
         var handler = CreateHandler(out var serviceRepository);
 
         await handler.Handle(new ListServicesQuery(), CancellationToken.None);
 
         await serviceRepository.Received(1).ListAsync(
-            Arg.Is(new ServiceListFilter(1, 20, null, null, null)),
+            Arg.Is(new ServiceListFilter(1, 20, null, null, null, null, Status.Active)),
             Arg.Any<CancellationToken>());
     }
 

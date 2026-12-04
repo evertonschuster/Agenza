@@ -2,6 +2,7 @@ using System.Text.Json;
 using Admin.SharedKernel;
 using ServicesService.Application.Services;
 using ServicesService.Application.Services.CreateService;
+using ServicesService.Application.Services.ListServices;
 
 namespace ServicesService.Tests.Services;
 
@@ -10,6 +11,48 @@ public class ServiceWireContractTests
     private static readonly JsonSerializerOptions Options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
         .AddValueObjectConverters(TimeProvider.System)
         .AddEnumNameConverter();
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("""{"status": null}""")]
+    public void Consulta_SemSituacaoOuComNull_FiltraSomenteAtivos(string json)
+    {
+        var query = JsonSerializer.Deserialize<ListServicesQuery>(json, Options)!;
+
+        query.ToFilter().Status.Should().Be(Status.Active);
+    }
+
+    [Theory]
+    [InlineData("active", Status.Active)]
+    [InlineData("inactive", Status.Inactive)]
+    [InlineData("all", null)]
+    public void Consulta_ComSituacaoTextual_MapeiaOFiltro(string raw, Status? expected)
+    {
+        var query = JsonSerializer.Deserialize<ListServicesQuery>($$"""{"status": "{{raw}}"}""", Options)!;
+
+        query.ToFilter().Status.Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData("""{"status": "unknown"}""")]
+    [InlineData("""{"status": 1}""")]
+    public void Consulta_ComSituacaoDesconhecidaOuNumerica_Recusa(string json)
+    {
+        var act = () => JsonSerializer.Deserialize<ListServicesQuery>(json, Options);
+
+        act.Should().Throw<JsonException>();
+    }
+
+    [Fact]
+    public void Consulta_ComBuscaNumerica_LigaTextoECodigoSemNovoParametro()
+    {
+        var query = JsonSerializer.Deserialize<ListServicesQuery>("""{"search": " 00123 ", "status": "all"}""", Options)!;
+
+        var filter = query.ToFilter();
+        filter.Text.Should().Be("00123");
+        filter.ExactCode.Should().Be(123);
+        filter.Status.Should().BeNull();
+    }
 
     private const string Body = """
         {

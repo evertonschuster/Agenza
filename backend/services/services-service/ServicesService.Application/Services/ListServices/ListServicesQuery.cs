@@ -1,18 +1,32 @@
 using System.ComponentModel;
+using System.Globalization;
 using Admin.SharedKernel;
 
 namespace ServicesService.Application.Services.ListServices;
 
 public sealed record ListServicesQuery(
-    [property: Description("Trecho do nome do serviço, com até 254 caracteres. Ignora maiúsculas, minúsculas e espaços nas extremidades. Não busca por código. Ausente, null, vazio ou só espaços não filtra por nome.")]
+    [property: Description("Trecho do nome ou código exato do serviço, com até 254 caracteres. Ignora maiúsculas, minúsculas e espaços nas extremidades. Um texto formado somente por dígitos que represente um inteiro positivo também busca pelo código exato, sem deixar de buscar no nome. Ausente, null, vazio ou só espaços não aplica busca.")]
     SearchText? Search = null,
     [property: Description("ID da categoria em formato UUID para filtrar os serviços. Use um ID de list_categories. Omita ou envie null para qualquer categoria.")]
     Guid? CategoryId = null,
     [property: Description("ID de uma etiqueta em formato UUID para filtrar os serviços. Use um ID de list_tags. Omita ou envie null para qualquer etiqueta. Os filtros informados são combinados.")]
-    Guid? TagId = null) : PagedQuery, IQuery<PagedResult<ServiceResponse>>
+    Guid? TagId = null,
+    [property: Description("Situação do serviço: active (somente ativos), inactive (somente inativos) ou all (todos). Ausente ou null lista somente ativos.")]
+    ServiceStatusFilter? Status = null) : PagedQuery, IQuery<PagedResult<ServiceResponse>>
 {
     public ServiceListFilter ToFilter()
     {
-        return new ServiceListFilter(Page, PageSize, Search?.Value, CategoryId, TagId);
+        var text = Search?.Value;
+        var exactCode = int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var code) && code > 0
+            ? code
+            : (int?)null;
+        var status = Status switch
+        {
+            ServiceStatusFilter.All => (Domain.Common.Status?)null,
+            ServiceStatusFilter.Inactive => Domain.Common.Status.Inactive,
+            _ => Domain.Common.Status.Active,
+        };
+
+        return new ServiceListFilter(Page, PageSize, text, CategoryId, TagId, exactCode, status);
     }
 }

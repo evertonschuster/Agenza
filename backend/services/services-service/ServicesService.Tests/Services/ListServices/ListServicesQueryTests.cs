@@ -11,23 +11,77 @@ public class ListServicesQueryTests
     }
 
     [Fact]
-    public void ToFilter_OfTheDefaultQuery_AsksForTheFirstPageWithNoFilter()
+    public void ToFilter_SemParametros_PedePrimeiraPaginaSomenteDeAtivos()
     {
-        new ListServicesQuery().ToFilter().Should().Be(new ServiceListFilter(1, 20, null, null, null));
+        new ListServicesQuery().ToFilter().Should().Be(new ServiceListFilter(1, 20, null, null, null, null, Status.Active));
     }
 
     [Fact]
-    public void ToFilter_CarriesThePageTheSizeAndEveryFilterOfTheQuery()
+    public void ToFilter_ComTodosOsFiltros_PreservaPaginaTextoCategoriaEtiquetaCodigoESituacao()
     {
         var categoryId = Guid.NewGuid();
         var tagId = Guid.NewGuid();
-        var query = new ListServicesQuery(Search: SearchTextOf("  Cut "), CategoryId: categoryId, TagId: tagId)
+        var query = new ListServicesQuery(Search: SearchTextOf("  00123 "), CategoryId: categoryId, TagId: tagId, Status: ServiceStatusFilter.Inactive)
         {
             Page = 2,
             PageSize = 5,
         };
 
-        query.ToFilter().Should().Be(new ServiceListFilter(2, 5, "cut", categoryId, tagId));
+        query.ToFilter().Should().Be(new ServiceListFilter(2, 5, "00123", categoryId, tagId, 123, Status.Inactive));
+    }
+
+    [Theory]
+    [InlineData(null, Status.Active)]
+    [InlineData(ServiceStatusFilter.Active, Status.Active)]
+    [InlineData(ServiceStatusFilter.Inactive, Status.Inactive)]
+    [InlineData(ServiceStatusFilter.All, null)]
+    public void ToFilter_ComSituacao_MapeiaParaARestricaoDoDominio(ServiceStatusFilter? input, Status? expected)
+    {
+        new ListServicesQuery(Status: input).ToFilter().Status.Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData("1", 1)]
+    [InlineData("  123 ", 123)]
+    [InlineData("00123", 123)]
+    [InlineData("2147483647", int.MaxValue)]
+    public void ToFilter_ComInteiroPositivo_ExtraiCodigoExatoEPreservaTexto(string raw, int expected)
+    {
+        var filter = new ListServicesQuery(Search: SearchTextOf(raw)).ToFilter();
+
+        filter.ExactCode.Should().Be(expected);
+        filter.Text.Should().Be(raw.Trim());
+    }
+
+    [Theory]
+    [InlineData("massagem")]
+    [InlineData("#123")]
+    [InlineData("12a")]
+    [InlineData("-123")]
+    [InlineData("+123")]
+    [InlineData("0")]
+    [InlineData("000")]
+    [InlineData("1.23")]
+    [InlineData("1,23")]
+    [InlineData("1 23")]
+    [InlineData("2147483648")]
+    [InlineData("１２３")]
+    public void ToFilter_SemCodigoPositivoValido_PreservaSomenteBuscaPorNome(string raw)
+    {
+        var filter = new ListServicesQuery(Search: SearchTextOf(raw)).ToFilter();
+
+        filter.ExactCode.Should().BeNull();
+        filter.Text.Should().Be(raw);
+    }
+
+    [Fact]
+    public void ToFilter_ComBuscaNumericaNoLimiteDeTexto_NaoFalhaPorOverflow()
+    {
+        var raw = new string('9', SearchText.MaxLength);
+        var filter = new ListServicesQuery(Search: SearchTextOf(raw)).ToFilter();
+
+        filter.ExactCode.Should().BeNull();
+        filter.Text.Should().Be(raw);
     }
 
     [Theory]
