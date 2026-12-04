@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using Admin.SharedKernel;
+using ServicesService.Application.Common;
 
 namespace ServicesService.Application.Services.ListServices;
 
@@ -12,7 +13,7 @@ public sealed record ListServicesQuery(
     [property: Description("ID de uma etiqueta em formato UUID para filtrar os serviços. Use um ID de list_tags. Omita ou envie null para qualquer etiqueta. Os filtros informados são combinados.")]
     Guid? TagId = null,
     [property: Description("Situação do serviço: active (somente ativos), inactive (somente inativos) ou all (todos). Ausente ou null lista somente ativos.")]
-    ServiceStatusFilter? Status = null) : PagedQuery, IQuery<PagedResult<ServiceResponse>>
+    StatusFilter? Status = null) : PagedQuery, IQuery<PagedResult<ServiceResponse>>
 {
     public ServiceListFilter ToFilter()
     {
@@ -22,8 +23,8 @@ public sealed record ListServicesQuery(
             : (int?)null;
         var status = Status switch
         {
-            ServiceStatusFilter.All => (Domain.Common.Status?)null,
-            ServiceStatusFilter.Inactive => Domain.Common.Status.Inactive,
+            StatusFilter.All => (Domain.Common.Status?)null,
+            StatusFilter.Inactive => Domain.Common.Status.Inactive,
             _ => Domain.Common.Status.Active,
         };
 

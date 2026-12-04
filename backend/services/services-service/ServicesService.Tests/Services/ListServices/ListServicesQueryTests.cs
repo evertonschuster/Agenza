@@ -1,3 +1,4 @@
+using ServicesService.Application.Common;
 using ServicesService.Application.Services;
 using ServicesService.Application.Services.ListServices;
 
@@ -21,7 +22,7 @@ public class ListServicesQueryTests
     {
         var categoryId = Guid.NewGuid();
         var tagId = Guid.NewGuid();
-        var query = new ListServicesQuery(Search: SearchTextOf("  00123 "), CategoryId: categoryId, TagId: tagId, Status: ServiceStatusFilter.Inactive)
+        var query = new ListServicesQuery(Search: SearchTextOf("  00123 "), CategoryId: categoryId, TagId: tagId, Status: StatusFilter.Inactive)
         {
             Page = 2,
             PageSize = 5,
@@ -32,10 +33,10 @@ public class ListServicesQueryTests
 
     [Theory]
     [InlineData(null, Status.Active)]
-    [InlineData(ServiceStatusFilter.Active, Status.Active)]
-    [InlineData(ServiceStatusFilter.Inactive, Status.Inactive)]
-    [InlineData(ServiceStatusFilter.All, null)]
-    public void ToFilter_ComSituacao_MapeiaParaARestricaoDoDominio(ServiceStatusFilter? input, Status? expected)
+    [InlineData(StatusFilter.Active, Status.Active)]
+    [InlineData(StatusFilter.Inactive, Status.Inactive)]
+    [InlineData(StatusFilter.All, null)]
+    public void ToFilter_ComSituacao_MapeiaParaARestricaoDoDominio(StatusFilter? input, Status? expected)
     {
         new ListServicesQuery(Status: input).ToFilter().Status.Should().Be(expected);
     }

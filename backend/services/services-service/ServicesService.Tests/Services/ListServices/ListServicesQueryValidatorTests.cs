@@ -1,3 +1,4 @@
+using ServicesService.Application.Common;
 using ServicesService.Application.Services.ListServices;
 
 namespace ServicesService.Tests.Services.ListServices;
@@ -8,10 +9,10 @@ public class ListServicesQueryValidatorTests
 
     [Theory]
     [InlineData(null)]
-    [InlineData(ServiceStatusFilter.Active)]
-    [InlineData(ServiceStatusFilter.Inactive)]
-    [InlineData(ServiceStatusFilter.All)]
-    public void Validate_ComSituacaoValidaOuAusente_Aceita(ServiceStatusFilter? status)
+    [InlineData(StatusFilter.Active)]
+    [InlineData(StatusFilter.Inactive)]
+    [InlineData(StatusFilter.All)]
+    public void Validate_ComSituacaoValidaOuAusente_Aceita(StatusFilter? status)
     {
         _validator.Validate(new ListServicesQuery(Status: status)).IsValid.Should().BeTrue();
     }
@@ -22,7 +23,7 @@ public class ListServicesQueryValidatorTests
     [InlineData(4)]
     public void Validate_ComSituacaoDesconhecida_RecusaNoCampoStatus(int status)
     {
-        var result = _validator.Validate(new ListServicesQuery(Status: (ServiceStatusFilter)status));
+        var result = _validator.Validate(new ListServicesQuery(Status: (StatusFilter)status));
 
         var error = result.Errors.Should().ContainSingle().Subject;
         error.PropertyName.Should().Be("Status");

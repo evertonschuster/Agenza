@@ -1,3 +1,4 @@
+using ServicesService.Application.Common;
 using ServicesService.Application.Clients.ListClients;
 
 namespace ServicesService.Tests.Clients.ListClients;
@@ -51,11 +52,11 @@ public class ListClientsQueryValidatorTests
     }
 
     [Theory]
-    [InlineData(ClientStatusFilter.Active)]
-    [InlineData(ClientStatusFilter.Inactive)]
-    [InlineData(ClientStatusFilter.All)]
+    [InlineData(StatusFilter.Active)]
+    [InlineData(StatusFilter.Inactive)]
+    [InlineData(StatusFilter.All)]
     [InlineData(null)]
-    public void Validate_WithAMemberOfTheEnumOrNoStatus_Passes(ClientStatusFilter? status)
+    public void Validate_WithAMemberOfTheEnumOrNoStatus_Passes(StatusFilter? status)
     {
         var result = _validator.Validate(new ListClientsQuery(Status: status));
 
