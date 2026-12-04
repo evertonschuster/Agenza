@@ -1,4 +1,5 @@
 using FluentValidation;
+using ServicesService.Application.Abstractions;
 
 namespace ServicesService.Application.Appointments.CreateAppointment;
 
@@ -23,14 +24,12 @@ public sealed class CreateAppointmentCommandValidator : AbstractValidator<Create
 
         RuleFor(command => command.StartsAt)
             .Must(startsAt => Appointment.IsWithinReach(startsAt, timeProvider.GetUtcNow()))
-            .WithErrorCode(Appointment.StartsAtOutOfRange.Code)
-            .WithMessage(Appointment.StartsAtOutOfRange.Message)
+            .WithDomainError(Appointment.StartsAtOutOfRange)
             .When(command => command.StartsAt != default);
 
         RuleFor(command => command.Modality)
             .IsInEnum()
-            .WithErrorCode(Appointment.ModalityInvalid.Code)
-            .WithMessage(Appointment.ModalityInvalid.Message)
+            .WithDomainError(Appointment.ModalityInvalid)
             .When(command => command.Modality is not null);
     }
 }

@@ -1,4 +1,5 @@
 using FluentValidation;
+using ServicesService.Application.Abstractions;
 
 namespace ServicesService.Application.Appointments.CheckAppointmentOverlap;
 
@@ -18,8 +19,7 @@ public sealed class CheckAppointmentOverlapQueryValidator : AbstractValidator<Ch
 
         RuleFor(query => query.StartsAt)
             .Must(startsAt => Appointment.IsWithinReach(startsAt, timeProvider.GetUtcNow()))
-            .WithErrorCode(Appointment.StartsAtOutOfRange.Code)
-            .WithMessage(Appointment.StartsAtOutOfRange.Message)
+            .WithDomainError(Appointment.StartsAtOutOfRange)
             .When(query => query.StartsAt != default);
     }
 }
