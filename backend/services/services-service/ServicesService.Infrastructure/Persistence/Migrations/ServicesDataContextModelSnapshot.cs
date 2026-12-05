@@ -17,7 +17,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205120454_AddAppointments";
+    public override string LastMigrationId => "20261205122227_AddAppointments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -202,6 +202,11 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                 b.Property<DateOnly?>("BirthDate")
                     .HasColumnType("date");
 
+                b.Property<int?>("BirthdayMonth")
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("integer")
+                    .HasComputedColumnSql("EXTRACT(MONTH FROM \"BirthDate\")::integer", true);
+
                 b.Property<string>("Cpf")
                     .HasMaxLength(11)
                     .HasColumnType("character varying(11)");
@@ -245,6 +250,11 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Phone")
                     .HasMaxLength(20)
                     .HasColumnType("character varying(20)");
+
+                b.Property<string>("PhoneNormalized")
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("text")
+                    .HasComputedColumnSql("regexp_replace(\"Phone\", '[^0-9]', '', 'g')", true);
 
                 b.Property<string>("Status")
                     .IsRequired()

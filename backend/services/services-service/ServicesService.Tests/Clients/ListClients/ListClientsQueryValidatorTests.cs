@@ -1,3 +1,4 @@
+using ServicesService.Application.Common.Filtering;
 using ServicesService.Application.Clients.ListClients;
 
 namespace ServicesService.Tests.Clients.ListClients;
@@ -51,11 +52,11 @@ public class ListClientsQueryValidatorTests
     }
 
     [Theory]
-    [InlineData(ClientStatusFilter.Active)]
-    [InlineData(ClientStatusFilter.Inactive)]
-    [InlineData(ClientStatusFilter.All)]
+    [InlineData(StatusFilter.Active)]
+    [InlineData(StatusFilter.Inactive)]
+    [InlineData(StatusFilter.All)]
     [InlineData(null)]
-    public void Validate_WithAMemberOfTheEnumOrNoStatus_Passes(ClientStatusFilter? status)
+    public void Validate_WithAMemberOfTheEnumOrNoStatus_Passes(StatusFilter? status)
     {
         var result = _validator.Validate(new ListClientsQuery(Status: status));
 
@@ -91,6 +92,43 @@ public class ListClientsQueryValidatorTests
         [
             "A página deve ser maior ou igual a 1.",
             "O tamanho da página deve ser entre 1 e 100.",
+        ]);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(12)]
+    public void Validate_AceitaMesDeAniversarioValidoOuAusente(int? month)
+    {
+        _validator.Validate(new ListClientsQuery(BirthdayMonth: month)).IsValid.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(13)]
+    [InlineData(int.MaxValue)]
+    public void Validate_RejeitaMesDeAniversarioForaDoIntervalo(int month)
+    {
+        var result = _validator.Validate(new ListClientsQuery(BirthdayMonth: month));
+
+        var error = result.Errors.Should().ContainSingle().Subject;
+        error.PropertyName.Should().Be("BirthdayMonth");
+        error.ErrorCode.Should().Be("Client.BirthdayMonthInvalid");
+        error.ErrorMessage.Should().Be("O mês de aniversário deve ser entre 1 e 12.");
+    }
+
+    [Fact]
+    public void Validate_RetornaErrosDeAniversarioEPaginacaoJuntos()
+    {
+        var result = _validator.Validate(new ListClientsQuery(BirthdayMonth: 13) { Page = 0 });
+
+        result.Errors.Select(error => (error.PropertyName, error.ErrorCode)).Should().BeEquivalentTo(
+        [
+            ("Page", "Paging.PageInvalid"),
+            ("BirthdayMonth", "Client.BirthdayMonthInvalid"),
         ]);
     }
 }

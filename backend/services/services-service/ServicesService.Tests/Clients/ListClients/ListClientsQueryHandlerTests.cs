@@ -1,4 +1,5 @@
 using Admin.SharedKernel;
+using ServicesService.Application.Common.Filtering;
 using ServicesService.Application.Abstractions;
 using ServicesService.Application.Clients;
 using ServicesService.Application.Clients.ListClients;
@@ -109,7 +110,7 @@ public class ListClientsQueryHandlerTests
         client.Inactivate();
         Returns([client], 1);
 
-        var result = await _handler.Handle(new ListClientsQuery(Status: ClientStatusFilter.All), CancellationToken.None);
+        var result = await _handler.Handle(new ListClientsQuery(Status: StatusFilter.All), CancellationToken.None);
 
         result.Value.Items.Should().ContainSingle().Which.Status.Should().Be(Status.Inactive);
     }
@@ -194,9 +195,31 @@ public class ListClientsQueryHandlerTests
     [Fact]
     public async Task Handle_CombinesTheSearchWithTheStatusFilter()
     {
-        await _handler.Handle(new ListClientsQuery(Search: SearchTextOf("Silva"), Status: ClientStatusFilter.Inactive) { Page = 3, PageSize = 50 }, CancellationToken.None);
+        await _handler.Handle(new ListClientsQuery(Search: SearchTextOf("Silva"), Status: StatusFilter.Inactive) { Page = 3, PageSize = 50 }, CancellationToken.None);
 
         await AssertListed("silva", null, Status.Inactive, page: 3, pageSize: 50);
+    }
+
+    [Fact]
+    public async Task Handle_EncaminhaOsFiltrosCombinadosSemConsultarAEtiquetaIndividualmente()
+    {
+        var tagId = Guid.NewGuid();
+        var query = new ListClientsQuery(SearchTextOf("(11) 99999-0000"), StatusFilter.Inactive, tagId, 2)
+        {
+            Page = 2,
+            PageSize = 10,
+        };
+
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Items.Should().BeEmpty();
+        result.Value.TotalCount.Should().Be(0);
+        result.Value.Page.Should().Be(2);
+        await _repository.Received(1).ListAsync(
+            new ClientListFilter(2, 10, "(11) 99999-0000", null, Status.Inactive, "11999990000", tagId, 2),
+            Arg.Any<CancellationToken>());
+        await _tagRepository.DidNotReceive().GetByIdAsync(tagId, Arg.Any<CancellationToken>());
     }
 
     [Fact]

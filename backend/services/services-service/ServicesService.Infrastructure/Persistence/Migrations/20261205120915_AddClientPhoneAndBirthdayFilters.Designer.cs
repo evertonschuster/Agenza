@@ -13,8 +13,8 @@ using ServicesService.Infrastructure.Persistence;
 namespace ServicesService.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(ServicesDataContext))]
-[Migration("20261205120454_AddAppointments")]
-partial class _20261205120454_AddAppointments
+[Migration("20261205120915_AddClientPhoneAndBirthdayFilters")]
+partial class _20261205120915_AddClientPhoneAndBirthdayFilters
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -26,116 +26,6 @@ partial class _20261205120454_AddAppointments
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
-
-        modelBuilder.Entity("ServicesService.Domain.Appointments.Appointment", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid");
-
-                b.Property<Guid>("ClientId")
-                    .HasColumnType("uuid");
-
-                b.Property<int>("Code")
-                    .HasColumnType("integer");
-
-                b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<Guid?>("CreatedBy")
-                    .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset?>("DeletedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<Guid?>("DeletedBy")
-                    .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset>("EndsAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<string>("Modality")
-                    .IsRequired()
-                    .HasMaxLength(16)
-                    .HasColumnType("character varying(16)");
-
-                b.Property<string>("Notes")
-                    .HasMaxLength(500)
-                    .HasColumnType("character varying(500)");
-
-                b.Property<Guid>("ServiceId")
-                    .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset>("StartsAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<string>("Status")
-                    .IsRequired()
-                    .HasMaxLength(16)
-                    .HasColumnType("character varying(16)");
-
-                b.Property<Guid>("TenantId")
-                    .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<Guid?>("UpdatedBy")
-                    .HasColumnType("uuid");
-
-                b.ComplexProperty(typeof(Dictionary<string, object>), "BufferTime", "ServicesService.Domain.Appointments.Appointment.BufferTime#BufferTime", b1 =>
-                    {
-                        b1.IsRequired();
-
-                        b1.Property<int>("AfterMinutes")
-                            .HasColumnType("integer");
-
-                        b1.Property<int>("BeforeMinutes")
-                            .HasColumnType("integer");
-                    });
-
-                b.ComplexProperty(typeof(Dictionary<string, object>), "Pricing", "ServicesService.Domain.Appointments.Appointment.Pricing#Pricing", b1 =>
-                    {
-                        b1.IsRequired();
-
-                        b1.Property<decimal>("MaxDiscountPercentage")
-                            .HasPrecision(5, 2)
-                            .HasColumnType("numeric(5,2)");
-
-                        b1.Property<decimal>("Price")
-                            .HasPrecision(10, 2)
-                            .HasColumnType("numeric(10,2)");
-                    });
-
-                b.HasKey("Id");
-
-                b.HasAlternateKey("TenantId", "Id");
-
-                b.HasIndex("DeletedAt");
-
-                b.HasIndex("TenantId");
-
-                b.HasIndex("TenantId", "Code")
-                    .IsUnique()
-                    .HasFilter("\"DeletedAt\" IS NULL");
-
-                b.HasIndex("TenantId", "ServiceId");
-
-                b.HasIndex("TenantId", "ClientId", "StartsAt");
-
-                b.ToTable("Appointments", "services", t =>
-                    {
-                        t.HasCheckConstraint("CK_Appointments_BufferTime", "\"BufferTime_BeforeMinutes\" BETWEEN 0 AND 120 AND \"BufferTime_AfterMinutes\" BETWEEN 0 AND 120");
-
-                        t.HasCheckConstraint("CK_Appointments_Modality", "\"Modality\" IN ('InPerson', 'Online')");
-
-                        t.HasCheckConstraint("CK_Appointments_Period", "\"StartsAt\" < \"EndsAt\"");
-
-                        t.HasCheckConstraint("CK_Appointments_Pricing", "\"Pricing_Price\" BETWEEN 0 AND 99999999.99 AND \"Pricing_MaxDiscountPercentage\" BETWEEN 0 AND 100");
-
-                        t.HasCheckConstraint("CK_Appointments_Status", "\"Status\" IN ('Scheduled')");
-                    });
-            });
 
         modelBuilder.Entity("ServicesService.Domain.Categories.Category", b =>
             {
@@ -200,6 +90,11 @@ partial class _20261205120454_AddAppointments
                 b.Property<DateOnly?>("BirthDate")
                     .HasColumnType("date");
 
+                b.Property<int?>("BirthdayMonth")
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("integer")
+                    .HasComputedColumnSql("EXTRACT(MONTH FROM \"BirthDate\")::integer", true);
+
                 b.Property<string>("Cpf")
                     .HasMaxLength(11)
                     .HasColumnType("character varying(11)");
@@ -243,6 +138,11 @@ partial class _20261205120454_AddAppointments
                 b.Property<string>("Phone")
                     .HasMaxLength(20)
                     .HasColumnType("character varying(20)");
+
+                b.Property<string>("PhoneNormalized")
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("text")
+                    .HasComputedColumnSql("regexp_replace(\"Phone\", '[^0-9]', '', 'g')", true);
 
                 b.Property<string>("Status")
                     .IsRequired()
@@ -508,17 +408,6 @@ partial class _20261205120454_AddAppointments
                     .HasColumnType("xid")
                     .HasColumnName("xmin");
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "BufferTime", "ServicesService.Domain.Services.Service.BufferTime#BufferTime", b1 =>
-                    {
-                        b1.IsRequired();
-
-                        b1.Property<int>("AfterMinutes")
-                            .HasColumnType("integer");
-
-                        b1.Property<int>("BeforeMinutes")
-                            .HasColumnType("integer");
-                    });
-
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Duration", "ServicesService.Domain.Services.Service.Duration#ServiceDuration", b1 =>
                     {
                         b1.IsRequired();
@@ -570,7 +459,20 @@ partial class _20261205120454_AddAppointments
                             .HasColumnType("numeric(10,2)");
                     });
 
+                b.ComplexProperty(typeof(Dictionary<string, object>), "ScheduleBuffer", "ServicesService.Domain.Services.Service.ScheduleBuffer#ScheduleBuffer", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<int>("AfterMinutes")
+                            .HasColumnType("integer");
+
+                        b1.Property<int>("BeforeMinutes")
+                            .HasColumnType("integer");
+                    });
+
                 b.HasKey("Id");
+
+                b.HasAlternateKey("TenantId", "Id");
 
                 b.HasIndex("DeletedAt");
 
@@ -588,13 +490,13 @@ partial class _20261205120454_AddAppointments
 
                 b.ToTable("Services", "services", t =>
                     {
-                        t.HasCheckConstraint("CK_Services_BufferTime", "\"BufferTime_BeforeMinutes\" BETWEEN 0 AND 120 AND \"BufferTime_AfterMinutes\" BETWEEN 0 AND 120 AND \"Duration_MaxMinutes\" + \"BufferTime_BeforeMinutes\" + \"BufferTime_AfterMinutes\" <= 1440");
-
                         t.HasCheckConstraint("CK_Services_Modality", "\"Modality_AttendsInPerson\" OR \"Modality_AttendsOnline\"");
 
                         t.HasCheckConstraint("CK_Services_Pricing", "\"Pricing_Price\" BETWEEN 0 AND 99999999.99 AND \"Pricing_MaxDiscountPercentage\" BETWEEN 0 AND 100");
 
                         t.HasCheckConstraint("CK_Services_ReturnSuggestionDays", "\"ReturnSuggestionDays\" IS NULL OR \"ReturnSuggestionDays\" BETWEEN 1 AND 730");
+
+                        t.HasCheckConstraint("CK_Services_ScheduleBuffer", "\"ScheduleBuffer_BeforeMinutes\" BETWEEN 0 AND 120 AND \"ScheduleBuffer_AfterMinutes\" BETWEEN 0 AND 120 AND \"Duration_MaxMinutes\" + \"ScheduleBuffer_BeforeMinutes\" + \"ScheduleBuffer_AfterMinutes\" <= 1440");
 
                         t.HasCheckConstraint("CK_Services_Status", "\"Status\" IN ('Active', 'Inactive')");
                     });
@@ -674,23 +576,6 @@ partial class _20261205120454_AddAppointments
                 b.HasKey("TenantId", "EntityName");
 
                 b.ToTable("TenantSequences", "services");
-            });
-
-        modelBuilder.Entity("ServicesService.Domain.Appointments.Appointment", b =>
-            {
-                b.HasOne("ServicesService.Domain.Clients.Client", null)
-                    .WithMany()
-                    .HasForeignKey("TenantId", "ClientId")
-                    .HasPrincipalKey("TenantId", "Id")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.HasOne("ServicesService.Domain.Services.Service", null)
-                    .WithMany()
-                    .HasForeignKey("TenantId", "ServiceId")
-                    .HasPrincipalKey("TenantId", "Id")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
             });
 
         modelBuilder.Entity("ServicesService.Domain.Clients.ClientGuardian", b =>

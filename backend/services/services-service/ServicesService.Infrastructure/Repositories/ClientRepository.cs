@@ -50,7 +50,17 @@ public class ClientRepository : RepositoryBase<Client>, IClientRepository
 
         if (filter.Text is { } text)
         {
-            query = Search(query, text, filter.CpfDigits);
+            query = Search(query, text, filter.CpfDigits, filter.PhoneDigits);
+        }
+
+        if (filter.TagId is { } tagId)
+        {
+            query = query.Where(client => client.Tags.Any(tag => tag.TagId == tagId));
+        }
+
+        if (filter.BirthdayMonth is { } birthdayMonth)
+        {
+            query = query.Where(client => EF.Property<int?>(client, "BirthdayMonth") == birthdayMonth);
         }
 
         return query
@@ -58,19 +68,13 @@ public class ClientRepository : RepositoryBase<Client>, IClientRepository
             .ThenBy(client => client.Id);
     }
 
-    private static IQueryable<Client> Search(IQueryable<Client> query, string text, string? cpfDigits)
+    private static IQueryable<Client> Search(IQueryable<Client> query, string text, string? cpfDigits, string? phoneDigits)
     {
-        if (cpfDigits is not null)
-        {
-            return query.Where(client =>
-                EF.Property<string>(client, "NameNormalized").Contains(text)
-                || EF.Property<string>(client, "EmailNormalized").Contains(text)
-                || EF.Property<string>(client, "CpfNormalized").Contains(cpfDigits));
-        }
-
         return query.Where(client =>
             EF.Property<string>(client, "NameNormalized").Contains(text)
-            || EF.Property<string>(client, "EmailNormalized").Contains(text));
+            || EF.Property<string>(client, "EmailNormalized").Contains(text)
+            || (cpfDigits != null && EF.Property<string>(client, "CpfNormalized").Contains(cpfDigits))
+            || (phoneDigits != null && EF.Property<string>(client, "PhoneNormalized").Contains(phoneDigits)));
     }
 
     public async Task UpdateAsync(Client client, CancellationToken cancellationToken)

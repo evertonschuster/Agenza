@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 
 namespace Admin.SharedKernel.ValueObjects;
 
@@ -33,6 +34,13 @@ public sealed record SearchText : IStringValueObject<SearchText>
         }
 
         return ParseResult<SearchText>.Success(new SearchText(normalized));
+    }
+
+    public int? ToPositiveIntOrNull()
+    {
+        return int.TryParse(Value, NumberStyles.None, CultureInfo.InvariantCulture, out var number) && number > 0
+            ? number
+            : null;
     }
 
     public static SearchText Restore(string value)
