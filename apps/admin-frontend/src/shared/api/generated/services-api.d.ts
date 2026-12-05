@@ -1126,12 +1126,16 @@ export interface paths {
     get: {
       parameters: {
         query?: {
-          /** @description Trecho do nome do serviço, com até 254 caracteres. Ignora maiúsculas, minúsculas e espaços nas extremidades. Não busca por código. Ausente, null, vazio ou só espaços não filtra por nome. */
+          /** @description Busca do serviço, com até 254 caracteres. Um texto formado somente por dígitos que represente um inteiro positivo filtra somente pelo código exato; os demais textos buscam por trecho do nome, ignorando maiúsculas, minúsculas e espaços nas extremidades. Code informado tem prioridade sobre Search. Ausente, null, vazio ou só espaços não aplica busca. */
           Search?: string;
           /** @description ID da categoria em formato UUID para filtrar os serviços. Use um ID de list_categories. Omita ou envie null para qualquer categoria. */
           CategoryId?: string;
           /** @description ID de uma etiqueta em formato UUID para filtrar os serviços. Use um ID de list_tags. Omita ou envie null para qualquer etiqueta. Os filtros informados são combinados. */
           TagId?: string;
+          /** @description Situação do serviço: active (somente ativos), inactive (somente inativos) ou all (todos). Ausente ou null lista somente ativos. */
+          Status?: 'Active' | 'Inactive' | 'All';
+          /** @description Código exato do serviço, como inteiro positivo. Quando informado, tem prioridade sobre Search. Pode ser combinado com categoria, etiqueta e situação. Ausente ou null usa Search, quando fornecido. */
+          Code?: number;
           /** @description Página dos resultados, começando em 1. Padrão: 1. */
           Page?: number;
           /** @description Quantidade de itens por página, entre 1 e 100. Padrão: 20. */

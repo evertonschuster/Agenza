@@ -3,6 +3,48 @@ namespace Admin.SharedKernel.Tests;
 public class SearchTextTests
 {
     [Theory]
+    [InlineData("1", 1)]
+    [InlineData("123", 123)]
+    [InlineData(" 123 ", 123)]
+    [InlineData("00123", 123)]
+    [InlineData("2147483647", int.MaxValue)]
+    public void ToPositiveIntOrNull_ComInteiroPositivoNormalizado_RetornaNumero(string raw, int expected)
+    {
+        var search = SearchText.Create(raw).Value;
+
+        search.ToPositiveIntOrNull().Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData("texto")]
+    [InlineData("#123")]
+    [InlineData("12a")]
+    [InlineData("+123")]
+    [InlineData("-123")]
+    [InlineData("0")]
+    [InlineData("000")]
+    [InlineData("1.23")]
+    [InlineData("1,23")]
+    [InlineData("1 23")]
+    [InlineData("１２３")]
+    [InlineData("١٢٣")]
+    [InlineData("2147483648")]
+    public void ToPositiveIntOrNull_SemInteiroPositivoValido_RetornaNull(string raw)
+    {
+        var search = SearchText.Create(raw).Value;
+
+        search.ToPositiveIntOrNull().Should().BeNull();
+    }
+
+    [Fact]
+    public void ToPositiveIntOrNull_ComNumeroNoLimiteDoTexto_RetornaNullSemOverflow()
+    {
+        var search = SearchText.Create(new string('9', SearchText.MaxLength)).Value;
+
+        search.ToPositiveIntOrNull().Should().BeNull();
+    }
+
+    [Theory]
     [InlineData("maria", "maria")]
     [InlineData("  Maria SILVA ", "maria silva")]
     [InlineData("MARIA@Example.COM", "maria@example.com")]

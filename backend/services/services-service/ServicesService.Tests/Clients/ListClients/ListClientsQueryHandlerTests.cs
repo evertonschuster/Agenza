@@ -1,4 +1,5 @@
 using Admin.SharedKernel;
+using ServicesService.Application.Common.Filtering;
 using ServicesService.Application.Abstractions;
 using ServicesService.Application.Clients;
 using ServicesService.Application.Clients.ListClients;
@@ -109,7 +110,7 @@ public class ListClientsQueryHandlerTests
         client.Inactivate();
         Returns([client], 1);
 
-        var result = await _handler.Handle(new ListClientsQuery(Status: ClientStatusFilter.All), CancellationToken.None);
+        var result = await _handler.Handle(new ListClientsQuery(Status: StatusFilter.All), CancellationToken.None);
 
         result.Value.Items.Should().ContainSingle().Which.Status.Should().Be(Status.Inactive);
     }
@@ -194,7 +195,7 @@ public class ListClientsQueryHandlerTests
     [Fact]
     public async Task Handle_CombinesTheSearchWithTheStatusFilter()
     {
-        await _handler.Handle(new ListClientsQuery(Search: SearchTextOf("Silva"), Status: ClientStatusFilter.Inactive) { Page = 3, PageSize = 50 }, CancellationToken.None);
+        await _handler.Handle(new ListClientsQuery(Search: SearchTextOf("Silva"), Status: StatusFilter.Inactive) { Page = 3, PageSize = 50 }, CancellationToken.None);
 
         await AssertListed("silva", null, Status.Inactive, page: 3, pageSize: 50);
     }

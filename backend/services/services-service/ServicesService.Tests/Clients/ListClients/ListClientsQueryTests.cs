@@ -1,3 +1,4 @@
+using ServicesService.Application.Common.Filtering;
 using ServicesService.Application.Clients;
 using ServicesService.Application.Clients.ListClients;
 
@@ -16,17 +17,17 @@ public class ListClientsQueryTests
     }
 
     [Theory]
-    [InlineData(ClientStatusFilter.Active, Status.Active)]
-    [InlineData(ClientStatusFilter.Inactive, Status.Inactive)]
-    public void ToFilter_ConverteOFiltroParaOStatusDaEntidade(ClientStatusFilter status, Status expected)
+    [InlineData(StatusFilter.Active, Status.Active)]
+    [InlineData(StatusFilter.Inactive, Status.Inactive)]
+    public void ToFilter_ConverteOFiltroParaOStatusDaEntidade(StatusFilter status, Status expected)
     {
         new ListClientsQuery(Status: status).ToFilter().Status.Should().Be(expected);
     }
 
     [Theory]
-    [InlineData(ClientStatusFilter.All)]
+    [InlineData(StatusFilter.All)]
     [InlineData(null)]
-    public void ToFilter_WithTheAllFilterOrNoStatus_HasNoStatusRestriction(ClientStatusFilter? status)
+    public void ToFilter_WithTheAllFilterOrNoStatus_HasNoStatusRestriction(StatusFilter? status)
     {
         new ListClientsQuery(Status: status).ToFilter().Status.Should().BeNull();
     }
@@ -42,7 +43,7 @@ public class ListClientsQueryTests
     [Fact]
     public void ToFilter_CarriesThePageTheSizeTheSearchAndTheCpfDigitsOfTheQuery()
     {
-        var query = new ListClientsQuery(Search: SearchTextOf("  529.982.247-25 "), Status: ClientStatusFilter.Inactive)
+        var query = new ListClientsQuery(Search: SearchTextOf("  529.982.247-25 "), Status: StatusFilter.Inactive)
         {
             Page = 3,
             PageSize = 50,

@@ -1,3 +1,4 @@
+using ServicesService.Application.Common.Filtering;
 using ServicesService.Application.Services.ListServices;
 
 namespace ServicesService.Tests.Services.ListServices;
@@ -5,6 +6,53 @@ namespace ServicesService.Tests.Services.ListServices;
 public class ListServicesQueryValidatorTests
 {
     private readonly ListServicesQueryValidator _validator = new();
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(1)]
+    [InlineData(int.MaxValue)]
+    public void Validate_ComCodigoPositivoOuAusente_Aceita(int? code)
+    {
+        _validator.Validate(new ListServicesQuery(Code: code)).IsValid.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(int.MinValue)]
+    public void Validate_ComCodigoNaoPositivo_RecusaNoCampoCode(int code)
+    {
+        var result = _validator.Validate(new ListServicesQuery(Code: code));
+
+        var error = result.Errors.Should().ContainSingle().Subject;
+        error.PropertyName.Should().Be("Code");
+        error.ErrorCode.Should().Be("Service.CodeInvalid");
+        error.ErrorMessage.Should().Be("O código deve ser um número inteiro positivo.");
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(StatusFilter.Active)]
+    [InlineData(StatusFilter.Inactive)]
+    [InlineData(StatusFilter.All)]
+    public void Validate_ComSituacaoValidaOuAusente_Aceita(StatusFilter? status)
+    {
+        _validator.Validate(new ListServicesQuery(Status: status)).IsValid.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(4)]
+    public void Validate_ComSituacaoDesconhecida_RecusaNoCampoStatus(int status)
+    {
+        var result = _validator.Validate(new ListServicesQuery(Status: (StatusFilter)status));
+
+        var error = result.Errors.Should().ContainSingle().Subject;
+        error.PropertyName.Should().Be("Status");
+        error.ErrorCode.Should().Be("Service.StatusInvalid");
+        error.ErrorMessage.Should().Be("A situação deve ser active, inactive ou all.");
+    }
 
     public static TheoryData<string, ListServicesQuery, string, string> EveryRule()
     {

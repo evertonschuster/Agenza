@@ -28,9 +28,10 @@ public sealed class ServicesTools(IDispatcher dispatcher)
         UseStructuredContent = true,
         OutputSchemaType = typeof(PagedResult<ServiceResponse>))]
     [Description(
-        "Lista os serviços da empresa autenticada, com busca opcional por trecho do nome, filtros de categoria e etiqueta e paginação. " +
-        "A busca ignora maiúsculas e minúsculas; não busca por código. Os filtros informados são combinados. " +
-        "Retorna serviços ativos e inativos, ordenados por nome e, em caso de empate, por ID. Não há filtro de situação. " +
+        "Lista os serviços da empresa autenticada, com busca opcional por trecho do nome ou código exato, filtros de código, categoria, etiqueta e situação e paginação. " +
+        "O campo code tem prioridade sobre search. Sem code, um search formado somente por dígitos que represente um inteiro positivo busca somente pelo código exato; os demais textos buscam por trecho do nome, ignorando maiúsculas e minúsculas. " +
+        "Categoria, etiqueta e situação restringem os resultados em conjunto com a busca. Sem situação, retorna somente ativos; use inactive para inativos ou all para todos. " +
+        "Os serviços são ordenados por nome e, em caso de empate, por ID. " +
         "Cada item traz o cadastro completo, incluindo ID, código, situação, duração, preço, modalidade, categoria e etiquetas. " +
         "Retorna os itens, o total correspondente aos filtros, a página e o tamanho da página. " +
         "Sem parâmetros, usa a página 1 com 20 itens; o máximo é 100 itens por página. " +
@@ -38,7 +39,7 @@ public sealed class ServicesTools(IDispatcher dispatcher)
         "Use o campo id do serviço para consultar ou editar; o código não substitui o ID. " +
         "Não informe usuário ou empresa como entrada.")]
     public async Task<CallToolResult> ListServices(
-        [Description("Filtros opcionais de nome, categoria, etiqueta e paginação. Omita para listar sem filtro com a paginação padrão.")]
+        [Description("Filtros opcionais de busca, código exato em code, categoria, etiqueta, situação e paginação. Omita para listar somente ativos com a paginação padrão.")]
         ListServicesQuery? query = null,
         CancellationToken cancellationToken = default)
     {
@@ -178,7 +179,7 @@ public sealed class ServicesTools(IDispatcher dispatcher)
         "Reativa um serviço da empresa autenticada, mudando a situação para active, e retorna o cadastro completo atualizado. " +
         "Preserva o ID, o código e os demais dados do serviço. A operação é reversível por deactivate_service. " +
         "Use o campo id retornado por list_services ou get_service_by_id, não o código. " +
-        "Se só tiver o nome, procure com list_services, que também retorna serviços inativos; não há filtro de situação. " +
+        "Se só tiver o nome ou o código, procure com list_services usando status inactive ou all para incluir serviços inativos. " +
         "Se houver mais de um serviço possível, esclareça qual o usuário deseja. " +
         "Reativar um serviço que já está ativo não altera nada e retorna o cadastro atual. " +
         "Um ID inexistente, excluído ou de outra empresa retorna Service.NotFound. " +

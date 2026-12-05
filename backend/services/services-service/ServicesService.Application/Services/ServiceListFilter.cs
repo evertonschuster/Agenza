@@ -7,4 +7,6 @@ public sealed record ServiceListFilter(
     int PageSize,
     string? Text,
     Guid? CategoryId,
-    Guid? TagId) : PageRequest(Page, PageSize);
+    Guid? TagId,
+    int? Code,
+    Status? Status) : PageRequest(Page, PageSize);
