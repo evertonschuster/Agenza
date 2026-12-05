@@ -10,7 +10,7 @@ public class DeleteServiceCommandHandlerTests
     [Fact]
     public async Task Handle_WithExistingService_RemovesItAndCommits()
     {
-        var service = Service.Create(Guid.NewGuid(), 1, new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly)).Value;
+        var service = Service.Create(Guid.NewGuid(), 1, new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, BufferTime.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly)).Value;
         var repository = Substitute.For<IServiceRepository>();
         repository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
         var unitOfWork = Substitute.For<IUnitOfWork>();
@@ -28,7 +28,7 @@ public class DeleteServiceCommandHandlerTests
     [Fact]
     public async Task Handle_ComAgendamentosDoServico_RecusaAExclusaoENaoGrava()
     {
-        var service = Service.Create(Guid.NewGuid(), 1, new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly)).Value;
+        var service = Service.Create(Guid.NewGuid(), 1, new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, BufferTime.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly)).Value;
         var repository = Substitute.For<IServiceRepository>();
         repository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
         var appointments = Substitute.For<IAppointmentRepository>();
@@ -67,7 +67,7 @@ public class DeleteServiceCommandHandlerTests
     [Fact]
     public async Task Handle_WithConcurrentConflictAtSaveTime_ReturnsConflict()
     {
-        var service = Service.Create(Guid.NewGuid(), 1, new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly)).Value;
+        var service = Service.Create(Guid.NewGuid(), 1, new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, BufferTime.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly)).Value;
         var repository = Substitute.For<IServiceRepository>();
         repository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
         var unitOfWork = Substitute.For<IUnitOfWork>();
@@ -86,7 +86,7 @@ public class DeleteServiceCommandHandlerTests
     [Fact]
     public async Task Handle_WithServiceChangedSinceItWasLoaded_ReturnsConcurrentUpdateConflict()
     {
-        var service = Service.Create(Guid.NewGuid(), 1, new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly)).Value;
+        var service = Service.Create(Guid.NewGuid(), 1, new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, BufferTime.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly)).Value;
         var repository = Substitute.For<IServiceRepository>();
         repository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
         var unitOfWork = Substitute.For<IUnitOfWork>();

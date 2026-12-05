@@ -6,11 +6,28 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace ServicesService.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261205115741_AddAppointments : Migration
+public partial class _20261205120454_AddAppointments : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
+        migrationBuilder.DropCheckConstraint(
+            name: "CK_Services_ScheduleBuffer",
+            schema: "services",
+            table: "Services");
+
+        migrationBuilder.RenameColumn(
+            name: "ScheduleBuffer_BeforeMinutes",
+            schema: "services",
+            table: "Services",
+            newName: "BufferTime_BeforeMinutes");
+
+        migrationBuilder.RenameColumn(
+            name: "ScheduleBuffer_AfterMinutes",
+            schema: "services",
+            table: "Services",
+            newName: "BufferTime_AfterMinutes");
+
         migrationBuilder.CreateTable(
             name: "Appointments",
             schema: "services",
@@ -25,10 +42,10 @@ public partial class _20261205115741_AddAppointments : Migration
                 Modality = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                 Status = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                 Notes = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                BufferTime_AfterMinutes = table.Column<int>(type: "integer", nullable: false),
+                BufferTime_BeforeMinutes = table.Column<int>(type: "integer", nullable: false),
                 Pricing_MaxDiscountPercentage = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: false),
                 Pricing_Price = table.Column<decimal>(type: "numeric(10,2)", precision: 10, scale: 2, nullable: false),
-                ScheduleBuffer_AfterMinutes = table.Column<int>(type: "integer", nullable: false),
-                ScheduleBuffer_BeforeMinutes = table.Column<int>(type: "integer", nullable: false),
                 CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                 CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
                 UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
@@ -41,10 +58,10 @@ public partial class _20261205115741_AddAppointments : Migration
             {
                 table.PrimaryKey("PK_Appointments", x => x.Id);
                 table.UniqueConstraint("AK_Appointments_TenantId_Id", x => new { x.TenantId, x.Id });
+                table.CheckConstraint("CK_Appointments_BufferTime", "\"BufferTime_BeforeMinutes\" BETWEEN 0 AND 120 AND \"BufferTime_AfterMinutes\" BETWEEN 0 AND 120");
                 table.CheckConstraint("CK_Appointments_Modality", "\"Modality\" IN ('InPerson', 'Online')");
                 table.CheckConstraint("CK_Appointments_Period", "\"StartsAt\" < \"EndsAt\"");
                 table.CheckConstraint("CK_Appointments_Pricing", "\"Pricing_Price\" BETWEEN 0 AND 99999999.99 AND \"Pricing_MaxDiscountPercentage\" BETWEEN 0 AND 100");
-                table.CheckConstraint("CK_Appointments_ScheduleBuffer", "\"ScheduleBuffer_BeforeMinutes\" BETWEEN 0 AND 120 AND \"ScheduleBuffer_AfterMinutes\" BETWEEN 0 AND 120");
                 table.CheckConstraint("CK_Appointments_Status", "\"Status\" IN ('Scheduled')");
                 table.ForeignKey(
                     name: "FK_Appointments_Clients_TenantId_ClientId",
@@ -61,6 +78,12 @@ public partial class _20261205115741_AddAppointments : Migration
                     principalColumns: new[] { "TenantId", "Id" },
                     onDelete: ReferentialAction.Restrict);
             });
+
+        migrationBuilder.AddCheckConstraint(
+            name: "CK_Services_BufferTime",
+            schema: "services",
+            table: "Services",
+            sql: "\"BufferTime_BeforeMinutes\" BETWEEN 0 AND 120 AND \"BufferTime_AfterMinutes\" BETWEEN 0 AND 120 AND \"Duration_MaxMinutes\" + \"BufferTime_BeforeMinutes\" + \"BufferTime_AfterMinutes\" <= 1440");
 
         migrationBuilder.CreateIndex(
             name: "IX_Appointments_DeletedAt",
@@ -101,5 +124,28 @@ public partial class _20261205115741_AddAppointments : Migration
         migrationBuilder.DropTable(
             name: "Appointments",
             schema: "services");
+
+        migrationBuilder.DropCheckConstraint(
+            name: "CK_Services_BufferTime",
+            schema: "services",
+            table: "Services");
+
+        migrationBuilder.RenameColumn(
+            name: "BufferTime_BeforeMinutes",
+            schema: "services",
+            table: "Services",
+            newName: "ScheduleBuffer_BeforeMinutes");
+
+        migrationBuilder.RenameColumn(
+            name: "BufferTime_AfterMinutes",
+            schema: "services",
+            table: "Services",
+            newName: "ScheduleBuffer_AfterMinutes");
+
+        migrationBuilder.AddCheckConstraint(
+            name: "CK_Services_ScheduleBuffer",
+            schema: "services",
+            table: "Services",
+            sql: "\"ScheduleBuffer_BeforeMinutes\" BETWEEN 0 AND 120 AND \"ScheduleBuffer_AfterMinutes\" BETWEEN 0 AND 120 AND \"Duration_MaxMinutes\" + \"ScheduleBuffer_BeforeMinutes\" + \"ScheduleBuffer_AfterMinutes\" <= 1440");
     }
 }

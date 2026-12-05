@@ -58,7 +58,7 @@ const EXISTING: Service = {
   name: 'Sessão de fisioterapia',
   description: 'Atendimento individual.',
   duration: { minMinutes: 40, defaultMinutes: 50, maxMinutes: 60 },
-  scheduleBuffer: { beforeMinutes: 5, afterMinutes: 10 },
+  bufferTime: { beforeMinutes: 5, afterMinutes: 10 },
   pricing: { price: 120.5, maxDiscountPercentage: 15 },
   categoryId: CATEGORY_ID,
   categoryName: 'Fisioterapia',
@@ -552,7 +552,7 @@ describe('ServiceFormPage ao editar', () => {
       categoryId: CATEGORY_ID,
       tagIds: ['t1'],
       modality: { attendsInPerson: true, attendsOnline: true },
-      scheduleBuffer: { beforeMinutes: 5, afterMinutes: 10 },
+      bufferTime: { beforeMinutes: 5, afterMinutes: 10 },
       patientGuidance: { before: 'Use roupa confortável.', after: null },
       returnSuggestionDays: 7,
     });

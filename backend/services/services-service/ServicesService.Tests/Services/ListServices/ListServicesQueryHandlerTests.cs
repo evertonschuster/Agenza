@@ -34,7 +34,7 @@ public class ListServicesQueryHandlerTests
 
     private static Service NewService(string name, Guid? categoryId, int code, params Guid[] tagIds)
     {
-        return Service.Create(Guid.NewGuid(), code, new ServiceData(name, null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, categoryId, ServiceModality.InPersonOnly, TagIds: tagIds)).Value;
+        return Service.Create(Guid.NewGuid(), code, new ServiceData(name, null, ServiceDuration.Create(15, 30, 60).Value, BufferTime.None, Pricing.Create(45.50m, 10m).Value, categoryId, ServiceModality.InPersonOnly, TagIds: tagIds)).Value;
     }
 
     [Fact]

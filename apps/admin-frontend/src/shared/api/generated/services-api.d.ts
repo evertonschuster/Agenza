@@ -2641,6 +2641,8 @@ export interface components {
     AppointmentOverlapResponse: {
       /** Format: uuid */
       id: string;
+      /** Format: int32 */
+      code: number;
       client: components['schemas']['AppointmentClientSummary'];
       service: components['schemas']['AppointmentServiceSummary'];
       /** Format: date-time */
@@ -2651,6 +2653,8 @@ export interface components {
     AppointmentResponse: {
       /** Format: uuid */
       id: string;
+      /** Format: int32 */
+      code: number;
       client: components['schemas']['AppointmentClientSummary'];
       service: components['schemas']['AppointmentServiceSummary'];
       /** Format: date-time */
@@ -2659,12 +2663,6 @@ export interface components {
       endsAt: string;
       modality: components['schemas']['AppointmentModality'];
       status: components['schemas']['AppointmentStatus'];
-      /** Format: int32 */
-      minMinutes: number;
-      /** Format: int32 */
-      defaultMinutes: number;
-      /** Format: int32 */
-      maxMinutes: number;
       /** Format: int32 */
       beforeMinutes: number;
       /** Format: int32 */
@@ -2682,6 +2680,12 @@ export interface components {
     };
     /** @enum {unknown} */
     AppointmentStatus: 'scheduled';
+    BufferTime: {
+      /** Format: int32 */
+      beforeMinutes?: number;
+      /** Format: int32 */
+      afterMinutes?: number;
+    };
     CategoryResponse: {
       /**
        * Format: uuid
@@ -2784,7 +2788,7 @@ export interface components {
       tagIds: null | string[];
       /** @description Modalidades do serviço: attendsInPerson indica atendimento presencial e attendsOnline indica atendimento online. Informe ambos como booleanos JSON; ao menos um deve ser verdadeiro. */
       modality: components['schemas']['ServiceModality'];
-      scheduleBuffer?: null | components['schemas']['ScheduleBuffer'];
+      bufferTime?: null | components['schemas']['BufferTime'];
       patientGuidance?: null | components['schemas']['PatientGuidance'];
       /**
        * Format: int32
@@ -2886,12 +2890,6 @@ export interface components {
       phone: null | string;
       purposes: components['schemas']['ContactPurpose'][];
     };
-    ScheduleBuffer: {
-      /** Format: int32 */
-      beforeMinutes?: number;
-      /** Format: int32 */
-      afterMinutes?: number;
-    };
     ServiceDuration: {
       /** Format: int32 */
       minMinutes: number;
@@ -2922,7 +2920,7 @@ export interface components {
       /** @description Duração do atendimento que o paciente vê, em minutos: minMinutes, defaultMinutes e maxMinutes. */
       duration: components['schemas']['ServiceDuration'];
       /** @description Tempo bloqueado na agenda do profissional, em minutos: beforeMinutes é o preparo antes e afterMinutes é o intervalo depois. O paciente não os vê. Zero quando não há. */
-      scheduleBuffer: components['schemas']['ScheduleBuffer'];
+      bufferTime: components['schemas']['BufferTime'];
       /** @description Preço em reais (price) e desconto máximo permitido em porcentagem (maxDiscountPercentage). Desconto zero significa sem desconto. */
       pricing: components['schemas']['Pricing'];
       /**
@@ -3042,7 +3040,7 @@ export interface components {
       tagIds: null | string[];
       /** @description Modalidades finais do serviço: attendsInPerson indica atendimento presencial e attendsOnline indica atendimento online. Informe ambos como booleanos JSON; ao menos um deve ser verdadeiro. */
       modality: components['schemas']['ServiceModality'];
-      scheduleBuffer?: null | components['schemas']['ScheduleBuffer'];
+      bufferTime?: null | components['schemas']['BufferTime'];
       patientGuidance?: null | components['schemas']['PatientGuidance'];
       /**
        * Format: int32

@@ -21,7 +21,7 @@ const INPUT: ServiceInput = {
   categoryId: null,
   tagIds: ['t1'],
   modality: { attendsInPerson: true, attendsOnline: false },
-  scheduleBuffer: { beforeMinutes: 5, afterMinutes: 10 },
+  bufferTime: { beforeMinutes: 5, afterMinutes: 10 },
   patientGuidance: { before: null, after: 'Aplique gelo.' },
   returnSuggestionDays: 7,
 };

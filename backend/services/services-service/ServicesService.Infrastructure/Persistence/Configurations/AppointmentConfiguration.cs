@@ -15,7 +15,7 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
             {
                 table.HasCheckConstraint("CK_Appointments_Status", $"\"Status\" IN ({statuses})");
                 table.HasCheckConstraint("CK_Appointments_Modality", $"\"Modality\" IN ({modalities})");
-                table.HasCheckConstraint("CK_Appointments_ScheduleBuffer", $"\"ScheduleBuffer_BeforeMinutes\" BETWEEN 0 AND {ScheduleBuffer.MaxMinutes} AND \"ScheduleBuffer_AfterMinutes\" BETWEEN 0 AND {ScheduleBuffer.MaxMinutes}");
+                table.HasCheckConstraint("CK_Appointments_BufferTime", $"\"BufferTime_BeforeMinutes\" BETWEEN 0 AND {BufferTime.MaxMinutes} AND \"BufferTime_AfterMinutes\" BETWEEN 0 AND {BufferTime.MaxMinutes}");
                 table.HasCheckConstraint("CK_Appointments_Period", "\"StartsAt\" < \"EndsAt\"");
                 table.HasCheckConstraint("CK_Appointments_Pricing", FormattableString.Invariant($"\"Pricing_Price\" BETWEEN 0 AND {Pricing.MaxPrice} AND \"Pricing_MaxDiscountPercentage\" BETWEEN 0 AND {Pricing.MaxDiscountLimit}"));
             });

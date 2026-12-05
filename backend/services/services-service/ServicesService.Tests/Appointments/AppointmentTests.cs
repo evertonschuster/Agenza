@@ -47,8 +47,8 @@ public class AppointmentTests
 
         appointment.Code.Should().Be(1);
         appointment.EndsAt.Should().Be(appointment.StartsAt.AddMinutes(45));
-        appointment.ScheduleBuffer.BeforeMinutes.Should().Be(10);
-        appointment.ScheduleBuffer.AfterMinutes.Should().Be(5);
+        appointment.BufferTime.BeforeMinutes.Should().Be(10);
+        appointment.BufferTime.AfterMinutes.Should().Be(5);
         appointment.Pricing.Price.Should().Be(120.00m);
         appointment.Pricing.MaxDiscountPercentage.Should().Be(15m);
     }
@@ -175,13 +175,13 @@ public class AppointmentTests
             .ToAppointmentData(service, AppointmentModality.InPerson);
         var appointment = Appointment.Create(1, data, AppointmentTestData.Now).Value;
 
-        var edited = new ServiceData("Limpeza de pele premium", null, ServiceDuration.Create(60, 90, 120).Value, ScheduleBuffer.Create(20, 15).Value, Pricing.Create(300.00m, 5m).Value, null, ServiceModality.Create(true, true).Value);
+        var edited = new ServiceData("Limpeza de pele premium", null, ServiceDuration.Create(60, 90, 120).Value, BufferTime.Create(20, 15).Value, Pricing.Create(300.00m, 5m).Value, null, ServiceModality.Create(true, true).Value);
         service.Update(edited).IsSuccess.Should().BeTrue();
 
         appointment.Code.Should().Be(1);
         appointment.EndsAt.Should().Be(appointment.StartsAt.AddMinutes(45));
-        appointment.ScheduleBuffer.BeforeMinutes.Should().Be(10);
-        appointment.ScheduleBuffer.AfterMinutes.Should().Be(5);
+        appointment.BufferTime.BeforeMinutes.Should().Be(10);
+        appointment.BufferTime.AfterMinutes.Should().Be(5);
         appointment.Pricing.Price.Should().Be(120.00m);
         appointment.Pricing.MaxDiscountPercentage.Should().Be(15m);
         appointment.Code.Should().Be(1);

@@ -13,8 +13,8 @@ using ServicesService.Infrastructure.Persistence;
 namespace ServicesService.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(ServicesDataContext))]
-[Migration("20261205115741_AddAppointments")]
-partial class _20261205115741_AddAppointments
+[Migration("20261205120454_AddAppointments")]
+partial class _20261205120454_AddAppointments
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -83,6 +83,17 @@ partial class _20261205115741_AddAppointments
                 b.Property<Guid?>("UpdatedBy")
                     .HasColumnType("uuid");
 
+                b.ComplexProperty(typeof(Dictionary<string, object>), "BufferTime", "ServicesService.Domain.Appointments.Appointment.BufferTime#BufferTime", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<int>("AfterMinutes")
+                            .HasColumnType("integer");
+
+                        b1.Property<int>("BeforeMinutes")
+                            .HasColumnType("integer");
+                    });
+
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Pricing", "ServicesService.Domain.Appointments.Appointment.Pricing#Pricing", b1 =>
                     {
                         b1.IsRequired();
@@ -94,17 +105,6 @@ partial class _20261205115741_AddAppointments
                         b1.Property<decimal>("Price")
                             .HasPrecision(10, 2)
                             .HasColumnType("numeric(10,2)");
-                    });
-
-                b.ComplexProperty(typeof(Dictionary<string, object>), "ScheduleBuffer", "ServicesService.Domain.Appointments.Appointment.ScheduleBuffer#ScheduleBuffer", b1 =>
-                    {
-                        b1.IsRequired();
-
-                        b1.Property<int>("AfterMinutes")
-                            .HasColumnType("integer");
-
-                        b1.Property<int>("BeforeMinutes")
-                            .HasColumnType("integer");
                     });
 
                 b.HasKey("Id");
@@ -125,13 +125,13 @@ partial class _20261205115741_AddAppointments
 
                 b.ToTable("Appointments", "services", t =>
                     {
+                        t.HasCheckConstraint("CK_Appointments_BufferTime", "\"BufferTime_BeforeMinutes\" BETWEEN 0 AND 120 AND \"BufferTime_AfterMinutes\" BETWEEN 0 AND 120");
+
                         t.HasCheckConstraint("CK_Appointments_Modality", "\"Modality\" IN ('InPerson', 'Online')");
 
                         t.HasCheckConstraint("CK_Appointments_Period", "\"StartsAt\" < \"EndsAt\"");
 
                         t.HasCheckConstraint("CK_Appointments_Pricing", "\"Pricing_Price\" BETWEEN 0 AND 99999999.99 AND \"Pricing_MaxDiscountPercentage\" BETWEEN 0 AND 100");
-
-                        t.HasCheckConstraint("CK_Appointments_ScheduleBuffer", "\"ScheduleBuffer_BeforeMinutes\" BETWEEN 0 AND 120 AND \"ScheduleBuffer_AfterMinutes\" BETWEEN 0 AND 120");
 
                         t.HasCheckConstraint("CK_Appointments_Status", "\"Status\" IN ('Scheduled')");
                     });
@@ -508,6 +508,17 @@ partial class _20261205115741_AddAppointments
                     .HasColumnType("xid")
                     .HasColumnName("xmin");
 
+                b.ComplexProperty(typeof(Dictionary<string, object>), "BufferTime", "ServicesService.Domain.Services.Service.BufferTime#BufferTime", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<int>("AfterMinutes")
+                            .HasColumnType("integer");
+
+                        b1.Property<int>("BeforeMinutes")
+                            .HasColumnType("integer");
+                    });
+
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Duration", "ServicesService.Domain.Services.Service.Duration#ServiceDuration", b1 =>
                     {
                         b1.IsRequired();
@@ -559,17 +570,6 @@ partial class _20261205115741_AddAppointments
                             .HasColumnType("numeric(10,2)");
                     });
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "ScheduleBuffer", "ServicesService.Domain.Services.Service.ScheduleBuffer#ScheduleBuffer", b1 =>
-                    {
-                        b1.IsRequired();
-
-                        b1.Property<int>("AfterMinutes")
-                            .HasColumnType("integer");
-
-                        b1.Property<int>("BeforeMinutes")
-                            .HasColumnType("integer");
-                    });
-
                 b.HasKey("Id");
 
                 b.HasIndex("DeletedAt");
@@ -588,13 +588,13 @@ partial class _20261205115741_AddAppointments
 
                 b.ToTable("Services", "services", t =>
                     {
+                        t.HasCheckConstraint("CK_Services_BufferTime", "\"BufferTime_BeforeMinutes\" BETWEEN 0 AND 120 AND \"BufferTime_AfterMinutes\" BETWEEN 0 AND 120 AND \"Duration_MaxMinutes\" + \"BufferTime_BeforeMinutes\" + \"BufferTime_AfterMinutes\" <= 1440");
+
                         t.HasCheckConstraint("CK_Services_Modality", "\"Modality_AttendsInPerson\" OR \"Modality_AttendsOnline\"");
 
                         t.HasCheckConstraint("CK_Services_Pricing", "\"Pricing_Price\" BETWEEN 0 AND 99999999.99 AND \"Pricing_MaxDiscountPercentage\" BETWEEN 0 AND 100");
 
                         t.HasCheckConstraint("CK_Services_ReturnSuggestionDays", "\"ReturnSuggestionDays\" IS NULL OR \"ReturnSuggestionDays\" BETWEEN 1 AND 730");
-
-                        t.HasCheckConstraint("CK_Services_ScheduleBuffer", "\"ScheduleBuffer_BeforeMinutes\" BETWEEN 0 AND 120 AND \"ScheduleBuffer_AfterMinutes\" BETWEEN 0 AND 120 AND \"Duration_MaxMinutes\" + \"ScheduleBuffer_BeforeMinutes\" + \"ScheduleBuffer_AfterMinutes\" <= 1440");
 
                         t.HasCheckConstraint("CK_Services_Status", "\"Status\" IN ('Active', 'Inactive')");
                     });

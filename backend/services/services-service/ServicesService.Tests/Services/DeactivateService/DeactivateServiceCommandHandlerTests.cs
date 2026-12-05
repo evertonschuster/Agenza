@@ -23,7 +23,7 @@ public class DeactivateServiceCommandHandlerTests
     }
 
     private static Service NewService(Guid? categoryId = null, params Guid[] tagIds) =>
-        Service.Create(Guid.NewGuid(), 1, new ServiceData("Limpeza", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(120m, 10m).Value, categoryId, ServiceModality.InPersonOnly, TagIds: tagIds)).Value;
+        Service.Create(Guid.NewGuid(), 1, new ServiceData("Limpeza", null, ServiceDuration.Create(15, 30, 60).Value, BufferTime.None, Pricing.Create(120m, 10m).Value, categoryId, ServiceModality.InPersonOnly, TagIds: tagIds)).Value;
 
     [Fact]
     public async Task Handle_ComServicoDisponivel_TornaIndisponivelEPersiste()

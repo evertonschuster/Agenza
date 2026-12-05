@@ -6,6 +6,6 @@ public sealed record AppointmentData(
     DateTimeOffset StartsAt,
     AppointmentModality Modality,
     int DurationMinutes,
-    ScheduleBuffer ScheduleBuffer,
+    BufferTime BufferTime,
     Pricing Pricing,
     AdministrativeNotes? Notes = null);

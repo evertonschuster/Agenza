@@ -22,10 +22,10 @@ public sealed class CreateServiceCommandValidator : AbstractValidator<CreateServ
 
         RuleFor(command => command)
             .Must(command => command.Duration is null
-                || Service.FitsInOneDay(command.Duration, command.ScheduleBuffer ?? ScheduleBuffer.None))
+                || Service.FitsInOneDay(command.Duration, command.BufferTime ?? BufferTime.None))
             .WithErrorCode(Service.BlockedTimeTooLong.Code)
             .WithMessage(Service.BlockedTimeTooLong.Message)
-            .OverridePropertyName(nameof(CreateServiceCommand.ScheduleBuffer));
+            .OverridePropertyName(nameof(CreateServiceCommand.BufferTime));
 
         RuleFor(command => command.Pricing)
             .NotNull()
