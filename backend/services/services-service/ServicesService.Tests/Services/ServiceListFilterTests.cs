@@ -38,7 +38,7 @@ public class ServiceListFilterTests
         filter.Text.Should().Be("  Cut ");
         filter.CategoryId.Should().Be(categoryId);
         filter.TagId.Should().Be(tagId);
-        filter.ExactCode.Should().Be(123);
+        filter.Code.Should().Be(123);
         filter.Status.Should().Be(Status.Inactive);
     }
 

@@ -1134,6 +1134,8 @@ export interface paths {
           TagId?: string;
           /** @description Situação do serviço: active (somente ativos), inactive (somente inativos) ou all (todos). Ausente ou null lista somente ativos. */
           Status?: 'Active' | 'Inactive' | 'All';
+          /** @description Código exato do serviço, como inteiro positivo. Opcional; ausente ou null não restringe por código. Pode ser combinado com Search, categoria, etiqueta e situação; todos os filtros informados precisam corresponder. */
+          Code?: number;
           /** @description Página dos resultados, começando em 1. Padrão: 1. */
           Page?: number;
           /** @description Quantidade de itens por página, entre 1 e 100. Padrão: 20. */

@@ -1,4 +1,4 @@
-using ServicesService.Application.Common;
+using ServicesService.Application.Common.Filtering;
 using ServicesService.Application.Services.ListServices;
 
 namespace ServicesService.Tests.Services.ListServices;
@@ -6,6 +6,29 @@ namespace ServicesService.Tests.Services.ListServices;
 public class ListServicesQueryValidatorTests
 {
     private readonly ListServicesQueryValidator _validator = new();
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(1)]
+    [InlineData(int.MaxValue)]
+    public void Validate_ComCodigoPositivoOuAusente_Aceita(int? code)
+    {
+        _validator.Validate(new ListServicesQuery(Code: code)).IsValid.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(int.MinValue)]
+    public void Validate_ComCodigoNaoPositivo_RecusaNoCampoCode(int code)
+    {
+        var result = _validator.Validate(new ListServicesQuery(Code: code));
+
+        var error = result.Errors.Should().ContainSingle().Subject;
+        error.PropertyName.Should().Be("Code");
+        error.ErrorCode.Should().Be("Service.CodeInvalid");
+        error.ErrorMessage.Should().Be("O código deve ser um número inteiro positivo.");
+    }
 
     [Theory]
     [InlineData(null)]

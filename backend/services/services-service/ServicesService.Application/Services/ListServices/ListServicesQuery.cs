@@ -1,7 +1,6 @@
 using System.ComponentModel;
-using System.Globalization;
 using Admin.SharedKernel;
-using ServicesService.Application.Common;
+using ServicesService.Application.Common.Filtering;
 
 namespace ServicesService.Application.Services.ListServices;
 
@@ -13,16 +12,15 @@ public sealed record ListServicesQuery(
     [property: Description("ID de uma etiqueta em formato UUID para filtrar os serviços. Use um ID de list_tags. Omita ou envie null para qualquer etiqueta. Os filtros informados são combinados.")]
     Guid? TagId = null,
     [property: Description("Situação do serviço: active (somente ativos), inactive (somente inativos) ou all (todos). Ausente ou null lista somente ativos.")]
-    StatusFilter? Status = null) : PagedQuery, IQuery<PagedResult<ServiceResponse>>
+    StatusFilter? Status = null,
+    [property: Description("Código exato do serviço, como inteiro positivo. Opcional; ausente ou null não restringe por código. Pode ser combinado com Search, categoria, etiqueta e situação; todos os filtros informados precisam corresponder.")]
+    int? Code = null) : PagedQuery, IQuery<PagedResult<ServiceResponse>>
 {
     public ServiceListFilter ToFilter()
     {
         var text = Search?.Value;
-        var exactCode = int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var code) && code > 0
-            ? code
-            : (int?)null;
         var status = Status.ToStatus();
 
-        return new ServiceListFilter(Page, PageSize, text, CategoryId, TagId, exactCode, status);
+        return new ServiceListFilter(Page, PageSize, text, CategoryId, TagId, Code, status);
     }
 }

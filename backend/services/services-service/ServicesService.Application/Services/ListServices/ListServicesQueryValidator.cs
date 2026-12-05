@@ -7,6 +7,12 @@ public sealed class ListServicesQueryValidator : PagedQueryValidator<ListService
 {
     public ListServicesQueryValidator()
     {
+        RuleFor(query => query.Code)
+            .GreaterThan(0)
+            .WithErrorCode("Service.CodeInvalid")
+            .WithMessage("O código deve ser um número inteiro positivo.")
+            .When(query => query.Code.HasValue);
+
         RuleFor(query => query.Status)
             .IsInEnum()
             .WithErrorCode("Service.StatusInvalid")

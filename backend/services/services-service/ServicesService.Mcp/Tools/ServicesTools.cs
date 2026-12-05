@@ -28,8 +28,9 @@ public sealed class ServicesTools(IDispatcher dispatcher)
         UseStructuredContent = true,
         OutputSchemaType = typeof(PagedResult<ServiceResponse>))]
     [Description(
-        "Lista os serviços da empresa autenticada, com busca opcional por trecho do nome ou código exato, filtros de categoria, etiqueta e situação e paginação. " +
+        "Lista os serviços da empresa autenticada, com busca opcional por trecho do nome ou código exato, filtros de código, categoria, etiqueta e situação e paginação. " +
         "A busca ignora maiúsculas e minúsculas; quando o texto representa um inteiro positivo formado somente por dígitos, busca pelo código exato ou pelo trecho do nome. " +
+        "Se souber o código, prefira o campo code, um inteiro positivo que restringe ao código exato. Se informar search e code, o serviço precisa corresponder aos dois filtros. " +
         "Os filtros informados são combinados. Sem situação, retorna somente ativos; use inactive para inativos ou all para todos. " +
         "Os serviços são ordenados por nome e, em caso de empate, por ID. " +
         "Cada item traz o cadastro completo, incluindo ID, código, situação, duração, preço, modalidade, categoria e etiquetas. " +
@@ -39,7 +40,7 @@ public sealed class ServicesTools(IDispatcher dispatcher)
         "Use o campo id do serviço para consultar ou editar; o código não substitui o ID. " +
         "Não informe usuário ou empresa como entrada.")]
     public async Task<CallToolResult> ListServices(
-        [Description("Filtros opcionais de nome ou código exato, categoria, etiqueta, situação e paginação. Omita para listar somente ativos com a paginação padrão.")]
+        [Description("Filtros opcionais de busca, código exato em code, categoria, etiqueta, situação e paginação. Omita para listar somente ativos com a paginação padrão.")]
         ListServicesQuery? query = null,
         CancellationToken cancellationToken = default)
     {

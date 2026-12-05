@@ -27,10 +27,15 @@ public class ServiceRepository : RepositoryBase<Service>, IServiceRepository
             query = query.Where(service => service.Status == status);
         }
 
+        if (filter.Code is { } code)
+        {
+            query = query.Where(service => service.Code == code);
+        }
+
         if (filter.Text is { } text)
         {
-            query = filter.ExactCode is { } code
-                ? query.Where(service => EF.Property<string>(service, "NameNormalized").Contains(text) || service.Code == code)
+            query = filter.SearchCode is { } searchCode
+                ? query.Where(service => EF.Property<string>(service, "NameNormalized").Contains(text) || service.Code == searchCode)
                 : query.Where(service => EF.Property<string>(service, "NameNormalized").Contains(text));
         }
 

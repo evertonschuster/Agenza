@@ -1,5 +1,5 @@
 using Admin.SharedKernel;
-using ServicesService.Application.Common;
+using ServicesService.Application.Common.Filtering;
 using ServicesService.Application.Abstractions;
 using ServicesService.Application.Services;
 using ServicesService.Application.Services.ListServices;
@@ -165,7 +165,7 @@ public class ListServicesQueryHandlerTests
         var search = SearchText.Create("  123 ").Value;
 
         var result = await handler.Handle(
-            new ListServicesQuery(Search: search, CategoryId: categoryId, TagId: tagId, Status: StatusFilter.Inactive) { Page = 2, PageSize = 5 },
+            new ListServicesQuery(Search: search, CategoryId: categoryId, TagId: tagId, Status: StatusFilter.Inactive, Code: 123) { Page = 2, PageSize = 5 },
             CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();

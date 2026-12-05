@@ -50,8 +50,43 @@ public class ServiceWireContractTests
 
         var filter = query.ToFilter();
         filter.Text.Should().Be("00123");
-        filter.ExactCode.Should().Be(123);
+        filter.SearchCode.Should().Be(123);
+        filter.Code.Should().BeNull();
         filter.Status.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData("{}", null)]
+    [InlineData("""{"code": null}""", null)]
+    [InlineData("""{"code": 123}""", 123)]
+    public void Consulta_ComCodigoOpcional_LeInteiroSemExigirSearch(string json, int? code)
+    {
+        var query = JsonSerializer.Deserialize<ListServicesQuery>(json, Options)!;
+
+        query.Code.Should().Be(code);
+        query.ToFilter().Code.Should().Be(code);
+        query.ToFilter().Text.Should().BeNull();
+    }
+
+    [Fact]
+    public void Consulta_ComCodeESearch_LeFiltrosIndependentes()
+    {
+        var query = JsonSerializer.Deserialize<ListServicesQuery>("""{"code": 123, "search": "456"}""", Options)!;
+
+        query.ToFilter().Code.Should().Be(123);
+        query.ToFilter().SearchCode.Should().Be(456);
+    }
+
+    [Theory]
+    [InlineData("""{"code": "abc"}""")]
+    [InlineData("""{"code": true}""")]
+    [InlineData("""{"code": 1.5}""")]
+    [InlineData("""{"code": 2147483648}""")]
+    public void Consulta_ComCodigoQueNaoEInteiroValido_Recusa(string json)
+    {
+        var act = () => JsonSerializer.Deserialize<ListServicesQuery>(json, Options);
+
+        act.Should().Throw<JsonException>();
     }
 
     private const string Body = """
