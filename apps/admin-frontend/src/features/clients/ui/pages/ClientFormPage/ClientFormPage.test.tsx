@@ -1515,7 +1515,7 @@ const LISTED: ClientListItem[] = [
 
 const FILTERED_LIST = '/pessoas?search=ana&status=all';
 
-const SEARCH_LABEL = 'Buscar pessoas por nome, e-mail ou CPF';
+const SEARCH_LABEL = 'Buscar pessoas';
 
 function renderFromList(initialEntry: string) {
   const router = createMemoryRouter(

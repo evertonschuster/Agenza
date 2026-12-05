@@ -4,13 +4,23 @@ import { Button } from '@/shared/ui/button';
 import { CLIENT_SEARCH_MAX_LENGTH } from '../../../../model/client';
 import {
   CLIENT_STATUS_FILTER_OPTIONS,
+  CLIENT_BIRTHDAY_MONTH_OPTIONS,
   type ClientListFilters,
 } from '../../../../model/clientListFilters';
 import type { UseClientListPageResult } from '../useClientListPage.types';
+import { ClientTagFilter } from './ClientTagFilter';
 
 type ClientListFilterBarProps = Pick<
   UseClientListPageResult,
-  'hasPendingFilters' | 'canClearFilters' | 'onFiltersSubmit' | 'onClearFilters'
+  | 'hasPendingFilters'
+  | 'canClearFilters'
+  | 'onFiltersSubmit'
+  | 'onClearFilters'
+  | 'selectedTag'
+  | 'isLoadingTag'
+  | 'tagProblem'
+  | 'onTagChange'
+  | 'onRetryTag'
 >;
 
 export function ClientListFilterBar({
@@ -18,44 +28,54 @@ export function ClientListFilterBar({
   canClearFilters,
   onFiltersSubmit,
   onClearFilters,
+  ...tagFilter
 }: ClientListFilterBarProps) {
   return (
     <form onSubmit={onFiltersSubmit} role="search" className="@container">
-      <div className="flex flex-col gap-2 @pagination:flex-row @pagination:flex-wrap @pagination:items-center">
+      <div className="space-y-3">
         <SearchField<ClientListFilters>
           name="search"
-          label="Buscar pessoas por nome, e-mail ou CPF"
-          placeholder="Buscar por nome, e-mail ou CPF..."
+          label="Buscar pessoas"
+          placeholder="Nome, e-mail, CPF ou telefone"
           maxLength={CLIENT_SEARCH_MAX_LENGTH}
-          labelPlacement="inline"
-          className="@pagination:min-w-64 @pagination:flex-1"
         />
-        <SelectField<ClientListFilters, 'status'>
-          name="status"
-          label="Situação"
-          options={CLIENT_STATUS_FILTER_OPTIONS}
-          labelPlacement="inline"
-          className="w-full @pagination:w-fit"
-        />
-        <Button
-          type="submit"
-          variant={hasPendingFilters ? 'default' : 'outline'}
-          className="pointer-coarse:h-11"
-        >
-          <SearchIcon aria-hidden="true" data-icon="inline-start" />
-          Buscar
-        </Button>
-        {canClearFilters && (
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClearFilters}
-            className="text-muted-foreground pointer-coarse:h-11"
-          >
-            <XIcon aria-hidden="true" data-icon="inline-start" />
-            Limpar filtros
-          </Button>
-        )}
+        <div className="grid gap-3 @pagination:grid-cols-2 @3xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.1fr)_minmax(0,1.1fr)_auto]">
+          <SelectField<ClientListFilters, 'status'>
+            name="status"
+            label="Situação"
+            options={CLIENT_STATUS_FILTER_OPTIONS}
+          />
+          <ClientTagFilter {...tagFilter} />
+          <SelectField<ClientListFilters, 'birthdayMonth'>
+            name="birthdayMonth"
+            label="Aniversariantes"
+            options={CLIENT_BIRTHDAY_MONTH_OPTIONS}
+          />
+          <div className="flex items-start gap-1 @pagination:pt-5">
+            <Button
+              type="submit"
+              variant={hasPendingFilters ? 'default' : 'outline'}
+              className="pointer-coarse:h-11"
+            >
+              <SearchIcon aria-hidden="true" data-icon="inline-start" />
+              Buscar
+            </Button>
+            {canClearFilters && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={onClearFilters}
+                className="text-muted-foreground pointer-coarse:h-11"
+              >
+                <XIcon aria-hidden="true" data-icon="inline-start" />
+                Limpar filtros
+              </Button>
+            )}
+          </div>
+        </div>
+        <p className="min-h-5 text-xs text-muted-foreground" aria-live="polite">
+          {hasPendingFilters ? 'Há filtros alterados. Clique em Buscar para aplicar.' : ''}
+        </p>
       </div>
     </form>
   );

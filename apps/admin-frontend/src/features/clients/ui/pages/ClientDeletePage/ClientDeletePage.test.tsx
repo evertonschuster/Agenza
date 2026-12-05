@@ -187,7 +187,7 @@ describe('ClientDeletePage', () => {
     expect(mockDelete).toHaveBeenCalledWith('c1');
     await waitFor(() => expect(mockList).toHaveBeenCalledTimes(2));
     expect(mockList).toHaveBeenLastCalledWith(
-      { search: '', status: 'all', page: 1, pageSize: 20 },
+      { search: '', status: 'all', tagId: '', birthdayMonth: 0, page: 1, pageSize: 20 },
       expect.any(AbortSignal),
     );
     await waitFor(() => expect(screen.queryByText('Ana Souza')).not.toBeInTheDocument());
@@ -234,7 +234,7 @@ describe('ClientDeletePage', () => {
       await waitFor(() => expect(location()).toBe('location: /pessoas?search=a&status=all'));
       expect(mockList).toHaveBeenCalledTimes(3);
       expect(mockList).toHaveBeenLastCalledWith(
-        { search: 'a', status: 'all', page: 1, pageSize: 20 },
+        { search: 'a', status: 'all', tagId: '', birthdayMonth: 0, page: 1, pageSize: 20 },
         expect.any(AbortSignal),
       );
 

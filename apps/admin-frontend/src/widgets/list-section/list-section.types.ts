@@ -27,6 +27,8 @@ interface ListSectionEmptyCopy {
 interface ListSectionSearch {
   term: string;
   onClear: () => void;
+  active?: boolean | undefined;
+  clearLabel?: string | undefined;
 }
 
 interface ListSectionFailure {

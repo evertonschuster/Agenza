@@ -19,6 +19,25 @@ const NAME_COLUMN: ListSectionColumn<Item>[] = [
 ];
 
 describe('ListSection', () => {
+  it('permite limpar filtros ativos sem depender de um termo de busca', async () => {
+    const onClear = vi.fn();
+    render(
+      <ListSection
+        status="ready"
+        items={[] as Item[]}
+        getKey={(item) => item.id}
+        columns={NAME_COLUMN}
+        aria-label="Itens"
+        emptyCopy={{ title: 'Nenhum item com esses filtros' }}
+        search={{ term: '', active: true, clearLabel: 'Limpar filtros', onClear }}
+      />,
+    );
+
+    expect(screen.getByText('Nenhum item com esses filtros')).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Limpar filtros' }));
+    expect(onClear).toHaveBeenCalledTimes(1);
+  });
+
   it('shows a generic error state when status is error', () => {
     render(
       <ListSection
