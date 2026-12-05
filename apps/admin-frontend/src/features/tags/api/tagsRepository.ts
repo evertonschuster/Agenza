@@ -7,7 +7,7 @@ import type { TagListQuery } from '../model/tagListFilters';
 function list(query: TagListQuery, signal?: AbortSignal): Promise<ApiResult<TagList>> {
   const { search, page, pageSize } = query;
   return servicesApi.get('/api/v{version}/tags', {
-    query: { Page: page, PageSize: pageSize, ...(search ? { Search: search } : {}) },
+    query: { page, pageSize, ...(search ? { search } : {}) },
     signal,
   });
 }

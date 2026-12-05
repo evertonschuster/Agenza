@@ -26,7 +26,7 @@ describe('tagsRepository.list', () => {
     await tagsRepository.list(FIRST_PAGE_OF_EVERY_TAG);
 
     expect(mockGet).toHaveBeenCalledExactlyOnceWith('/api/v{version}/tags', {
-      query: { Page: 1, PageSize: 20 },
+      query: { page: 1, pageSize: 20 },
       signal: undefined,
     });
   });
@@ -37,7 +37,7 @@ describe('tagsRepository.list', () => {
     await tagsRepository.list({ search: 'vip', page: 3, pageSize: 50 });
 
     expect(mockGet).toHaveBeenCalledExactlyOnceWith('/api/v{version}/tags', {
-      query: { Page: 3, PageSize: 50, Search: 'vip' },
+      query: { page: 3, pageSize: 50, search: 'vip' },
       signal: undefined,
     });
   });
@@ -48,7 +48,7 @@ describe('tagsRepository.list', () => {
     await tagsRepository.list(FIRST_PAGE_OF_EVERY_TAG);
 
     const [, options] = mockGet.mock.calls.at(-1) as [string, { query: object }];
-    expect(options.query).not.toHaveProperty('Search');
+    expect(options.query).not.toHaveProperty('search');
   });
 
   it('hands the abort signal over to the request', async () => {
