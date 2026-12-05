@@ -21,13 +21,13 @@ public class Appointment : TenantOwnedEntity
     public DateTimeOffset EndsAt { get; private set; }
     public AppointmentModality Modality { get; private set; }
     public AppointmentStatus Status { get; private set; }
-    public BookedBuffer Buffer { get; private set; }
+    public ScheduleBuffer ScheduleBuffer { get; private set; }
     public Pricing Pricing { get; private set; }
     public AdministrativeNotes? Notes { get; private set; }
 
     private Appointment()
     {
-        Buffer = null!;
+        ScheduleBuffer = null!;
         Pricing = null!;
     }
 
@@ -41,7 +41,7 @@ public class Appointment : TenantOwnedEntity
         EndsAt = startsAt.AddMinutes(data.DurationMinutes);
         Modality = data.Modality;
         Status = AppointmentStatus.Scheduled;
-        Buffer = data.Buffer;
+        ScheduleBuffer = data.ScheduleBuffer;
         Pricing = data.Pricing;
         Notes = data.Notes;
     }

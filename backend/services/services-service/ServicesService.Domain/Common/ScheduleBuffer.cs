@@ -1,4 +1,4 @@
-namespace ServicesService.Domain.Services;
+namespace ServicesService.Domain.Common;
 
 // "Tempo de preparo" (before) and "intervalo" (after): they block the professional's schedule and are never shown to the patient.
 public sealed record ScheduleBuffer : IObjectValueObject<ScheduleBuffer>

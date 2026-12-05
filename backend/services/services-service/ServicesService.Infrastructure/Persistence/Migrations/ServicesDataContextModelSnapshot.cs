@@ -17,7 +17,7 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205112500_AddAppointments";
+    public override string LastMigrationId => "20261205115741_AddAppointments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -85,17 +85,6 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("UpdatedBy")
                     .HasColumnType("uuid");
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "Buffer", "ServicesService.Domain.Appointments.Appointment.Buffer#BookedBuffer", b1 =>
-                    {
-                        b1.IsRequired();
-
-                        b1.Property<int>("AfterMinutes")
-                            .HasColumnType("integer");
-
-                        b1.Property<int>("BeforeMinutes")
-                            .HasColumnType("integer");
-                    });
-
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Pricing", "ServicesService.Domain.Appointments.Appointment.Pricing#Pricing", b1 =>
                     {
                         b1.IsRequired();
@@ -107,6 +96,17 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
                         b1.Property<decimal>("Price")
                             .HasPrecision(10, 2)
                             .HasColumnType("numeric(10,2)");
+                    });
+
+                b.ComplexProperty(typeof(Dictionary<string, object>), "ScheduleBuffer", "ServicesService.Domain.Appointments.Appointment.ScheduleBuffer#ScheduleBuffer", b1 =>
+                    {
+                        b1.IsRequired();
+
+                        b1.Property<int>("AfterMinutes")
+                            .HasColumnType("integer");
+
+                        b1.Property<int>("BeforeMinutes")
+                            .HasColumnType("integer");
                     });
 
                 b.HasKey("Id");
@@ -127,13 +127,13 @@ partial class ServicesDataContextModelSnapshot : ModelSnapshot
 
                 b.ToTable("Appointments", "services", t =>
                     {
-                        t.HasCheckConstraint("CK_Appointments_Buffer", "\"Buffer_BeforeMinutes\" >= 0 AND \"Buffer_AfterMinutes\" >= 0");
-
                         t.HasCheckConstraint("CK_Appointments_Modality", "\"Modality\" IN ('InPerson', 'Online')");
 
                         t.HasCheckConstraint("CK_Appointments_Period", "\"StartsAt\" < \"EndsAt\"");
 
                         t.HasCheckConstraint("CK_Appointments_Pricing", "\"Pricing_Price\" BETWEEN 0 AND 99999999.99 AND \"Pricing_MaxDiscountPercentage\" BETWEEN 0 AND 100");
+
+                        t.HasCheckConstraint("CK_Appointments_ScheduleBuffer", "\"ScheduleBuffer_BeforeMinutes\" BETWEEN 0 AND 120 AND \"ScheduleBuffer_AfterMinutes\" BETWEEN 0 AND 120");
 
                         t.HasCheckConstraint("CK_Appointments_Status", "\"Status\" IN ('Scheduled')");
                     });

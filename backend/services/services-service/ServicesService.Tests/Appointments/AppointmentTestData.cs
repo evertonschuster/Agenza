@@ -25,7 +25,7 @@ internal static class AppointmentTestData
 
     public static AppointmentData Data(Guid? clientId = null, Guid? serviceId = null, DateTimeOffset? startsAt = null, AppointmentModality modality = AppointmentModality.InPerson, AdministrativeNotes? notes = null)
     {
-        return new AppointmentData(clientId ?? Guid.NewGuid(), serviceId ?? Guid.NewGuid(), startsAt ?? Tomorrow, modality, 45, BookedBuffer.Create(10, 5).Value, Pricing.Create(120.00m, 15m).Value, notes);
+        return new AppointmentData(clientId ?? Guid.NewGuid(), serviceId ?? Guid.NewGuid(), startsAt ?? Tomorrow, modality, 45, ScheduleBuffer.Create(10, 5).Value, Pricing.Create(120.00m, 15m).Value, notes);
     }
 
     public static Appointment NewAppointment(Guid? clientId = null, Guid? serviceId = null, DateTimeOffset? startsAt = null, int code = 1)

@@ -19,7 +19,7 @@ public sealed record AppointmentResponse(
     {
         var clientSummary = AppointmentClientSummary.FromClient(client);
         var serviceSummary = AppointmentServiceSummary.FromService(service);
-        var buffer = appointment.Buffer;
+        var buffer = appointment.ScheduleBuffer;
         var pricing = appointment.Pricing;
 
         return new AppointmentResponse(appointment.Id, appointment.Code, clientSummary, serviceSummary, appointment.StartsAt, appointment.EndsAt, appointment.Modality, appointment.Status, buffer.BeforeMinutes, buffer.AfterMinutes, pricing.Price, pricing.MaxDiscountPercentage, appointment.Notes?.Value);

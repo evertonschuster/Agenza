@@ -47,8 +47,8 @@ public class AppointmentTests
 
         appointment.Code.Should().Be(1);
         appointment.EndsAt.Should().Be(appointment.StartsAt.AddMinutes(45));
-        appointment.Buffer.BeforeMinutes.Should().Be(10);
-        appointment.Buffer.AfterMinutes.Should().Be(5);
+        appointment.ScheduleBuffer.BeforeMinutes.Should().Be(10);
+        appointment.ScheduleBuffer.AfterMinutes.Should().Be(5);
         appointment.Pricing.Price.Should().Be(120.00m);
         appointment.Pricing.MaxDiscountPercentage.Should().Be(15m);
     }
@@ -180,8 +180,8 @@ public class AppointmentTests
 
         appointment.Code.Should().Be(1);
         appointment.EndsAt.Should().Be(appointment.StartsAt.AddMinutes(45));
-        appointment.Buffer.BeforeMinutes.Should().Be(10);
-        appointment.Buffer.AfterMinutes.Should().Be(5);
+        appointment.ScheduleBuffer.BeforeMinutes.Should().Be(10);
+        appointment.ScheduleBuffer.AfterMinutes.Should().Be(5);
         appointment.Pricing.Price.Should().Be(120.00m);
         appointment.Pricing.MaxDiscountPercentage.Should().Be(15m);
         appointment.Code.Should().Be(1);
