@@ -52,48 +52,6 @@ and CI exercises the same AppHost graph ([decisions/platform.md](decisions/platf
 These are local-demo administrative credentials; the services use the restricted roles created by
 `infra/postgres/init/001-service-roles.sh`.
 
-### Manual worktree cleanup
-
-Run [Remove-MergedWorktrees.ps1](../scripts/Remove-MergedWorktrees.ps1) manually with PowerShell 7
-and Git. GitHub PR verification also requires `gh` authenticated for the repository. Nothing is
-scheduled. From the repository root:
-
-```powershell
-pwsh -File .\scripts\Remove-MergedWorktrees.ps1
-```
-
-The command analyzes worktrees and local branches, displays which items will be deleted or
-preserved, then asks for one confirmation. Enter or `Y` deletes all eligible items in that report;
-any other response or end of input cancels. Close the sessions and editors using the listed paths
-before confirming. There is no separate scan-only mode and no backup: eligible pending changes are
-discarded. Worktrees are removed before their branches; a branch remains if a worktree still uses
-it. The script rechecks eligibility after confirmation and never adds new targets to that report.
-
-Integration requires commit ancestry or a merged PR whose head covers the candidate and whose merge
-commit is in the base. Retention defaults to seven days since the latest commit, HEAD/branch reflog
-entry or verified PR merge (`-MergedAfterDays`). Pending tracked changes and new non-ignored files
-can be discarded only when the named branch has had no Git changes for at least seven days
-(`-PendingAfterDays`), using the latest commit or branch reflog entry rather than file timestamps.
-Detached checkouts do not qualify for this exception. Unverified work older than 30 days
-(`-StaleAfterDays`) is only flagged for review; age alone never permits deletion.
-
-The primary, caller's and script's checkouts, protected branches, locked worktrees, Git operations
-in progress and index flags that hide changes are preserved. Only dependencies, build outputs,
-coverage and Python caches in the script's allowlist are disposable ignored files; other ignored
-files block removal. Submodules, embedded repositories, symbolic links and junctions also block
-removal. Default permitted roots are the primary checkout's three `.claude/worktrees` locations;
-add custom roots with `-AllowedRoot` and exclusions with `-ProtectedPath`. Known Codex roots stay
-with application-managed cleanup; declare customized app roots with `-ManagedRoot`.
-Unregistered directories, remote branches and stashes are never removed.
-
-The script checks the remote base without fetching. If the local base is outdated, run
-`git fetch --prune origin` and repeat. Verification uses disposable local repositories:
-
-```powershell
-pwsh -File .\scripts\tests\WorktreeCleanupRules.Tests.ps1
-pwsh -File .\scripts\tests\Remove-MergedWorktrees.Tests.ps1
-```
-
 ## Adding a service
 
 Usually you don't: a capability that fits an existing business context is a feature inside that
