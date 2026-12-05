@@ -19,7 +19,7 @@ public sealed record ListServicesQuery(
     public ServiceListFilter ToFilter()
     {
         var text = Search?.Value;
-        var code = Code ?? text.ToPositiveIntOrNull();
+        var code = Code ?? Search?.ToPositiveIntOrNull();
         var status = Status.ToStatus();
 
         return new ServiceListFilter(Page, PageSize, text, CategoryId, TagId, code, status);
