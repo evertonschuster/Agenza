@@ -66,10 +66,14 @@ public class CheckAppointmentOverlapQueryHandlerTests
     [Fact]
     public async Task Handle_BuscaOsNomesEmUmaLeituraSoPorConjunto()
     {
-        var first = AppointmentTestData.NewAppointment(startsAt: AppointmentTestData.Tomorrow);
-        var second = AppointmentTestData.NewAppointment(startsAt: AppointmentTestData.Tomorrow.AddMinutes(10));
+        var client = AppointmentTestData.NewClient();
+        var service = AppointmentTestData.NewService();
+        var first = AppointmentTestData.NewAppointment(client.Id, service.Id, AppointmentTestData.Tomorrow);
+        var second = AppointmentTestData.NewAppointment(client.Id, service.Id, AppointmentTestData.Tomorrow.AddMinutes(10));
         _appointments.ListOverlappingAsync(Arg.Any<DateTimeOffset>(), Arg.Any<DateTimeOffset>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
             .Returns([first, second]);
+        _clients.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>()).Returns([client]);
+        _services.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>()).Returns([service]);
 
         await Handler().Handle(Query(), CancellationToken.None);
 

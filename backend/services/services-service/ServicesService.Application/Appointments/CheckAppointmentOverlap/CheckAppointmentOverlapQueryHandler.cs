@@ -37,7 +37,6 @@ public sealed class CheckAppointmentOverlapQueryHandler(
         var servicesById = await LoadServicesByIdAsync(appointments, cancellationToken);
 
         return appointments
-            .Where(appointment => clientsById.ContainsKey(appointment.ClientId) && servicesById.ContainsKey(appointment.ServiceId))
             .Select(appointment => ToResponse(appointment, clientsById, servicesById))
             .ToList();
     }
