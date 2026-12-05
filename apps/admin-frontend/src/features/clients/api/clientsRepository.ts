@@ -4,16 +4,14 @@ import type { Client, ClientInput } from '../model/client';
 import type { ClientList } from '../model/clientList';
 import type { ClientListQuery } from '../model/clientListFilters';
 
-function list(
-  { search, status, page, pageSize }: ClientListQuery,
-  signal?: AbortSignal,
-): Promise<ApiResult<ClientList>> {
+function list(query: ClientListQuery, signal?: AbortSignal): Promise<ApiResult<ClientList>> {
+  const { search, tagId, birthdayMonth, ...filters } = query;
   return servicesApi.get('/api/v{version}/clients', {
     query: {
-      page,
-      pageSize,
-      status,
+      ...filters,
       ...(search ? { search } : {}),
+      ...(tagId ? { tagId } : {}),
+      ...(birthdayMonth ? { birthdayMonth } : {}),
     },
     signal,
   });

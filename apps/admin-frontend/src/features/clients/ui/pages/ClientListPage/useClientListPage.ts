@@ -1,5 +1,7 @@
-import type { SubmitEvent } from 'react';
+import { useEffect, useState, type SubmitEvent } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import { tagsRepository, type TagSummary } from '@/features/tags';
+import type { ApiResult } from '@/shared/api/servicesFacade';
 import { useSearchParamsState } from '@/shared/hooks/useSearchParamsState';
 import { useTopic } from '@/shared/pubsub/useTopic';
 import { usePaginatedList } from '@/widgets/paginated-list-section';
@@ -8,18 +10,34 @@ import { clientCreated, clientDeleted, clientUpdated } from '../../../model/clie
 import {
   INITIAL_CLIENT_LIST_FILTERS,
   INITIAL_CLIENT_LIST_QUERY,
+  hasClientListFilters,
+  normalizeClientListQuery,
   type ClientListFilters,
 } from '../../../model/clientListFilters';
 import type { UseClientListPageResult } from './useClientListPage.types';
 
 export function useClientListPage(): UseClientListPageResult {
-  const state = useSearchParamsState(INITIAL_CLIENT_LIST_QUERY);
+  const [query, setQuery] = useSearchParamsState(INITIAL_CLIENT_LIST_QUERY);
   const { filters, applyFilters, refetch, list, pagination } = usePaginatedList({
-    state,
+    state: [normalizeClientListQuery(query), setQuery],
     fetchPage: clientsRepository.list,
   });
   const filterForm = useForm<ClientListFilters>({ defaultValues: filters });
-  const chosenStatus = useWatch({ control: filterForm.control, name: 'status' });
+  const draft = useWatch({ control: filterForm.control });
+  const tagId = draft.tagId ?? '';
+  const [tagResult, setTagResult] = useState<{ id: string; result: ApiResult<TagSummary> } | null>(
+    null,
+  );
+  const currentTagResult = tagResult?.id === tagId ? tagResult.result : null;
+
+  useEffect(() => {
+    if (!tagId || tagResult?.id === tagId) return;
+    const controller = new AbortController();
+    void tagsRepository.get(tagId, controller.signal).then((result) => {
+      if (!controller.signal.aborted) setTagResult({ id: tagId, result });
+    });
+    return () => controller.abort();
+  }, [tagId, tagResult]);
 
   useTopic(clientCreated, refetch);
   useTopic(clientUpdated, refetch);
@@ -35,15 +53,28 @@ export function useClientListPage(): UseClientListPageResult {
     applyFilters(INITIAL_CLIENT_LIST_FILTERS);
   }
 
+  function onTagChange(tag: TagSummary | null) {
+    if (tag) setTagResult({ id: tag.id, result: { ok: true, data: tag } });
+    filterForm.setValue('tagId', tag?.id ?? '', { shouldDirty: true });
+  }
+
   return {
     list,
     pagination,
     searchTerm: filters.search,
     filterForm,
-    hasPendingFilters: chosenStatus !== filters.status,
-    canClearFilters:
-      filters.search !== INITIAL_CLIENT_LIST_FILTERS.search ||
-      filters.status !== INITIAL_CLIENT_LIST_FILTERS.status,
+    hasPendingFilters:
+      draft.search !== filters.search ||
+      draft.status !== filters.status ||
+      draft.tagId !== filters.tagId ||
+      draft.birthdayMonth !== filters.birthdayMonth,
+    hasAppliedFilters: hasClientListFilters(filters),
+    canClearFilters: hasClientListFilters(filters) || hasClientListFilters(filterForm.getValues()),
+    selectedTag: currentTagResult?.ok ? currentTagResult.data : null,
+    isLoadingTag: tagId !== '' && currentTagResult === null,
+    tagProblem: currentTagResult && !currentTagResult.ok ? currentTagResult.error : null,
+    onTagChange,
+    onRetryTag: () => setTagResult(null),
     onFiltersSubmit,
     onClearFilters,
   };
