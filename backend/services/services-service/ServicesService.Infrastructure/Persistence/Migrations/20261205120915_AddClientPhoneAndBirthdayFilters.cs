@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace ServicesService.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261204183748_AddClientPhoneAndBirthdayFilters : Migration
+public partial class _20261205120915_AddClientPhoneAndBirthdayFilters : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)

@@ -13,8 +13,8 @@ using ServicesService.Infrastructure.Persistence;
 namespace ServicesService.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(ServicesDataContext))]
-[Migration("20261204183748_AddClientPhoneAndBirthdayFilters")]
-partial class _20261204183748_AddClientPhoneAndBirthdayFilters
+[Migration("20261205120915_AddClientPhoneAndBirthdayFilters")]
+partial class _20261205120915_AddClientPhoneAndBirthdayFilters
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
