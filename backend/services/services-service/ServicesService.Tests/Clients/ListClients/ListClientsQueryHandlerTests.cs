@@ -201,6 +201,28 @@ public class ListClientsQueryHandlerTests
     }
 
     [Fact]
+    public async Task Handle_EncaminhaOsFiltrosCombinadosSemConsultarAEtiquetaIndividualmente()
+    {
+        var tagId = Guid.NewGuid();
+        var query = new ListClientsQuery(SearchTextOf("(11) 99999-0000"), StatusFilter.Inactive, tagId, 2)
+        {
+            Page = 2,
+            PageSize = 10,
+        };
+
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Items.Should().BeEmpty();
+        result.Value.TotalCount.Should().Be(0);
+        result.Value.Page.Should().Be(2);
+        await _repository.Received(1).ListAsync(
+            new ClientListFilter(2, 10, "(11) 99999-0000", null, Status.Inactive, "11999990000", tagId, 2),
+            Arg.Any<CancellationToken>());
+        await _tagRepository.DidNotReceive().GetByIdAsync(tagId, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task Handle_OnlyReads()
     {
         await _handler.Handle(new ListClientsQuery(), CancellationToken.None);

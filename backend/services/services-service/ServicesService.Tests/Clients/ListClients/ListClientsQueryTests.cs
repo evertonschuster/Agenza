@@ -71,6 +71,7 @@ public class ListClientsQueryTests
 
         filter.Text.Should().BeNull();
         filter.CpfDigits.Should().BeNull();
+        filter.PhoneDigits.Should().BeNull();
     }
 
     [Theory]
@@ -121,5 +122,64 @@ public class ListClientsQueryTests
 
         filter.CpfDigits.Should().BeNull();
         filter.Text.Should().Be(raw);
+    }
+
+    [Theory]
+    [InlineData(" (11) 99999-0000 ", "11999990000")]
+    [InlineData("11999990000", "11999990000")]
+    [InlineData("+55 (11) 99999-0000", "5511999990000")]
+    [InlineData("99999-0000", "999990000")]
+    [InlineData("0000", "0000")]
+    [InlineData("1", "1")]
+    [InlineData("123456789012345", "123456789012345")]
+    public void ToFilter_NormalizaTelefoneCompletoOuParcialSemInferirDigitos(string raw, string expected)
+    {
+        FilterOf(raw).PhoneDigits.Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData("ana123")]
+    [InlineData("123ana")]
+    [InlineData("ana123@example.com")]
+    [InlineData("529.982.247-25")]
+    [InlineData("12/34")]
+    [InlineData("12,34")]
+    [InlineData("12%34")]
+    [InlineData("12_34")]
+    [InlineData("11+999990000")]
+    [InlineData("++5511999990000")]
+    [InlineData("1234567890123456")]
+    [InlineData("١٢٣")]
+    [InlineData("１２３")]
+    [InlineData("+()-")]
+    public void ToFilter_NaoExtraiTelefoneDeTextoOuDeMascaraSemDigitos(string raw)
+    {
+        var filter = FilterOf(raw);
+
+        filter.PhoneDigits.Should().BeNull();
+        filter.Text.Should().Be(raw);
+    }
+
+    [Fact]
+    public void ToFilter_CombinaTelefoneEtiquetaAniversarioESituacaoComPaginacao()
+    {
+        var tagId = Guid.NewGuid();
+        var query = new ListClientsQuery(SearchTextOf("(11) 99999-0000"), StatusFilter.Active, tagId, 2)
+        {
+            Page = 3,
+            PageSize = 10,
+        };
+
+        query.ToFilter().Should().Be(new ClientListFilter(
+            3, 10, "(11) 99999-0000", null, Status.Active, "11999990000", tagId, 2));
+    }
+
+    [Fact]
+    public void ToFilter_BuscaNumericaPreservaCpfEAcrescentaTelefone()
+    {
+        var filter = FilterOf("52998224725");
+
+        filter.CpfDigits.Should().Be("52998224725");
+        filter.PhoneDigits.Should().Be("52998224725");
     }
 }

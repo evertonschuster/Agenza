@@ -7,4 +7,7 @@ public sealed record ClientListFilter(
     int PageSize,
     string? Text,
     string? CpfDigits,
-    Status? Status) : PageRequest(Page, PageSize);
+    Status? Status,
+    string? PhoneDigits = null,
+    Guid? TagId = null,
+    int? BirthdayMonth = null) : PageRequest(Page, PageSize);

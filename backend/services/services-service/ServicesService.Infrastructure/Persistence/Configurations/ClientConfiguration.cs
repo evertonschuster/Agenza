@@ -18,11 +18,12 @@ public class ClientConfiguration : IEntityTypeConfiguration<Client>
         builder.Property(c => c.FullName).IsRequired();
         builder.Property(c => c.Status).IsRequired().HasConversion<string>().HasMaxLength(16);
 
-        // A query cannot read a value-object column as text, so the listing searches and sorts these generated
-        // string columns.
+        // Queries cannot reach members through a value-object converter, so listing predicates use generated columns.
         builder.Property<string>("NameNormalized").HasComputedColumnSql("lower(\"FullName\")", stored: true);
         builder.Property<string>("EmailNormalized").HasComputedColumnSql("lower(\"Email\")", stored: true);
         builder.Property<string>("CpfNormalized").HasComputedColumnSql("\"Cpf\"", stored: true);
+        builder.Property<string>("PhoneNormalized").HasComputedColumnSql("regexp_replace(\"Phone\", '[^0-9]', '', 'g')", stored: true);
+        builder.Property<int?>("BirthdayMonth").HasComputedColumnSql("EXTRACT(MONTH FROM \"BirthDate\")::integer", stored: true);
 
         // CPF collides among live clients whatever their status, e-mail only among live active ones. The database
         // decides concurrent writes.
