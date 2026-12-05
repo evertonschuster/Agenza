@@ -27,7 +27,7 @@ const SESSAO: Service = {
   name: 'Sessão de fisioterapia',
   description: null,
   duration: { minMinutes: 40, defaultMinutes: 50, maxMinutes: 60 },
-  scheduleBuffer: { beforeMinutes: 0, afterMinutes: 0 },
+  bufferTime: { beforeMinutes: 0, afterMinutes: 0 },
   pricing: { price: 120 },
   categoryId: null,
   categoryName: null,

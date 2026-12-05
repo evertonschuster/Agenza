@@ -117,24 +117,24 @@ public class UpdateServiceCommandValidatorTests
         var command = ValidCommand() with
         {
             Duration = ServiceDuration.Create(15, 30, 1320).Value,
-            ScheduleBuffer = ScheduleBuffer.Create(60, 60).Value,
+            BufferTime = BufferTime.Create(60, 60).Value,
         };
 
         (await _validator.ValidateAsync(command, TestContext.Current.CancellationToken)).IsValid.Should().BeTrue();
     }
 
     [Fact]
-    public async Task Validate_ComDuracaoMaximaMaisPreparoEIntervaloAcimaDeUmDia_FalhaNoCampoScheduleBuffer()
+    public async Task Validate_ComDuracaoMaximaMaisPreparoEIntervaloAcimaDeUmDia_FalhaNoCampoBufferTime()
     {
         var command = ValidCommand() with
         {
             Duration = ServiceDuration.Create(15, 30, 1440).Value,
-            ScheduleBuffer = ScheduleBuffer.Create(1, 0).Value,
+            BufferTime = BufferTime.Create(1, 0).Value,
         };
 
         var result = await _validator.ValidateAsync(command, TestContext.Current.CancellationToken);
 
-        result.Errors.Should().ContainSingle(error => error.PropertyName == nameof(UpdateServiceCommand.ScheduleBuffer)
+        result.Errors.Should().ContainSingle(error => error.PropertyName == nameof(UpdateServiceCommand.BufferTime)
             && error.ErrorCode == "Service.BlockedTimeTooLong"
             && error.ErrorMessage.Contains("1440"));
     }
@@ -142,7 +142,7 @@ public class UpdateServiceCommandValidatorTests
     [Fact]
     public async Task Validate_SemPreparoNemIntervalo_UsaZeroNaSoma()
     {
-        var command = ValidCommand() with { Duration = ServiceDuration.Create(15, 30, 1440).Value, ScheduleBuffer = null };
+        var command = ValidCommand() with { Duration = ServiceDuration.Create(15, 30, 1440).Value, BufferTime = null };
 
         (await _validator.ValidateAsync(command, TestContext.Current.CancellationToken)).IsValid.Should().BeTrue();
     }

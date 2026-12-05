@@ -8,6 +8,8 @@ public interface IClientRepository
 {
     Task<Client?> GetByIdAsync(Guid clientId, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<Client>> GetByIdsAsync(IReadOnlyCollection<Guid> clientIds, CancellationToken cancellationToken);
+
     Task<PagedResult<Client>> ListAsync(ClientListFilter filter, CancellationToken cancellationToken);
 
     Task UpdateAsync(Client client, CancellationToken cancellationToken);

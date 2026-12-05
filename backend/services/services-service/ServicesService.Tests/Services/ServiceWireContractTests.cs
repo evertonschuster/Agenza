@@ -112,34 +112,34 @@ public class ServiceWireContractTests
     }
 
     [Fact]
-    public void Corpo_SemPreparoNemIntervalo_NaoTrazScheduleBuffer()
+    public void Corpo_SemPreparoNemIntervalo_NaoTrazBufferTime()
     {
-        Read().ScheduleBuffer.Should().BeNull();
+        Read().BufferTime.Should().BeNull();
     }
 
     [Fact]
     public void Corpo_ComPreparoEIntervalo_LeOsDois()
     {
-        var command = Read(""","scheduleBuffer": { "beforeMinutes": 10, "afterMinutes": 5 }""");
+        var command = Read(""","bufferTime": { "beforeMinutes": 10, "afterMinutes": 5 }""");
 
-        command.ScheduleBuffer!.BeforeMinutes.Should().Be(10);
-        command.ScheduleBuffer.AfterMinutes.Should().Be(5);
+        command.BufferTime!.BeforeMinutes.Should().Be(10);
+        command.BufferTime.AfterMinutes.Should().Be(5);
     }
 
     [Fact]
     public void Corpo_ComApenasOPreparo_UsaZeroNoIntervalo()
     {
-        var command = Read(""","scheduleBuffer": { "beforeMinutes": 10 }""");
+        var command = Read(""","bufferTime": { "beforeMinutes": 10 }""");
 
-        command.ScheduleBuffer!.AfterMinutes.Should().Be(0);
+        command.BufferTime!.AfterMinutes.Should().Be(0);
     }
 
     [Fact]
     public void Corpo_ComPreparoForaDoLimite_RecusaComAMensagemDoLimite()
     {
-        var act = () => Read(""","scheduleBuffer": { "beforeMinutes": 121 }""");
+        var act = () => Read(""","bufferTime": { "beforeMinutes": 121 }""");
 
-        act.Should().Throw<JsonException>().WithMessage(ScheduleBuffer.BeforeInvalid);
+        act.Should().Throw<JsonException>().WithMessage(BufferTime.BeforeInvalid);
     }
 
     [Fact]
@@ -189,20 +189,20 @@ public class ServiceWireContractTests
     [Fact]
     public void Resposta_SerializaDuracaoEPreparoEIntervaloComoObjetos()
     {
-        var service = Service.Create(Guid.NewGuid(), 1, new ServiceData("Consulta", null, ServiceDuration.Create(30, 50, 60).Value, ScheduleBuffer.Create(10, 5).Value, Pricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly)).Value;
+        var service = Service.Create(Guid.NewGuid(), 1, new ServiceData("Consulta", null, ServiceDuration.Create(30, 50, 60).Value, BufferTime.Create(10, 5).Value, Pricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly)).Value;
 
         var json = JsonSerializer.SerializeToElement(ServiceResponse.FromService(service, null, []), Options);
 
         json.GetProperty("duration").GetProperty("defaultMinutes").GetInt32().Should().Be(50);
-        json.GetProperty("scheduleBuffer").GetProperty("beforeMinutes").GetInt32().Should().Be(10);
-        json.GetProperty("scheduleBuffer").GetProperty("afterMinutes").GetInt32().Should().Be(5);
+        json.GetProperty("bufferTime").GetProperty("beforeMinutes").GetInt32().Should().Be(10);
+        json.GetProperty("bufferTime").GetProperty("afterMinutes").GetInt32().Should().Be(5);
         json.TryGetProperty("durationMinutes", out _).Should().BeFalse();
     }
 
     [Fact]
     public void Resposta_SerializaAsOrientacoesComoObjetoComAntesEDepois()
     {
-        var data = new ServiceData("Consulta", null, ServiceDuration.Create(30, 50, 60).Value, ScheduleBuffer.None, Pricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly, PatientGuidance.Create("Jejum.", null).Value);
+        var data = new ServiceData("Consulta", null, ServiceDuration.Create(30, 50, 60).Value, BufferTime.None, Pricing.Create(100m, 0m).Value, null, ServiceModality.InPersonOnly, PatientGuidance.Create("Jejum.", null).Value);
         var service = Service.Create(Guid.NewGuid(), 1, data).Value;
 
         var json = JsonSerializer.SerializeToElement(ServiceResponse.FromService(service, null, []), Options);

@@ -4,6 +4,311 @@
  */
 
 export interface paths {
+  '/api/v{version}/appointments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          version: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['CreateAppointmentCommand'];
+          'text/json': components['schemas']['CreateAppointmentCommand'];
+          'application/*+json': components['schemas']['CreateAppointmentCommand'];
+        };
+      };
+      responses: {
+        /** @description Created */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'text/plain': components['schemas']['ApiResponseOfAppointmentResponse'];
+            'application/json': components['schemas']['ApiResponseOfAppointmentResponse'];
+            'text/json': components['schemas']['ApiResponseOfAppointmentResponse'];
+          };
+        };
+        /** @description Bad Request */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'text/plain': components['schemas']['ApiProblemDetails'];
+            'application/json': components['schemas']['ApiProblemDetails'];
+            'text/json': components['schemas']['ApiProblemDetails'];
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['ApiProblemDetails'];
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['ApiProblemDetails'];
+          };
+        };
+        /** @description Not Found */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'text/plain': components['schemas']['ApiProblemDetails'];
+            'application/json': components['schemas']['ApiProblemDetails'];
+            'text/json': components['schemas']['ApiProblemDetails'];
+          };
+        };
+        /** @description Conflict */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'text/plain': components['schemas']['ApiProblemDetails'];
+            'application/json': components['schemas']['ApiProblemDetails'];
+            'text/json': components['schemas']['ApiProblemDetails'];
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['ApiProblemDetails'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v{version}/appointments/overlaps': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: {
+          /** @description ID do serviço que se pretende agendar, em formato UUID. */
+          ServiceId?: string;
+          /** @description Dia e hora pretendidos como instante em UTC (por exemplo 2026-12-10T17:00:00Z). */
+          StartsAt?: string;
+        };
+        header?: never;
+        path: {
+          version: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'text/plain': components['schemas']['ApiResponseOfIReadOnlyListOfAppointmentOverlapResponse'];
+            'application/json': components['schemas']['ApiResponseOfIReadOnlyListOfAppointmentOverlapResponse'];
+            'text/json': components['schemas']['ApiResponseOfIReadOnlyListOfAppointmentOverlapResponse'];
+          };
+        };
+        /** @description Bad Request */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'text/plain': components['schemas']['ApiProblemDetails'];
+            'application/json': components['schemas']['ApiProblemDetails'];
+            'text/json': components['schemas']['ApiProblemDetails'];
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['ApiProblemDetails'];
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['ApiProblemDetails'];
+          };
+        };
+        /** @description Not Found */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'text/plain': components['schemas']['ApiProblemDetails'];
+            'application/json': components['schemas']['ApiProblemDetails'];
+            'text/json': components['schemas']['ApiProblemDetails'];
+          };
+        };
+        /** @description Conflict */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['ApiProblemDetails'];
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['ApiProblemDetails'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v{version}/appointments/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+          version: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'text/plain': components['schemas']['ApiResponseOfAppointmentResponse'];
+            'application/json': components['schemas']['ApiResponseOfAppointmentResponse'];
+            'text/json': components['schemas']['ApiResponseOfAppointmentResponse'];
+          };
+        };
+        /** @description Bad Request */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'text/plain': components['schemas']['ApiProblemDetails'];
+            'application/json': components['schemas']['ApiProblemDetails'];
+            'text/json': components['schemas']['ApiProblemDetails'];
+          };
+        };
+        /** @description Unauthorized */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['ApiProblemDetails'];
+          };
+        };
+        /** @description Forbidden */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['ApiProblemDetails'];
+          };
+        };
+        /** @description Not Found */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'text/plain': components['schemas']['ApiProblemDetails'];
+            'application/json': components['schemas']['ApiProblemDetails'];
+            'text/json': components['schemas']['ApiProblemDetails'];
+          };
+        };
+        /** @description Conflict */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['ApiProblemDetails'];
+          };
+        };
+        /** @description Internal Server Error */
+        500: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/problem+json': components['schemas']['ApiProblemDetails'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v{version}/categories': {
     parameters: {
       query?: never;
@@ -2254,6 +2559,14 @@ export interface components {
         [key: string]: components['schemas']['FieldError'][];
       };
     };
+    ApiResponseOfAppointmentResponse: {
+      data: null | components['schemas']['AppointmentResponse'];
+      success?: boolean;
+      /** Format: date-time */
+      timestamp?: string;
+      traceId?: null | string;
+      correlationId?: null | string;
+    };
     ApiResponseOfCategoryResponse: {
       data: null | components['schemas']['CategoryResponse'];
       success?: boolean;
@@ -2264,6 +2577,14 @@ export interface components {
     };
     ApiResponseOfClientResponse: {
       data: null | components['schemas']['ClientResponse'];
+      success?: boolean;
+      /** Format: date-time */
+      timestamp?: string;
+      traceId?: null | string;
+      correlationId?: null | string;
+    };
+    ApiResponseOfIReadOnlyListOfAppointmentOverlapResponse: {
+      data: null | components['schemas']['AppointmentOverlapResponse'][];
       success?: boolean;
       /** Format: date-time */
       timestamp?: string;
@@ -2318,6 +2639,61 @@ export interface components {
       traceId?: null | string;
       correlationId?: null | string;
     };
+    AppointmentClientSummary: {
+      /** Format: uuid */
+      id: string;
+      fullName: string;
+    };
+    /** @enum {unknown} */
+    AppointmentModality: 'inPerson' | 'online';
+    AppointmentOverlapResponse: {
+      /** Format: uuid */
+      id: string;
+      /** Format: int32 */
+      code: number;
+      client: components['schemas']['AppointmentClientSummary'];
+      service: components['schemas']['AppointmentServiceSummary'];
+      /** Format: date-time */
+      startsAt: string;
+      /** Format: date-time */
+      endsAt: string;
+    };
+    AppointmentResponse: {
+      /** Format: uuid */
+      id: string;
+      /** Format: int32 */
+      code: number;
+      client: components['schemas']['AppointmentClientSummary'];
+      service: components['schemas']['AppointmentServiceSummary'];
+      /** Format: date-time */
+      startsAt: string;
+      /** Format: date-time */
+      endsAt: string;
+      modality: components['schemas']['AppointmentModality'];
+      status: components['schemas']['AppointmentStatus'];
+      /** Format: int32 */
+      beforeMinutes: number;
+      /** Format: int32 */
+      afterMinutes: number;
+      /** Format: double */
+      price: number;
+      /** Format: double */
+      maxDiscountPercentage: number;
+      notes: null | string;
+    };
+    AppointmentServiceSummary: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    /** @enum {unknown} */
+    AppointmentStatus: 'scheduled';
+    BufferTime: {
+      /** Format: int32 */
+      beforeMinutes?: number;
+      /** Format: int32 */
+      afterMinutes?: number;
+    };
     CategoryResponse: {
       /**
        * Format: uuid
@@ -2356,6 +2732,26 @@ export interface components {
     };
     /** @enum {unknown} */
     ContactPurpose: 'emergency' | 'operationalSupport' | 'dailyCommunication';
+    CreateAppointmentCommand: {
+      /**
+       * Format: uuid
+       * @description ID do cliente ativo em formato UUID.
+       */
+      clientId: string;
+      /**
+       * Format: uuid
+       * @description ID do serviço ativo em formato UUID.
+       */
+      serviceId: string;
+      /**
+       * Format: date-time
+       * @description Dia e hora do agendamento como instante em UTC (por exemplo 2026-12-10T17:00:00Z). Aceita horário passado ou futuro, até 5 anos de distância.
+       */
+      startsAt: string;
+      modality?: null | components['schemas']['AppointmentModality'];
+      /** @description Observação curta da equipe sobre o agendamento, com até 500 caracteres. Omita se não houver. */
+      notes?: null | string;
+    };
     CreateCategoryCommand: {
       name: string;
     };
@@ -2400,7 +2796,7 @@ export interface components {
       tagIds: null | string[];
       /** @description Modalidades do serviço: attendsInPerson indica atendimento presencial e attendsOnline indica atendimento online. Informe ambos como booleanos JSON; ao menos um deve ser verdadeiro. */
       modality: components['schemas']['ServiceModality'];
-      scheduleBuffer?: null | components['schemas']['ScheduleBuffer'];
+      bufferTime?: null | components['schemas']['BufferTime'];
       patientGuidance?: null | components['schemas']['PatientGuidance'];
       /**
        * Format: int32
@@ -2502,12 +2898,6 @@ export interface components {
       phone: null | string;
       purposes: components['schemas']['ContactPurpose'][];
     };
-    ScheduleBuffer: {
-      /** Format: int32 */
-      beforeMinutes?: number;
-      /** Format: int32 */
-      afterMinutes?: number;
-    };
     ServiceDuration: {
       /** Format: int32 */
       minMinutes: number;
@@ -2538,7 +2928,7 @@ export interface components {
       /** @description Duração do atendimento que o paciente vê, em minutos: minMinutes, defaultMinutes e maxMinutes. */
       duration: components['schemas']['ServiceDuration'];
       /** @description Tempo bloqueado na agenda do profissional, em minutos: beforeMinutes é o preparo antes e afterMinutes é o intervalo depois. O paciente não os vê. Zero quando não há. */
-      scheduleBuffer: components['schemas']['ScheduleBuffer'];
+      bufferTime: components['schemas']['BufferTime'];
       /** @description Preço em reais (price) e desconto máximo permitido em porcentagem (maxDiscountPercentage). Desconto zero significa sem desconto. */
       pricing: components['schemas']['Pricing'];
       /**
@@ -2658,7 +3048,7 @@ export interface components {
       tagIds: null | string[];
       /** @description Modalidades finais do serviço: attendsInPerson indica atendimento presencial e attendsOnline indica atendimento online. Informe ambos como booleanos JSON; ao menos um deve ser verdadeiro. */
       modality: components['schemas']['ServiceModality'];
-      scheduleBuffer?: null | components['schemas']['ScheduleBuffer'];
+      bufferTime?: null | components['schemas']['BufferTime'];
       patientGuidance?: null | components['schemas']['PatientGuidance'];
       /**
        * Format: int32

@@ -59,7 +59,7 @@ describe('serviceFormSchema', () => {
       categoryId: '0197f2a0-0000-7000-8000-0000000000c1',
       tagIds: ['t1', 't2'],
       modality: { attendsInPerson: true, attendsOnline: true },
-      scheduleBuffer: { beforeMinutes: 5, afterMinutes: 10 },
+      bufferTime: { beforeMinutes: 5, afterMinutes: 10 },
       patientGuidance: { before: 'Use roupa confortável.', after: null },
       returnSuggestionDays: 7,
     });
@@ -75,7 +75,7 @@ describe('serviceFormSchema', () => {
       categoryId: null,
       tagIds: [],
       pricing: { price: 120, maxDiscountPercentage: 0 },
-      scheduleBuffer: { beforeMinutes: 0, afterMinutes: 0 },
+      bufferTime: { beforeMinutes: 0, afterMinutes: 0 },
       patientGuidance: { before: null, after: null },
       returnSuggestionDays: null,
     });
@@ -215,7 +215,7 @@ function existing(overrides: Partial<Service> = {}): Service {
     name: 'Sessão de fisioterapia',
     description: 'Atendimento individual.',
     duration: { minMinutes: 40, defaultMinutes: 50, maxMinutes: 60 },
-    scheduleBuffer: { beforeMinutes: 5, afterMinutes: 10 },
+    bufferTime: { beforeMinutes: 5, afterMinutes: 10 },
     pricing: { price: 120.5, maxDiscountPercentage: 12.5 },
     categoryId: '0197f2a0-0000-7000-8000-0000000000c1',
     categoryName: 'Fisioterapia',
@@ -279,7 +279,7 @@ describe('toServiceFormFieldValues', () => {
   });
 
   it('trata preparo e intervalo ausentes como zero', () => {
-    const values = toServiceFormFieldValues(existing({ scheduleBuffer: {} }));
+    const values = toServiceFormFieldValues(existing({ bufferTime: {} }));
 
     expect(values.bufferBeforeMinutes).toBe('0');
     expect(values.bufferAfterMinutes).toBe('0');
@@ -312,7 +312,7 @@ describe('toServiceFormFieldValues', () => {
       categoryId: '0197f2a0-0000-7000-8000-0000000000c1',
       tagIds: ['t1'],
       modality: { attendsInPerson: true, attendsOnline: true },
-      scheduleBuffer: { beforeMinutes: 5, afterMinutes: 10 },
+      bufferTime: { beforeMinutes: 5, afterMinutes: 10 },
       patientGuidance: { before: 'Use roupa confortável.', after: 'Aplique gelo.' },
       returnSuggestionDays: 7,
     });

@@ -39,6 +39,7 @@
     <Using Include="ServicesService.Domain.Categories" />
     <Using Include="ServicesService.Domain.Services" />
     <Using Include="ServicesService.Domain.Clients" />
+    <Using Include="ServicesService.Domain.Appointments" />
     <Using Include="ServicesService.Domain" />
   </ItemGroup>
 

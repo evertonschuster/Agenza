@@ -21,7 +21,7 @@ public sealed record UpdateServiceCommand(
     [property: Description("Modalidades finais do serviço: attendsInPerson indica atendimento presencial e attendsOnline indica atendimento online. Informe ambos como booleanos JSON; ao menos um deve ser verdadeiro.")]
     ServiceModality Modality,
     [property: Description("Tempo bloqueado adicional na agenda do profissional, em minutos inteiros de 0 a 120 cada: beforeMinutes é o preparo antes e afterMinutes é o intervalo depois do atendimento. O paciente não os vê. Objeto ou subcampo ausente ou null volta a zero; para preservar, repita os valores atuais.")]
-    ScheduleBuffer? ScheduleBuffer = null,
+    BufferTime? BufferTime = null,
     [property: Description("Orientações finais ao paciente em texto simples: before é a orientação antes e after é a orientação depois do procedimento, com até 1000 caracteres cada. Objeto ausente ou null remove ambas; subcampo ausente, null, vazio ou só espaços remove a respectiva orientação. Para preservar, repita os textos atuais.")]
     PatientGuidance? PatientGuidance = null,
     [property: Description("Em quantos dias após o atendimento o retorno é sugerido, de 1 a 730. Ausente ou null torna o serviço avulso, sem retorno sugerido.")]

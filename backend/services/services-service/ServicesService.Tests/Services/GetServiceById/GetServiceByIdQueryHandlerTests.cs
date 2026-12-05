@@ -44,7 +44,7 @@ public sealed class GetServiceByIdQueryHandlerTests
         response.Description.Should().Be("Avaliação inicial");
         response.Duration.Should().Be(service.Duration);
         response.Pricing.Should().Be(service.Pricing);
-        response.ScheduleBuffer.Should().Be(service.ScheduleBuffer);
+        response.BufferTime.Should().Be(service.BufferTime);
         response.Modality.Should().Be(service.Modality);
         response.PatientGuidance.Should().Be(service.PatientGuidance);
         response.ReturnSuggestionDays.Should().Be(30);
@@ -107,7 +107,7 @@ public sealed class GetServiceByIdQueryHandlerTests
     private static Service NewService(Guid? categoryId, params Guid[] tagIds) => Service.Create(
         Guid.NewGuid(), 7, new ServiceData(
             "Consulta", "Avaliação inicial", ServiceDuration.Create(30, 50, 60).Value,
-            ScheduleBuffer.Create(5, 10).Value, Pricing.Create(150.50m, 10).Value, categoryId,
+            BufferTime.Create(5, 10).Value, Pricing.Create(150.50m, 10).Value, categoryId,
             ServiceModality.Create(true, true).Value, PatientGuidance.Create("Trazer exames", "Repouso").Value,
             30, tagIds)).Value;
 }

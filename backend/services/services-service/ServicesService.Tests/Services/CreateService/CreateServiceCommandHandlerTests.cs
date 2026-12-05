@@ -240,13 +240,13 @@ public class CreateServiceCommandHandlerTests
     [Fact]
     public async Task Handle_ComPreparoEIntervalo_GuardaEDevolveOsDois()
     {
-        var command = ValidCommand() with { ScheduleBuffer = ScheduleBuffer.Create(10, 5).Value };
+        var command = ValidCommand() with { BufferTime = BufferTime.Create(10, 5).Value };
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
-        result.Value.ScheduleBuffer.BeforeMinutes.Should().Be(10);
-        result.Value.ScheduleBuffer.AfterMinutes.Should().Be(5);
+        result.Value.BufferTime.BeforeMinutes.Should().Be(10);
+        result.Value.BufferTime.AfterMinutes.Should().Be(5);
     }
 
     [Fact]
@@ -255,6 +255,6 @@ public class CreateServiceCommandHandlerTests
         var result = await _handler.Handle(ValidCommand(), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
-        result.Value.ScheduleBuffer.Should().Be(ScheduleBuffer.None);
+        result.Value.BufferTime.Should().Be(BufferTime.None);
     }
 }

@@ -6,6 +6,8 @@ namespace ServicesService.Application.Abstractions;
 
 public interface IServiceRepository
 {
+    Task<IReadOnlyList<Service>> GetByIdsAsync(IReadOnlyCollection<Guid> serviceIds, CancellationToken cancellationToken);
+
     Task<PagedResult<Service>> ListAsync(ServiceListFilter filter, CancellationToken cancellationToken);
 
     Task<Service?> GetByIdAsync(Guid serviceId, CancellationToken cancellationToken);

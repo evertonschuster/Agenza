@@ -15,7 +15,7 @@ public sealed record ServiceResponse(
     [property: Description("Duração do atendimento que o paciente vê, em minutos: minMinutes, defaultMinutes e maxMinutes.")]
     ServiceDuration Duration,
     [property: Description("Tempo bloqueado na agenda do profissional, em minutos: beforeMinutes é o preparo antes e afterMinutes é o intervalo depois. O paciente não os vê. Zero quando não há.")]
-    ScheduleBuffer ScheduleBuffer,
+    BufferTime BufferTime,
     [property: Description("Preço em reais (price) e desconto máximo permitido em porcentagem (maxDiscountPercentage). Desconto zero significa sem desconto.")]
     Pricing Pricing,
     [property: Description("ID da categoria do serviço em formato UUID. Null quando o serviço não tem categoria. O nome está em categoryName.")]
@@ -48,7 +48,7 @@ public sealed record ServiceResponse(
             service.Name,
             service.Description,
             service.Duration,
-            service.ScheduleBuffer,
+            service.BufferTime,
             service.Pricing,
             service.CategoryId,
             categoryName,

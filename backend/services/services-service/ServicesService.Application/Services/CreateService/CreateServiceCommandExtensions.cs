@@ -10,7 +10,7 @@ public static class CreateServiceCommandExtensions
             Name: command.Name,
             Description: command.Description,
             Duration: command.Duration,
-            ScheduleBuffer: command.ScheduleBuffer ?? ScheduleBuffer.None,
+            BufferTime: command.BufferTime ?? BufferTime.None,
             Pricing: command.Pricing,
             CategoryId: command.CategoryId,
             Modality: command.Modality,
