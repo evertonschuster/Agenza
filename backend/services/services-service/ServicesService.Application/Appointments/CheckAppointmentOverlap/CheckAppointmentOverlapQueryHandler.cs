@@ -37,19 +37,9 @@ public sealed class CheckAppointmentOverlapQueryHandler(
         var servicesById = await LoadServicesByIdAsync(appointments, cancellationToken);
 
         return appointments
-            .Where(appointment => IsResolvable(appointment, clientsById, servicesById))
+            .Where(appointment => clientsById.ContainsKey(appointment.ClientId) && servicesById.ContainsKey(appointment.ServiceId))
             .Select(appointment => ToResponse(appointment, clientsById, servicesById))
             .ToList();
-    }
-
-    private static bool IsResolvable(Appointment appointment, Dictionary<Guid, Client> clientsById, Dictionary<Guid, Service> servicesById)
-    {
-        if (!clientsById.ContainsKey(appointment.ClientId))
-        {
-            return false;
-        }
-
-        return servicesById.ContainsKey(appointment.ServiceId);
     }
 
     private static AppointmentOverlapResponse ToResponse(Appointment appointment, Dictionary<Guid, Client> clientsById, Dictionary<Guid, Service> servicesById)
