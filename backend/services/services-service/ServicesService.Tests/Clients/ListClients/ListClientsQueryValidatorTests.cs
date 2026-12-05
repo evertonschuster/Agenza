@@ -1,4 +1,4 @@
-using ServicesService.Application.Common;
+using ServicesService.Application.Common.Filtering;
 using ServicesService.Application.Clients.ListClients;
 
 namespace ServicesService.Tests.Clients.ListClients;

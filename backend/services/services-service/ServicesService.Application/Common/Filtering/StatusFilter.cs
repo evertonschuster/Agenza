@@ -1,4 +1,4 @@
-namespace ServicesService.Application.Common;
+namespace ServicesService.Application.Common.Filtering;
 
 public enum StatusFilter
 {

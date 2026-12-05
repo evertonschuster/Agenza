@@ -1,6 +1,6 @@
 using System.ComponentModel;
 using Admin.SharedKernel;
-using ServicesService.Application.Common;
+using ServicesService.Application.Common.Filtering;
 
 namespace ServicesService.Application.Clients.ListClients;
 

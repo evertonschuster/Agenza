@@ -1,5 +1,5 @@
 using Admin.SharedKernel;
-using ServicesService.Application.Common;
+using ServicesService.Application.Common.Filtering;
 using ServicesService.Application.Abstractions;
 using ServicesService.Application.Clients;
 using ServicesService.Application.Clients.ListClients;

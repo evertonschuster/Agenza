@@ -1,6 +1,6 @@
-using ServicesService.Application.Common;
+using ServicesService.Application.Common.Filtering;
 
-namespace ServicesService.Tests.Common;
+namespace ServicesService.Tests.Common.Filtering;
 
 public class StatusFilterExtensionsTests
 {
