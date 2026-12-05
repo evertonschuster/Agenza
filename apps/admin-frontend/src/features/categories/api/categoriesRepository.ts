@@ -7,7 +7,7 @@ import type { CategoryListQuery } from '../model/categoryListFilters';
 function list(query: CategoryListQuery, signal?: AbortSignal): Promise<ApiResult<CategoryList>> {
   const { search, page, pageSize } = query;
   return servicesApi.get('/api/v{version}/categories', {
-    query: { Page: page, PageSize: pageSize, ...(search ? { Search: search } : {}) },
+    query: { page, pageSize, ...(search ? { search } : {}) },
     signal,
   });
 }

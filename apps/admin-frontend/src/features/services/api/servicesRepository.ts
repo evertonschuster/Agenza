@@ -9,7 +9,7 @@ function list(
   signal?: AbortSignal,
 ): Promise<ApiResult<ServiceList>> {
   return servicesApi.get('/api/v{version}/services', {
-    query: { Page: page, PageSize: pageSize, ...(search ? { Search: search } : {}) },
+    query: { page, pageSize, ...(search ? { search } : {}) },
     signal,
   });
 }

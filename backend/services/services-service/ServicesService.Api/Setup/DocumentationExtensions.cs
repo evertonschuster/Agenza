@@ -1,7 +1,9 @@
 using Admin.Identity.Client;
 using Admin.SharedKernel.AspNetCore;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.OpenApi;
 using Scalar.AspNetCore;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace ServicesService.Api.Setup;
@@ -28,6 +30,32 @@ public static class DocumentationExtensions
         services.AddOpenApi(options =>
         {
             options.MapValueObjects();
+
+            options.AddOperationTransformer((operation, _, _) =>
+            {
+                foreach (var parameter in operation.Parameters?.OfType<OpenApiParameter>() ?? [])
+                {
+                    if (parameter.In == ParameterLocation.Query && parameter.Name is { } name)
+                    {
+                        parameter.Name = JsonNamingPolicy.CamelCase.ConvertName(name);
+                    }
+                }
+
+                return Task.CompletedTask;
+            });
+
+            options.AddSchemaTransformer((schema, context, _) =>
+            {
+                var type = Nullable.GetUnderlyingType(context.JsonTypeInfo.Type) ?? context.JsonTypeInfo.Type;
+                if (context.ParameterDescription?.Source == BindingSource.Query && type.IsEnum)
+                {
+                    schema.Enum = Enum.GetNames(type)
+                        .Select(name => (JsonNode)JsonValue.Create(JsonNamingPolicy.CamelCase.ConvertName(name))!)
+                        .ToList();
+                }
+
+                return Task.CompletedTask;
+            });
 
             options.AddDocumentTransformer((document, _, _) =>
             {

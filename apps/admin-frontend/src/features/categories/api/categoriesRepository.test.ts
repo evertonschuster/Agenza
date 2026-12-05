@@ -23,7 +23,7 @@ describe('categoriesRepository', () => {
 
     expect(await categoriesRepository.list({ search: '', page: 1, pageSize: 20 })).toBe(answer);
     expect(mockGet).toHaveBeenCalledExactlyOnceWith('/api/v{version}/categories', {
-      query: { Page: 1, PageSize: 20 },
+      query: { page: 1, pageSize: 20 },
       signal: undefined,
     });
   });
@@ -35,7 +35,7 @@ describe('categoriesRepository', () => {
     await categoriesRepository.list({ search: 'fisio', page: 2, pageSize: 20 }, controller.signal);
 
     expect(mockGet).toHaveBeenCalledExactlyOnceWith('/api/v{version}/categories', {
-      query: { Page: 2, PageSize: 20, Search: 'fisio' },
+      query: { page: 2, pageSize: 20, search: 'fisio' },
       signal: controller.signal,
     });
   });

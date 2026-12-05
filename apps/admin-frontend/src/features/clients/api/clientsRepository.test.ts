@@ -39,7 +39,7 @@ describe('clientsRepository.list', () => {
     await clientsRepository.list(FIRST_PAGE_OF_ACTIVE);
 
     expect(mockGet).toHaveBeenCalledWith('/api/v{version}/clients', {
-      query: { Page: 1, PageSize: 20, Status: 'Active' },
+      query: { page: 1, pageSize: 20, status: 'active' },
       signal: undefined,
     });
   });
@@ -50,7 +50,7 @@ describe('clientsRepository.list', () => {
     await clientsRepository.list({ search: 'maria', status: 'inactive', page: 3, pageSize: 50 });
 
     expect(mockGet).toHaveBeenCalledWith('/api/v{version}/clients', {
-      query: { Page: 3, PageSize: 50, Status: 'Inactive', Search: 'maria' },
+      query: { page: 3, pageSize: 50, status: 'inactive', search: 'maria' },
       signal: undefined,
     });
   });
@@ -61,16 +61,16 @@ describe('clientsRepository.list', () => {
     await clientsRepository.list(FIRST_PAGE_OF_ACTIVE);
 
     const [, options] = mockGet.mock.calls.at(-1) as [string, { query: object }];
-    expect(options.query).not.toHaveProperty('Search');
+    expect(options.query).not.toHaveProperty('search');
   });
 
-  it('envia All no formato publicado pela API para listar todas as situações', async () => {
+  it('envia all no formato publicado pela API para listar todas as situações', async () => {
     mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
 
     await clientsRepository.list({ search: '', status: 'all', page: 2, pageSize: 10 });
 
     const [, options] = mockGet.mock.calls.at(-1) as [string, { query: object }];
-    expect(options.query).toHaveProperty('Status', 'All');
+    expect(options.query).toHaveProperty('status', 'all');
   });
 
   it('hands the abort signal over to the request', async () => {

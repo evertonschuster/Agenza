@@ -33,7 +33,7 @@ describe('servicesRepository.list', () => {
     await servicesRepository.list({ search: '', page: 1, pageSize: 20 });
 
     expect(mockGet).toHaveBeenCalledWith('/api/v{version}/services', {
-      query: { Page: 1, PageSize: 20 },
+      query: { page: 1, pageSize: 20 },
       signal: undefined,
     });
   });
@@ -44,7 +44,7 @@ describe('servicesRepository.list', () => {
     await servicesRepository.list({ search: 'massagem', page: 3, pageSize: 50 });
 
     expect(mockGet).toHaveBeenCalledWith('/api/v{version}/services', {
-      query: { Page: 3, PageSize: 50, Search: 'massagem' },
+      query: { page: 3, pageSize: 50, search: 'massagem' },
       signal: undefined,
     });
   });
@@ -56,7 +56,7 @@ describe('servicesRepository.list', () => {
     await servicesRepository.list({ search: '', page: 1, pageSize: 20 }, signal);
 
     expect(mockGet).toHaveBeenLastCalledWith('/api/v{version}/services', {
-      query: { Page: 1, PageSize: 20 },
+      query: { page: 1, pageSize: 20 },
       signal,
     });
   });
