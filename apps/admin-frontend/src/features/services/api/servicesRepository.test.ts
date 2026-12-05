@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ServiceInput } from '../model/service';
+import { INITIAL_SERVICE_LIST_FILTERS } from '../model/serviceListFilters';
 import { servicesRepository } from './servicesRepository';
 
 const { mockGet, mockPost, mockPut, mockDel } = vi.hoisted(() => ({
@@ -27,13 +28,58 @@ const INPUT: ServiceInput = {
 };
 
 describe('servicesRepository.list', () => {
+  it.each([
+    ['active', 'Active'],
+    ['inactive', 'Inactive'],
+    ['all', 'All'],
+  ] as const)('traduz a situação %s para o contrato %s', async (status, wireStatus) => {
+    mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
+
+    await servicesRepository.list({
+      ...INITIAL_SERVICE_LIST_FILTERS,
+      status,
+      page: 1,
+      pageSize: 20,
+    });
+
+    expect(mockGet).toHaveBeenLastCalledWith('/api/v{version}/services', {
+      query: { Page: 1, PageSize: 20, Status: wireStatus },
+      signal: undefined,
+    });
+  });
+
+  it('envia categoria e etiqueta junto da busca numérica sem criar um parâmetro Code', async () => {
+    mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
+
+    await servicesRepository.list({
+      ...INITIAL_SERVICE_LIST_FILTERS,
+      search: '00123',
+      categoryId: 'c1',
+      tagId: 't1',
+      page: 2,
+      pageSize: 50,
+    });
+
+    expect(mockGet).toHaveBeenLastCalledWith('/api/v{version}/services', {
+      query: {
+        Page: 2,
+        PageSize: 50,
+        Status: 'Active',
+        Search: '00123',
+        CategoryId: 'c1',
+        TagId: 't1',
+      },
+      signal: undefined,
+    });
+  });
+
   it('pede sempre a página e o tamanho, para a tela nunca depender dos padrões do backend', async () => {
     mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
 
-    await servicesRepository.list({ search: '', page: 1, pageSize: 20 });
+    await servicesRepository.list({ ...INITIAL_SERVICE_LIST_FILTERS, page: 1, pageSize: 20 });
 
     expect(mockGet).toHaveBeenCalledWith('/api/v{version}/services', {
-      query: { Page: 1, PageSize: 20 },
+      query: { Page: 1, PageSize: 20, Status: 'Active' },
       signal: undefined,
     });
   });
@@ -41,10 +87,15 @@ describe('servicesRepository.list', () => {
   it('envia a página, o tamanho e o termo de busca com os nomes que a API lê', async () => {
     mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
 
-    await servicesRepository.list({ search: 'massagem', page: 3, pageSize: 50 });
+    await servicesRepository.list({
+      ...INITIAL_SERVICE_LIST_FILTERS,
+      search: 'massagem',
+      page: 3,
+      pageSize: 50,
+    });
 
     expect(mockGet).toHaveBeenCalledWith('/api/v{version}/services', {
-      query: { Page: 3, PageSize: 50, Search: 'massagem' },
+      query: { Page: 3, PageSize: 50, Status: 'Active', Search: 'massagem' },
       signal: undefined,
     });
   });
@@ -53,10 +104,13 @@ describe('servicesRepository.list', () => {
     mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
     const { signal } = new AbortController();
 
-    await servicesRepository.list({ search: '', page: 1, pageSize: 20 }, signal);
+    await servicesRepository.list(
+      { ...INITIAL_SERVICE_LIST_FILTERS, page: 1, pageSize: 20 },
+      signal,
+    );
 
     expect(mockGet).toHaveBeenLastCalledWith('/api/v{version}/services', {
-      query: { Page: 1, PageSize: 20 },
+      query: { Page: 1, PageSize: 20, Status: 'Active' },
       signal,
     });
   });
@@ -65,16 +119,18 @@ describe('servicesRepository.list', () => {
     const answer = { ok: true, data: { items: [{ id: 's1' }], totalCount: 1 } };
     mockGet.mockResolvedValue(answer);
 
-    await expect(servicesRepository.list({ search: '', page: 1, pageSize: 20 })).resolves.toBe(
-      answer,
-    );
+    await expect(
+      servicesRepository.list({ ...INITIAL_SERVICE_LIST_FILTERS, page: 1, pageSize: 20 }),
+    ).resolves.toBe(answer);
   });
 
   it('devolve a falha da API como valor, sem lançar', async () => {
     const error = { status: 0, code: 'Server.Unavailable', title: 'Instável.' };
     mockGet.mockResolvedValue({ ok: false, error });
 
-    await expect(servicesRepository.list({ search: '', page: 1, pageSize: 20 })).resolves.toEqual({
+    await expect(
+      servicesRepository.list({ ...INITIAL_SERVICE_LIST_FILTERS, page: 1, pageSize: 20 }),
+    ).resolves.toEqual({
       ok: false,
       error,
     });

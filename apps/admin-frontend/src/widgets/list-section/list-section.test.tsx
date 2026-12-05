@@ -60,7 +60,7 @@ describe('ListSection', () => {
 
     function renderEmpty(props: {
       emptyCopy?: typeof COPY;
-      search?: { term: string; onClear: () => void };
+      search?: { term: string; onClear: () => void; hasFilters?: boolean; clearLabel?: string };
       status?: 'ready' | 'loading';
       items?: Item[];
     }) {
@@ -110,6 +110,17 @@ describe('ListSection', () => {
 
       expect(screen.getByText('Nenhum item encontrado para «ana»')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Limpar busca' })).toBeInTheDocument();
+    });
+
+    it('oferece limpar os filtros mesmo sem termo de busca', async () => {
+      const onClear = vi.fn();
+      renderEmpty({
+        search: { term: '', hasFilters: true, clearLabel: 'Limpar filtros', onClear },
+      });
+
+      expect(screen.getByText('Nenhum item encontrado com estes filtros.')).toBeVisible();
+      await userEvent.setup().click(screen.getByRole('button', { name: 'Limpar filtros' }));
+      expect(onClear).toHaveBeenCalledTimes(1);
     });
 
     it('shows neither variant while there are items or before the list is ready', () => {

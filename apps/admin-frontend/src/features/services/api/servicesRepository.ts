@@ -4,12 +4,17 @@ import type { Service, ServiceInput } from '../model/service';
 import type { ServiceList } from '../model/serviceList';
 import type { ServiceListQuery } from '../model/serviceListFilters';
 
-function list(
-  { search, page, pageSize }: ServiceListQuery,
-  signal?: AbortSignal,
-): Promise<ApiResult<ServiceList>> {
+function list(query: ServiceListQuery, signal?: AbortSignal): Promise<ApiResult<ServiceList>> {
+  const { search, status, categoryId, tagId, page, pageSize } = query;
   return servicesApi.get('/api/v{version}/services', {
-    query: { Page: page, PageSize: pageSize, ...(search ? { Search: search } : {}) },
+    query: {
+      Page: page,
+      PageSize: pageSize,
+      Status: status === 'active' ? 'Active' : status === 'inactive' ? 'Inactive' : 'All',
+      ...(search ? { Search: search } : {}),
+      ...(categoryId ? { CategoryId: categoryId } : {}),
+      ...(tagId ? { TagId: tagId } : {}),
+    },
     signal,
   });
 }

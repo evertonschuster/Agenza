@@ -14,14 +14,15 @@ import { useServiceListPage } from './useServiceListPage';
 const EMPTY_COPY: ListSectionEmptyCopy = {
   title: 'Nenhum serviço ainda',
   description: 'Use o botão Novo serviço para cadastrar o primeiro.',
-  searchTitle: (term) => `Nenhum serviço encontrado para «${term}»`,
-  searchDescription: 'Confira a grafia do nome.',
+  searchTitle: () => 'Nenhum serviço encontrado com estes filtros.',
+  searchDescription: 'Altere os filtros ou selecione Todos na situação.',
 };
 
 const ITEM_LABEL: CountNoun = { singular: 'serviço', plural: 'serviços' };
 
 export function ServiceListPage() {
-  const { list, pagination, searchTerm, filterForm, ...filterBar } = useServiceListPage();
+  const { list, pagination, searchTerm, hasFilters, filterForm, ...filterBar } =
+    useServiceListPage();
 
   return (
     <div className="space-y-4">
@@ -43,7 +44,12 @@ export function ServiceListPage() {
         aria-label="Serviços"
         columns={serviceColumns()}
         emptyCopy={EMPTY_COPY}
-        search={{ term: searchTerm, onClear: filterBar.onClearFilters }}
+        search={{
+          term: searchTerm,
+          hasFilters,
+          clearLabel: 'Limpar filtros',
+          onClear: filterBar.onClearFilters,
+        }}
         errorTitle="Não foi possível carregar os serviços."
         pagination={pagination}
         itemLabel={ITEM_LABEL}

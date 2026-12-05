@@ -8,6 +8,7 @@ import { routerAt } from '@/test/renderRoutes';
 import { pending } from '@/test/pending';
 import type { Service } from '../../../model/service';
 import type { ServiceList } from '../../../model/serviceList';
+import { INITIAL_SERVICE_LIST_FILTERS } from '../../../model/serviceListFilters';
 import { ServiceListPage } from '../ServiceListPage/ServiceListPage';
 import { ServiceDeletePage } from './ServiceDeletePage';
 
@@ -201,7 +202,7 @@ describe('ServiceDeletePage', () => {
     expect(mockDelete).toHaveBeenCalledWith('s1');
     await waitFor(() => expect(mockList).toHaveBeenCalledTimes(2));
     expect(mockList).toHaveBeenLastCalledWith(
-      { search: 'a', page: 1, pageSize: 20 },
+      { ...INITIAL_SERVICE_LIST_FILTERS, search: 'a', page: 1, pageSize: 20 },
       expect.any(AbortSignal),
     );
     await waitFor(() =>
@@ -248,7 +249,7 @@ describe('ServiceDeletePage', () => {
       await waitFor(() => expect(location()).toBe('location: /servicos?search=a'));
       expect(mockList).toHaveBeenCalledTimes(3);
       expect(mockList).toHaveBeenLastCalledWith(
-        { search: 'a', page: 1, pageSize: 20 },
+        { ...INITIAL_SERVICE_LIST_FILTERS, search: 'a', page: 1, pageSize: 20 },
         expect.any(AbortSignal),
       );
 
