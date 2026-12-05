@@ -31,12 +31,9 @@ public class ServiceRepository : RepositoryBase<Service>, IServiceRepository
         {
             query = query.Where(service => service.Code == code);
         }
-
-        if (filter.Text is { } text)
+        else if (filter.Text is { } text)
         {
-            query = filter.SearchCode is { } searchCode
-                ? query.Where(service => EF.Property<string>(service, "NameNormalized").Contains(text) || service.Code == searchCode)
-                : query.Where(service => EF.Property<string>(service, "NameNormalized").Contains(text));
+            query = query.Where(service => EF.Property<string>(service, "NameNormalized").Contains(text));
         }
 
         if (filter.CategoryId is { } categoryId)

@@ -9,7 +9,4 @@ public sealed record ServiceListFilter(
     Guid? CategoryId,
     Guid? TagId,
     int? Code,
-    Status? Status) : PageRequest(Page, PageSize)
-{
-    public int? SearchCode => Text.ToPositiveIntOrNull();
-}
+    Status? Status) : PageRequest(Page, PageSize);

@@ -29,9 +29,8 @@ public sealed class ServicesTools(IDispatcher dispatcher)
         OutputSchemaType = typeof(PagedResult<ServiceResponse>))]
     [Description(
         "Lista os serviços da empresa autenticada, com busca opcional por trecho do nome ou código exato, filtros de código, categoria, etiqueta e situação e paginação. " +
-        "A busca ignora maiúsculas e minúsculas; quando o texto representa um inteiro positivo formado somente por dígitos, busca pelo código exato ou pelo trecho do nome. " +
-        "Se souber o código, prefira o campo code, um inteiro positivo que restringe ao código exato. Se informar search e code, o serviço precisa corresponder aos dois filtros. " +
-        "Os filtros informados são combinados. Sem situação, retorna somente ativos; use inactive para inativos ou all para todos. " +
+        "O campo code tem prioridade sobre search. Sem code, um search formado somente por dígitos que represente um inteiro positivo busca somente pelo código exato; os demais textos buscam por trecho do nome, ignorando maiúsculas e minúsculas. " +
+        "Categoria, etiqueta e situação restringem os resultados em conjunto com a busca. Sem situação, retorna somente ativos; use inactive para inativos ou all para todos. " +
         "Os serviços são ordenados por nome e, em caso de empate, por ID. " +
         "Cada item traz o cadastro completo, incluindo ID, código, situação, duração, preço, modalidade, categoria e etiquetas. " +
         "Retorna os itens, o total correspondente aos filtros, a página e o tamanho da página. " +

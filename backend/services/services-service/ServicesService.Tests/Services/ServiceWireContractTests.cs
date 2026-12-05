@@ -50,8 +50,7 @@ public class ServiceWireContractTests
 
         var filter = query.ToFilter();
         filter.Text.Should().Be("00123");
-        filter.SearchCode.Should().Be(123);
-        filter.Code.Should().BeNull();
+        filter.Code.Should().Be(123);
         filter.Status.Should().BeNull();
     }
 
@@ -69,12 +68,12 @@ public class ServiceWireContractTests
     }
 
     [Fact]
-    public void Consulta_ComCodeESearch_LeFiltrosIndependentes()
+    public void Consulta_ComCodeESearch_PriorizaCodigoExplicito()
     {
         var query = JsonSerializer.Deserialize<ListServicesQuery>("""{"code": 123, "search": "456"}""", Options)!;
 
         query.ToFilter().Code.Should().Be(123);
-        query.ToFilter().SearchCode.Should().Be(456);
+        query.ToFilter().Text.Should().Be("456");
     }
 
     [Theory]

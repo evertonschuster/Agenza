@@ -51,21 +51,19 @@ public class ListServicesQueryTests
 
         filter.Code.Should().Be(code);
         filter.Text.Should().BeNull();
-        filter.SearchCode.Should().BeNull();
         filter.Status.Should().Be(Status.Active);
     }
 
     [Theory]
-    [InlineData("123", 123)]
-    [InlineData("456", 456)]
-    [InlineData("consulta", null)]
-    public void ToFilter_ComCodigoEPesquisa_PreservaAsDuasRestricoes(string text, int? searchCode)
+    [InlineData("123")]
+    [InlineData("456")]
+    [InlineData("consulta")]
+    public void ToFilter_ComCodigoEPesquisa_PriorizaCodigoExplicito(string text)
     {
         var filter = new ListServicesQuery(Search: SearchTextOf(text), Code: 123).ToFilter();
 
         filter.Code.Should().Be(123);
         filter.Text.Should().Be(text);
-        filter.SearchCode.Should().Be(searchCode);
     }
 
     [Theory]
@@ -77,8 +75,7 @@ public class ListServicesQueryTests
     {
         var filter = new ListServicesQuery(Search: SearchTextOf(raw)).ToFilter();
 
-        filter.SearchCode.Should().Be(expected);
-        filter.Code.Should().BeNull();
+        filter.Code.Should().Be(expected);
         filter.Text.Should().Be(raw.Trim());
     }
 
@@ -99,7 +96,7 @@ public class ListServicesQueryTests
     {
         var filter = new ListServicesQuery(Search: SearchTextOf(raw)).ToFilter();
 
-        filter.SearchCode.Should().BeNull();
+        filter.Code.Should().BeNull();
         filter.Text.Should().Be(raw);
     }
 
@@ -109,7 +106,7 @@ public class ListServicesQueryTests
         var raw = new string('9', SearchText.MaxLength);
         var filter = new ListServicesQuery(Search: SearchTextOf(raw)).ToFilter();
 
-        filter.SearchCode.Should().BeNull();
+        filter.Code.Should().BeNull();
         filter.Text.Should().Be(raw);
     }
 
