@@ -36,11 +36,28 @@ public sealed class CheckAppointmentOverlapQueryHandler(
         var clientsById = await LoadClientsByIdAsync(appointments, cancellationToken);
         var servicesById = await LoadServicesByIdAsync(appointments, cancellationToken);
 
-        var resolvable = appointments.Where(appointment => clientsById.ContainsKey(appointment.ClientId) && servicesById.ContainsKey(appointment.ServiceId));
-
-        return resolvable
-            .Select(appointment => AppointmentOverlapResponse.FromAppointment(appointment, clientsById[appointment.ClientId], servicesById[appointment.ServiceId]))
+        return appointments
+            .Where(appointment => IsResolvable(appointment, clientsById, servicesById))
+            .Select(appointment => ToResponse(appointment, clientsById, servicesById))
             .ToList();
+    }
+
+    private static bool IsResolvable(Appointment appointment, Dictionary<Guid, Client> clientsById, Dictionary<Guid, Service> servicesById)
+    {
+        if (!clientsById.ContainsKey(appointment.ClientId))
+        {
+            return false;
+        }
+
+        return servicesById.ContainsKey(appointment.ServiceId);
+    }
+
+    private static AppointmentOverlapResponse ToResponse(Appointment appointment, Dictionary<Guid, Client> clientsById, Dictionary<Guid, Service> servicesById)
+    {
+        var client = clientsById[appointment.ClientId];
+        var service = servicesById[appointment.ServiceId];
+
+        return AppointmentOverlapResponse.FromAppointment(appointment, client, service);
     }
 
     private async Task<Dictionary<Guid, Client>> LoadClientsByIdAsync(IReadOnlyList<Appointment> appointments, CancellationToken cancellationToken)
