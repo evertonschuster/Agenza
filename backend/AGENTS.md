@@ -28,7 +28,7 @@ individual use cases belong in code and tests, not in the guide.
 - Each service belongs to a context; an operation that fits it does not need another service.
 - Active/inactive entity states share `Status` in the domain's `Common` namespace; do not
   declare a separate status enum per entity. Active/inactive query filters share `StatusFilter`
-  in the owning Application's `Common` namespace; each query defines its default.
+  in the owning Application's `Common.Filtering` namespace; each query defines its default.
 - Domain stays free of infrastructure and packages, and may reference the shared value objects. The
   handler orchestrates the operation through ports; the domain keeps its invariants.
 - Expected failures use Result. Input validation, domain, current state and persistence have
