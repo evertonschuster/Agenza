@@ -12,16 +12,22 @@ import { ClientListFilterBar } from './components/ClientListFilterBar';
 import { useClientListPage } from './useClientListPage';
 
 const EMPTY_COPY: ListSectionEmptyCopy = {
-  title: 'Nenhuma pessoa ainda',
-  description: 'Use o botão Nova pessoa para cadastrar a primeira.',
+  title: 'Nenhuma pessoa ativa encontrada',
+  description: 'Confira a situação selecionada ou use Nova pessoa para cadastrar.',
   searchTitle: (term) => `Nenhuma pessoa encontrada para «${term}»`,
-  searchDescription: 'Confira a grafia ou busque pelo e-mail ou pelo CPF.',
+  searchDescription: 'Tente outra busca ou ajuste os filtros.',
+};
+
+const FILTERED_EMPTY_COPY: ListSectionEmptyCopy = {
+  ...EMPTY_COPY,
+  title: 'Nenhuma pessoa encontrada com esses filtros',
 };
 
 const ITEM_LABEL: CountNoun = { singular: 'pessoa', plural: 'pessoas' };
 
 export function ClientListPage() {
-  const { list, pagination, searchTerm, filterForm, ...filterBar } = useClientListPage();
+  const { list, pagination, searchTerm, filterForm, hasAppliedFilters, ...filterBar } =
+    useClientListPage();
 
   return (
     <div className="space-y-4">
@@ -42,8 +48,13 @@ export function ClientListPage() {
         getKey={(client) => client.id}
         aria-label="Pessoas"
         columns={clientColumns()}
-        emptyCopy={EMPTY_COPY}
-        search={{ term: searchTerm, onClear: filterBar.onClearFilters }}
+        emptyCopy={hasAppliedFilters ? FILTERED_EMPTY_COPY : EMPTY_COPY}
+        search={{
+          term: searchTerm,
+          onClear: filterBar.onClearFilters,
+          active: hasAppliedFilters,
+          clearLabel: 'Limpar filtros',
+        }}
         errorTitle="Não foi possível carregar as pessoas."
         pagination={pagination}
         itemLabel={ITEM_LABEL}
