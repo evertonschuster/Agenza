@@ -1,47 +1,82 @@
 import { SearchIcon, XIcon } from 'lucide-react';
-import { SearchField } from '@/shared/form/fields';
+import {
+  CATEGORY_SEARCH_MAX_LENGTH,
+  categoriesRepository,
+  type Category,
+} from '@/features/categories';
+import { TAG_SEARCH_MAX_LENGTH, tagsRepository } from '@/features/tags';
+import { SearchField, SearchSelectField, SelectField } from '@/shared/form/fields';
 import { Button } from '@/shared/ui/button';
 import {
   SERVICE_SEARCH_MAX_LENGTH,
-  type ServiceListFilters,
+  SERVICE_STATUS_FILTER_OPTIONS,
 } from '../../../../model/serviceListFilters';
+import type { ServiceListFilterValues } from '../serviceListFilterForm';
 import type { UseServiceListPageResult } from '../useServiceListPage.types';
 
 type ServiceListFilterBarProps = Pick<
   UseServiceListPageResult,
-  'canClearFilters' | 'onFiltersSubmit' | 'onClearFilters'
+  'hasPendingFilters' | 'canClearFilters' | 'onFiltersSubmit' | 'onClearFilters'
 >;
 
 export function ServiceListFilterBar({
+  hasPendingFilters,
   canClearFilters,
   onFiltersSubmit,
   onClearFilters,
 }: Readonly<ServiceListFilterBarProps>) {
   return (
     <form onSubmit={onFiltersSubmit} role="search" className="@container">
-      <div className="flex flex-col gap-2 @pagination:flex-row @pagination:flex-wrap @pagination:items-center">
-        <SearchField<ServiceListFilters>
+      <div className="grid gap-3 @pagination:grid-cols-2">
+        <SearchField<ServiceListFilterValues>
           name="search"
-          label="Buscar serviços por nome"
-          placeholder="Buscar serviços por nome..."
+          label="Nome ou código"
+          placeholder="Buscar por nome ou código…"
           maxLength={SERVICE_SEARCH_MAX_LENGTH}
-          labelPlacement="inline"
-          className="@pagination:min-w-64 @pagination:flex-1"
         />
-        <Button type="submit" variant="outline" className="pointer-coarse:h-11">
+        <SelectField<ServiceListFilterValues, 'status'>
+          name="status"
+          label="Situação"
+          options={SERVICE_STATUS_FILTER_OPTIONS}
+        />
+        <SearchSelectField<ServiceListFilterValues, Category>
+          name="category"
+          label="Categoria"
+          selection="single"
+          loadItems={categoriesRepository.list}
+          maxLength={CATEGORY_SEARCH_MAX_LENGTH}
+          placeholder="Todas as categorias"
+          emptyMessage="Nenhuma categoria encontrada."
+          errorMessage="Não foi possível carregar as categorias."
+        />
+        <SearchSelectField<ServiceListFilterValues, { id: string; name: string }>
+          name="tag"
+          label="Etiqueta"
+          selection="single"
+          loadItems={tagsRepository.list}
+          maxLength={TAG_SEARCH_MAX_LENGTH}
+          placeholder="Todas as etiquetas"
+          emptyMessage="Nenhuma etiqueta encontrada."
+          errorMessage="Não foi possível carregar as etiquetas."
+        />
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <Button type="submit" className="pointer-coarse:h-11">
           <SearchIcon aria-hidden="true" data-icon="inline-start" />
           Buscar
         </Button>
-        {canClearFilters && (
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClearFilters}
-            className="text-muted-foreground pointer-coarse:h-11"
-          >
-            <XIcon aria-hidden="true" data-icon="inline-start" />
-            Limpar filtros
-          </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={onClearFilters}
+          disabled={!canClearFilters}
+          className="text-muted-foreground pointer-coarse:h-11"
+        >
+          <XIcon aria-hidden="true" data-icon="inline-start" />
+          Limpar filtros
+        </Button>
+        {hasPendingFilters && (
+          <span className="text-xs text-muted-foreground">Alterações não aplicadas</span>
         )}
       </div>
     </form>
