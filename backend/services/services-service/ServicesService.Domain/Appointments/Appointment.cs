@@ -14,6 +14,7 @@ public class Appointment : TenantOwnedEntity
 
     public static readonly DomainError ModalityNotOffered = new("Appointment.ModalityNotOffered", "O serviço não é atendido na modalidade escolhida.");
 
+    public int Code { get; private set; }
     public Guid ClientId { get; private set; }
     public Guid ServiceId { get; private set; }
     public DateTimeOffset StartsAt { get; private set; }
@@ -30,9 +31,10 @@ public class Appointment : TenantOwnedEntity
         Pricing = null!;
     }
 
-    private Appointment(Guid id, AppointmentData data, DateTimeOffset startsAt)
+    private Appointment(Guid id, int code, AppointmentData data, DateTimeOffset startsAt)
         : base(id)
     {
+        Code = code;
         ClientId = data.ClientId;
         ServiceId = data.ServiceId;
         StartsAt = startsAt;
@@ -44,7 +46,7 @@ public class Appointment : TenantOwnedEntity
         Notes = data.Notes;
     }
 
-    public static DomainResult<Appointment> Create(AppointmentData data, DateTimeOffset now)
+    public static DomainResult<Appointment> Create(int code, AppointmentData data, DateTimeOffset now)
     {
         var startsAt = data.StartsAt.ToUniversalTime();
         if (!IsWithinReach(startsAt, now))
@@ -62,7 +64,7 @@ public class Appointment : TenantOwnedEntity
             return DomainResult.Failure<Appointment>(ModalityInvalid);
         }
 
-        return DomainResult.Success(new Appointment(Guid.CreateVersion7(), data, startsAt));
+        return DomainResult.Success(new Appointment(Guid.CreateVersion7(), code, data, startsAt));
     }
 
     public static bool IsWithinReach(DateTimeOffset startsAt, DateTimeOffset now)

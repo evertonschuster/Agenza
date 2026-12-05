@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace ServicesService.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261204213925_AddAppointments : Migration
+public partial class _20261205112500_AddAppointments : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -17,6 +17,7 @@ public partial class _20261204213925_AddAppointments : Migration
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "uuid", nullable: false),
+                Code = table.Column<int>(type: "integer", nullable: false),
                 ClientId = table.Column<Guid>(type: "uuid", nullable: false),
                 ServiceId = table.Column<Guid>(type: "uuid", nullable: false),
                 StartsAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
@@ -78,6 +79,14 @@ public partial class _20261204213925_AddAppointments : Migration
             schema: "services",
             table: "Appointments",
             columns: new[] { "TenantId", "ClientId", "StartsAt" });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_Appointments_TenantId_Code",
+            schema: "services",
+            table: "Appointments",
+            columns: new[] { "TenantId", "Code" },
+            unique: true,
+            filter: "\"DeletedAt\" IS NULL");
 
         migrationBuilder.CreateIndex(
             name: "IX_Appointments_TenantId_ServiceId",

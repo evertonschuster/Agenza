@@ -10,6 +10,7 @@ public class CreateAppointmentCommandHandlerTests
     private readonly IAppointmentRepository _appointments = Substitute.For<IAppointmentRepository>();
     private readonly IClientRepository _clients = Substitute.For<IClientRepository>();
     private readonly IServiceRepository _services = Substitute.For<IServiceRepository>();
+    private readonly ICodeGenerator _codes = Substitute.For<ICodeGenerator>();
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly Client _client = AppointmentTestData.NewClient();
     private readonly Service _service = AppointmentTestData.NewService();
@@ -18,11 +19,12 @@ public class CreateAppointmentCommandHandlerTests
     {
         _clients.GetByIdAsync(_client.Id, Arg.Any<CancellationToken>()).Returns(_client);
         _services.GetByIdAsync(_service.Id, Arg.Any<CancellationToken>()).Returns(_service);
+        _codes.GetNextCodeAsync<Appointment>(Arg.Any<CancellationToken>()).Returns(7);
         _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>()).Returns(PersistenceResult.Success(1));
     }
 
     private CreateAppointmentCommandHandler Handler() =>
-        new(_appointments, _clients, _services, _unitOfWork, new FixedTimeProvider(AppointmentTestData.Now));
+        new(_appointments, _clients, _services, _codes, _unitOfWork, new FixedTimeProvider(AppointmentTestData.Now));
 
     private CreateAppointmentCommand Command(
         AppointmentModality? modality = null,
@@ -194,6 +196,32 @@ public class CreateAppointmentCommandHandlerTests
         await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
+    [Fact]
+    public async Task Handle_DevolveOCodigoSequencialPedidoAoGerador()
+    {
+        var result = await Handler().Handle(Command(), CancellationToken.None);
+
+        result.Value.Code.Should().Be(7);
+        _appointments.Received(1).Add(Arg.Is<Appointment>(appointment => appointment.Code == 7));
+    }
+
+    [Fact]
+    public async Task Handle_ComClienteInativo_NaoPedeCodigo()
+    {
+        _client.Inactivate();
+
+        await Handler().Handle(Command(), CancellationToken.None);
+
+        await _codes.DidNotReceive().GetNextCodeAsync<Appointment>(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_QuandoODominioRecusa_DesfazATransacaoDoCodigo()
+    {
+        await Handler().Handle(Command(startsAt: AppointmentTestData.Now.AddYears(6)), CancellationToken.None);
+
+        await _unitOfWork.Received(1).RollbackAsync(Arg.Any<CancellationToken>());
+    }
     [Fact]
     public async Task Handle_ComHorarioAMaisDeCincoAnos_RecusaENaoGrava()
     {

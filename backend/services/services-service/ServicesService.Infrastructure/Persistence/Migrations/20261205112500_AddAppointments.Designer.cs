@@ -13,8 +13,8 @@ using ServicesService.Infrastructure.Persistence;
 namespace ServicesService.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(ServicesDataContext))]
-[Migration("20261204213925_AddAppointments")]
-partial class _20261204213925_AddAppointments
+[Migration("20261205112500_AddAppointments")]
+partial class _20261205112500_AddAppointments
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -35,6 +35,9 @@ partial class _20261204213925_AddAppointments
 
                 b.Property<Guid>("ClientId")
                     .HasColumnType("uuid");
+
+                b.Property<int>("Code")
+                    .HasColumnType("integer");
 
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
@@ -111,6 +114,10 @@ partial class _20261204213925_AddAppointments
                 b.HasIndex("DeletedAt");
 
                 b.HasIndex("TenantId");
+
+                b.HasIndex("TenantId", "Code")
+                    .IsUnique()
+                    .HasFilter("\"DeletedAt\" IS NULL");
 
                 b.HasIndex("TenantId", "ServiceId");
 

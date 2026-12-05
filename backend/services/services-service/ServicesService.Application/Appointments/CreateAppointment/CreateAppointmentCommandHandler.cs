@@ -7,6 +7,7 @@ public sealed class CreateAppointmentCommandHandler(
     IAppointmentRepository appointmentRepository,
     IClientRepository clientRepository,
     IServiceRepository serviceRepository,
+    ICodeGenerator codeGenerator,
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider) : ICommandHandler<CreateAppointmentCommand, AppointmentResponse>
 {
@@ -36,9 +37,12 @@ public sealed class CreateAppointmentCommandHandler(
             return Result.Failure<AppointmentResponse>(AppointmentErrors.ModalityRefused(modality.Error));
         }
 
-        var created = Appointment.Create(command.ToAppointmentData(service, modality.Value), timeProvider.GetUtcNow());
+        var code = await codeGenerator.GetNextCodeAsync<Appointment>(cancellationToken);
+        var data = command.ToAppointmentData(service, modality.Value);
+        var created = Appointment.Create(code, data, timeProvider.GetUtcNow());
         if (created.IsFailure)
         {
+            await unitOfWork.RollbackAsync(cancellationToken);
             return Result.Failure<AppointmentResponse>(created.Error.ToApplicationError());
         }
 

@@ -9,7 +9,7 @@ public class AppointmentTests
     {
         var data = AppointmentTestData.Data();
 
-        var result = Appointment.Create(data, AppointmentTestData.Now);
+        var result = Appointment.Create(1, data, AppointmentTestData.Now);
 
         result.IsSuccess.Should().BeTrue();
         var appointment = result.Value;
@@ -25,7 +25,7 @@ public class AppointmentTests
     {
         var yesterday = AppointmentTestData.Now.AddDays(-1);
 
-        var result = Appointment.Create(AppointmentTestData.Data(startsAt: yesterday), AppointmentTestData.Now);
+        var result = Appointment.Create(1, AppointmentTestData.Data(startsAt: yesterday), AppointmentTestData.Now);
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Status.Should().Be(AppointmentStatus.Scheduled);
@@ -36,6 +36,7 @@ public class AppointmentTests
     {
         var appointment = AppointmentTestData.NewAppointment();
 
+        appointment.Code.Should().Be(1);
         appointment.EndsAt.Should().Be(appointment.StartsAt.AddMinutes(45));
     }
 
@@ -44,6 +45,7 @@ public class AppointmentTests
     {
         var appointment = AppointmentTestData.NewAppointment();
 
+        appointment.Code.Should().Be(1);
         appointment.EndsAt.Should().Be(appointment.StartsAt.AddMinutes(45));
         appointment.Buffer.BeforeMinutes.Should().Be(10);
         appointment.Buffer.AfterMinutes.Should().Be(5);
@@ -56,7 +58,7 @@ public class AppointmentTests
     {
         var saoPaulo = new DateTimeOffset(2026, 12, 5, 14, 0, 0, TimeSpan.FromHours(-3));
 
-        var appointment = Appointment.Create(AppointmentTestData.Data(startsAt: saoPaulo), AppointmentTestData.Now).Value;
+        var appointment = Appointment.Create(1, AppointmentTestData.Data(startsAt: saoPaulo), AppointmentTestData.Now).Value;
 
         appointment.StartsAt.Offset.Should().Be(TimeSpan.Zero);
         appointment.StartsAt.Should().Be(saoPaulo);
@@ -67,7 +69,7 @@ public class AppointmentTests
     {
         var notes = AdministrativeNotes.Create("Encaixe a pedido da cliente.").Value;
 
-        var appointment = Appointment.Create(AppointmentTestData.Data(notes: notes), AppointmentTestData.Now).Value;
+        var appointment = Appointment.Create(1, AppointmentTestData.Data(notes: notes), AppointmentTestData.Now).Value;
 
         appointment.Notes!.Value.Should().Be("Encaixe a pedido da cliente.");
     }
@@ -79,7 +81,7 @@ public class AppointmentTests
     {
         var far = AppointmentTestData.Now.AddYears(years);
 
-        var result = Appointment.Create(AppointmentTestData.Data(startsAt: far), AppointmentTestData.Now);
+        var result = Appointment.Create(1, AppointmentTestData.Data(startsAt: far), AppointmentTestData.Now);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Should().Be(Appointment.StartsAtOutOfRange);
@@ -92,7 +94,7 @@ public class AppointmentTests
     {
         var data = AppointmentTestData.Data() with { DurationMinutes = minutes };
 
-        var result = Appointment.Create(data, AppointmentTestData.Now);
+        var result = Appointment.Create(1, data, AppointmentTestData.Now);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Should().Be(Appointment.DurationInvalid);
@@ -103,7 +105,7 @@ public class AppointmentTests
     {
         var data = AppointmentTestData.Data(modality: (AppointmentModality)99);
 
-        var result = Appointment.Create(data, AppointmentTestData.Now);
+        var result = Appointment.Create(1, data, AppointmentTestData.Now);
 
         result.IsFailure.Should().BeTrue();
         result.Error.Should().Be(Appointment.ModalityInvalid);
@@ -171,16 +173,18 @@ public class AppointmentTests
         var service = AppointmentTestData.NewService();
         var data = new CreateAppointmentCommand(Guid.NewGuid(), service.Id, AppointmentTestData.Tomorrow)
             .ToAppointmentData(service, AppointmentModality.InPerson);
-        var appointment = Appointment.Create(data, AppointmentTestData.Now).Value;
+        var appointment = Appointment.Create(1, data, AppointmentTestData.Now).Value;
 
         var edited = new ServiceData("Limpeza de pele premium", null, ServiceDuration.Create(60, 90, 120).Value, ScheduleBuffer.Create(20, 15).Value, Pricing.Create(300.00m, 5m).Value, null, ServiceModality.Create(true, true).Value);
         service.Update(edited).IsSuccess.Should().BeTrue();
 
+        appointment.Code.Should().Be(1);
         appointment.EndsAt.Should().Be(appointment.StartsAt.AddMinutes(45));
         appointment.Buffer.BeforeMinutes.Should().Be(10);
         appointment.Buffer.AfterMinutes.Should().Be(5);
         appointment.Pricing.Price.Should().Be(120.00m);
         appointment.Pricing.MaxDiscountPercentage.Should().Be(15m);
+        appointment.Code.Should().Be(1);
         appointment.EndsAt.Should().Be(appointment.StartsAt.AddMinutes(45));
     }
 }

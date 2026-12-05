@@ -11,6 +11,7 @@ public sealed record CheckAppointmentOverlapQuery(
 
 public sealed record AppointmentOverlapResponse(
     Guid Id,
+    int Code,
     AppointmentClientSummary Client,
     AppointmentServiceSummary Service,
     DateTimeOffset StartsAt,
@@ -21,6 +22,6 @@ public sealed record AppointmentOverlapResponse(
         var clientSummary = AppointmentClientSummary.FromClient(client);
         var serviceSummary = AppointmentServiceSummary.FromService(service);
 
-        return new AppointmentOverlapResponse(appointment.Id, clientSummary, serviceSummary, appointment.StartsAt, appointment.EndsAt);
+        return new AppointmentOverlapResponse(appointment.Id, appointment.Code, clientSummary, serviceSummary, appointment.StartsAt, appointment.EndsAt);
     }
 }

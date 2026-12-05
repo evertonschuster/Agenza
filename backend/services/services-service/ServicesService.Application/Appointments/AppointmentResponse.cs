@@ -2,6 +2,7 @@ namespace ServicesService.Application.Appointments;
 
 public sealed record AppointmentResponse(
     Guid Id,
+    int Code,
     AppointmentClientSummary Client,
     AppointmentServiceSummary Service,
     DateTimeOffset StartsAt,
@@ -21,6 +22,6 @@ public sealed record AppointmentResponse(
         var buffer = appointment.Buffer;
         var pricing = appointment.Pricing;
 
-        return new AppointmentResponse(appointment.Id, clientSummary, serviceSummary, appointment.StartsAt, appointment.EndsAt, appointment.Modality, appointment.Status, buffer.BeforeMinutes, buffer.AfterMinutes, pricing.Price, pricing.MaxDiscountPercentage, appointment.Notes?.Value);
+        return new AppointmentResponse(appointment.Id, appointment.Code, clientSummary, serviceSummary, appointment.StartsAt, appointment.EndsAt, appointment.Modality, appointment.Status, buffer.BeforeMinutes, buffer.AfterMinutes, pricing.Price, pricing.MaxDiscountPercentage, appointment.Notes?.Value);
     }
 }
