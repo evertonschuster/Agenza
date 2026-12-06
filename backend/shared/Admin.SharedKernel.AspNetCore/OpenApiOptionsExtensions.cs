@@ -1,5 +1,8 @@
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Admin.SharedKernel.AspNetCore;
 
@@ -33,6 +36,38 @@ public static class OpenApiOptionsExtensions
             if (DateValueObjects.Is(valueObject))
             {
                 schema.Format = "date";
+            }
+
+            return Task.CompletedTask;
+        });
+
+        return options;
+    }
+
+    // The query binder is case-insensitive, so only the published spelling changes; bodies already are camelCase.
+    public static OpenApiOptions UseCamelCaseQueryParameters(this OpenApiOptions options)
+    {
+        options.AddOperationTransformer((operation, _, _) =>
+        {
+            foreach (var parameter in operation.Parameters?.OfType<OpenApiParameter>() ?? [])
+            {
+                if (parameter.In == ParameterLocation.Query && parameter.Name is { } name)
+                {
+                    parameter.Name = JsonNamingPolicy.CamelCase.ConvertName(name);
+                }
+            }
+
+            return Task.CompletedTask;
+        });
+
+        options.AddSchemaTransformer((schema, context, _) =>
+        {
+            var type = Nullable.GetUnderlyingType(context.JsonTypeInfo.Type) ?? context.JsonTypeInfo.Type;
+            if (context.ParameterDescription?.Source == BindingSource.Query && type.IsEnum)
+            {
+                schema.Enum = Enum.GetNames(type)
+                    .Select(name => (JsonNode)JsonValue.Create(JsonNamingPolicy.CamelCase.ConvertName(name))!)
+                    .ToList();
             }
 
             return Task.CompletedTask;

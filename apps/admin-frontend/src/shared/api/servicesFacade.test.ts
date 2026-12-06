@@ -41,10 +41,10 @@ describe('createServicesFacade', () => {
   it('injects the API version — callers pass no version and no tenant header', async () => {
     GET.mockResolvedValue(raw({ data: { data: [CATEGORY] } }));
 
-    await api.get('/api/v{version}/categories', { query: { Search: 'cab' } });
+    await api.get('/api/v{version}/categories', { query: { search: 'cab' } });
 
     expect(GET).toHaveBeenCalledWith('/api/v{version}/categories', {
-      params: { path: { version: '1.0' }, query: { Search: 'cab' } },
+      params: { path: { version: '1.0' }, query: { search: 'cab' } },
       body: undefined,
     });
   });

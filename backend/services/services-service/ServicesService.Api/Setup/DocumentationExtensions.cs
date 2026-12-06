@@ -29,6 +29,8 @@ public static class DocumentationExtensions
         {
             options.MapValueObjects();
 
+            options.UseCamelCaseQueryParameters();
+
             options.AddDocumentTransformer((document, _, _) =>
             {
                 document.Components ??= new OpenApiComponents();

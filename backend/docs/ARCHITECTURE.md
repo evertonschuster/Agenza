@@ -366,6 +366,9 @@ One controller per feature: `AgenzaControllerBase`, `[ApiVersion("1.0")]`,
 - The envelope and problem shapes come from the shared kernel; never build them by hand.
 - A body with a list is bounded twice: the validator caps the count and the action has a
   `[RequestSizeLimit]`.
+- Query parameter names and enum values are published in camelCase in OpenAPI, by
+  `UseCamelCaseQueryParameters()` on each service's `AddOpenApi`; generated clients use that spelling.
+  Binding remains case-insensitive.
 - Enums travel as camelCase names, set by `AddWireFormat()` for every enum, integers refused (query
   and route binding: [`docs/API.md`](../../docs/API.md) §4.3). Nothing to register per enum, no
   translation class, no values chosen to dodge the parser. Each item of a list of enums in a body

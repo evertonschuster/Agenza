@@ -10,10 +10,10 @@ function list(
 ): Promise<ApiResult<ClientList>> {
   return servicesApi.get('/api/v{version}/clients', {
     query: {
-      Page: page,
-      PageSize: pageSize,
-      Status: status === 'active' ? 'Active' : status === 'inactive' ? 'Inactive' : 'All',
-      ...(search ? { Search: search } : {}),
+      page,
+      pageSize,
+      status,
+      ...(search ? { search } : {}),
     },
     signal,
   });
