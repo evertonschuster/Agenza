@@ -4,14 +4,8 @@ import type { Service, ServiceInput } from '../model/service';
 import type { ServiceList } from '../model/serviceList';
 import type { ServiceListQuery } from '../model/serviceListFilters';
 
-function list(
-  { search, page, pageSize }: ServiceListQuery,
-  signal?: AbortSignal,
-): Promise<ApiResult<ServiceList>> {
-  return servicesApi.get('/api/v{version}/services', {
-    query: { page, pageSize, ...(search ? { search } : {}) },
-    signal,
-  });
+function list(query: ServiceListQuery, signal?: AbortSignal): Promise<ApiResult<ServiceList>> {
+  return servicesApi.get('/api/v{version}/services', { query, signal });
 }
 
 function get(id: string, signal?: AbortSignal): Promise<ApiResult<Service>> {

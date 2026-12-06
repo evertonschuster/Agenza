@@ -201,7 +201,7 @@ describe('ServiceDeletePage', () => {
     expect(mockDelete).toHaveBeenCalledWith('s1');
     await waitFor(() => expect(mockList).toHaveBeenCalledTimes(2));
     expect(mockList).toHaveBeenLastCalledWith(
-      { search: 'a', page: 1, pageSize: 20 },
+      { status: 'active', search: 'a', page: 1, pageSize: 20 },
       expect.any(AbortSignal),
     );
     await waitFor(() =>
@@ -248,7 +248,7 @@ describe('ServiceDeletePage', () => {
       await waitFor(() => expect(location()).toBe('location: /servicos?search=a'));
       expect(mockList).toHaveBeenCalledTimes(3);
       expect(mockList).toHaveBeenLastCalledWith(
-        { search: 'a', page: 1, pageSize: 20 },
+        { status: 'active', search: 'a', page: 1, pageSize: 20 },
         expect.any(AbortSignal),
       );
 

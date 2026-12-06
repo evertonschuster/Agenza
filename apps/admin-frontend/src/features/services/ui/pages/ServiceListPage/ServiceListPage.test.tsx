@@ -10,13 +10,31 @@ import type { ServiceList } from '../../../model/serviceList';
 import type { ServiceListQuery } from '../../../model/serviceListFilters';
 import { ServiceListPage } from './ServiceListPage';
 
-const { mockList } = vi.hoisted(() => ({ mockList: vi.fn() }));
+const { mockList, mockCategoryList, mockCategoryGet, mockTagList, mockTagGet, mockServerError } =
+  vi.hoisted(() => ({
+    mockList: vi.fn(),
+    mockCategoryList: vi.fn(),
+    mockCategoryGet: vi.fn(),
+    mockTagList: vi.fn(),
+    mockTagGet: vi.fn(),
+    mockServerError: vi.fn(),
+  }));
 
 vi.mock('../../../api/servicesRepository', () => ({
   servicesRepository: { list: mockList },
 }));
 
-const SEARCH_LABEL = 'Buscar serviços por nome';
+vi.mock('../../../../categories/api/categoriesRepository', () => ({
+  categoriesRepository: { list: mockCategoryList, get: mockCategoryGet },
+}));
+
+vi.mock('../../../../tags/api/tagsRepository', () => ({
+  tagsRepository: { list: mockTagList, get: mockTagGet },
+}));
+
+vi.mock('@/shared/ui/toast', () => ({ toast: { serverError: mockServerError } }));
+
+const SEARCH_LABEL = 'Nome ou código';
 const PAGE_SIZE_LABEL = 'Itens por página';
 
 function service(overrides: Partial<Service> = {}): Service {
@@ -63,7 +81,7 @@ const ONLINE = service({
 
 const SERVICES = [SESSAO, MASSAGEM];
 
-const FIRST_PAGE: ServiceListQuery = { search: '', page: 1, pageSize: 20 };
+const FIRST_PAGE: ServiceListQuery = { status: 'active', page: 1, pageSize: 20 };
 
 function listOf(
   items: Service[],
@@ -87,7 +105,7 @@ function manyServices(count: number): Service[] {
 
 function serve(everyone: Service[]) {
   mockList.mockImplementation(({ search, page, pageSize }: ServiceListQuery) => {
-    const needle = search.toLowerCase();
+    const needle = search?.toLowerCase() ?? '';
     const matching = needle
       ? everyone.filter((item) => item.name.toLowerCase().includes(needle))
       : everyone;
@@ -139,6 +157,24 @@ function location() {
 describe('ServiceListPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockCategoryList.mockResolvedValue({
+      ok: true,
+      data: { items: [{ id: 'c1', name: 'Fisioterapia' }], totalCount: 1, page: 1, pageSize: 20 },
+    });
+    mockTagList.mockResolvedValue({
+      ok: true,
+      data: {
+        items: [{ id: 't1', name: 'Popular', color: '#7c5cbf', description: null }],
+        totalCount: 1,
+        page: 1,
+        pageSize: 20,
+      },
+    });
+    mockCategoryGet.mockResolvedValue({ ok: true, data: { id: 'c1', name: 'Fisioterapia' } });
+    mockTagGet.mockResolvedValue({
+      ok: true,
+      data: { id: 't1', name: 'Popular', color: '#7c5cbf', description: null },
+    });
   });
 
   it('mostra o esqueleto da tabela antes de a primeira busca responder', async () => {
@@ -415,7 +451,7 @@ describe('ServiceListPage', () => {
 
     expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
     expect(mockList).toHaveBeenLastCalledWith(
-      { search: 'massa', page: 1, pageSize: 20 },
+      { ...FIRST_PAGE, search: 'massa' },
       expect.any(AbortSignal),
     );
 
@@ -425,33 +461,38 @@ describe('ServiceListPage', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('diz que ainda não há serviços, sem ação de busca, quando a lista está vazia e nada foi buscado', async () => {
+  it('não afirma que não há cadastros quando a consulta inicial de ativos está vazia', async () => {
     renderPage([]);
 
-    expect(await screen.findByText('Nenhum serviço ainda')).toBeInTheDocument();
-    expect(screen.getByText('Use o botão Novo serviço para cadastrar o primeiro.')).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Limpar busca' })).not.toBeInTheDocument();
-  });
-
-  it('cita o termo buscado, e oferece limpar, quando a busca não encontra nada', async () => {
-    const user = userEvent.setup();
-    renderPage(SERVICES);
-    await screen.findByText('Massagem relaxante');
-
-    await user.type(screen.getByLabelText(SEARCH_LABEL), 'zzz{Enter}');
-
-    expect(await screen.findByText('Nenhum serviço encontrado para «zzz»')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Nenhum serviço encontrado com estes filtros.'),
+    ).toBeInTheDocument();
     expect(screen.queryByText('Nenhum serviço ainda')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Limpar busca' })).toBeInTheDocument();
+    expect(screen.getByText('Altere os filtros ou selecione Todos na situação.')).toBeVisible();
   });
 
-  it('limpa a busca e o campo, e lista tudo de novo, em "Limpar busca"', async () => {
+  it('oferece limpar os filtros quando a busca não encontra nada', async () => {
+    const user = userEvent.setup();
+    renderPage(SERVICES);
+    await screen.findByText('Massagem relaxante');
+
+    await user.type(screen.getByLabelText(SEARCH_LABEL), 'zzz{Enter}');
+
+    expect(
+      await screen.findByText('Nenhum serviço encontrado com estes filtros.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Nenhum serviço ainda')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Limpar filtros' })).toHaveLength(2);
+  });
+
+  it('limpa a busca e o campo pela ação do estado vazio', async () => {
     const user = userEvent.setup();
     renderPage(SERVICES);
     await screen.findByText('Massagem relaxante');
     await user.type(screen.getByLabelText(SEARCH_LABEL), 'zzz{Enter}');
 
-    await user.click(await screen.findByRole('button', { name: 'Limpar busca' }));
+    await screen.findByText('Nenhum serviço encontrado com estes filtros.');
+    await user.click(screen.getAllByRole('button', { name: 'Limpar filtros' })[1]!);
 
     expect(await screen.findByText('Massagem relaxante')).toBeInTheDocument();
     expect(screen.getByLabelText(SEARCH_LABEL)).toHaveValue('');
@@ -478,7 +519,7 @@ describe('ServiceListPage', () => {
     await waitFor(() => expect(screen.queryByText('Massagem relaxante')).not.toBeInTheDocument());
     expect(screen.getByText('Sessão de fisioterapia')).toBeInTheDocument();
     expect(mockList).toHaveBeenLastCalledWith(
-      { search: 'sessão', page: 1, pageSize: 20 },
+      { ...FIRST_PAGE, search: 'sessão' },
       expect.any(AbortSignal),
     );
     expect(decodeURIComponent(location() ?? '')).toBe('location: /servicos?search=sessão');
@@ -504,7 +545,7 @@ describe('ServiceListPage', () => {
       expect(await screen.findByText('Serviço 011')).toBeInTheDocument();
       expect(mockList).toHaveBeenCalledTimes(1);
       expect(mockList).toHaveBeenCalledWith(
-        { search: 'serviço', page: 2, pageSize: 10 },
+        { ...FIRST_PAGE, search: 'serviço', page: 2, pageSize: 10 },
         expect.any(AbortSignal),
       );
       expect(screen.getByLabelText(SEARCH_LABEL)).toHaveValue('serviço');
@@ -576,8 +617,234 @@ describe('ServiceListPage', () => {
 
     expect(await screen.findByText('Serviço 021')).toBeInTheDocument();
     expect(mockList).toHaveBeenLastCalledWith(
-      { search: '', page: 3, pageSize: 10 },
+      { ...FIRST_PAGE, page: 3, pageSize: 10 },
       expect.any(AbortSignal),
     );
+  });
+
+  it('inicia com Ativos e permite limpar uma busca ainda não aplicada', async () => {
+    const user = userEvent.setup();
+    renderPage(SERVICES);
+    await screen.findByText('Massagem relaxante');
+    expect(screen.getByRole('combobox', { name: 'Situação' })).toHaveTextContent('Ativos');
+    const clear = within(screen.getByRole('search')).getByRole('button', {
+      name: 'Limpar filtros',
+    });
+    expect(clear).toBeDisabled();
+
+    await user.type(screen.getByLabelText(SEARCH_LABEL), 'rascunho');
+    expect(screen.getByText('Alterações não aplicadas')).toBeVisible();
+    expect(clear).toBeEnabled();
+    await user.click(clear);
+
+    expect(screen.getByLabelText(SEARCH_LABEL)).toHaveValue('');
+    expect(screen.queryByText('Alterações não aplicadas')).not.toBeInTheDocument();
+    expect(mockList).toHaveBeenLastCalledWith(FIRST_PAGE, expect.any(AbortSignal));
+  });
+
+  it('combina uma categoria e uma etiqueta com a situação e a busca somente ao enviar', async () => {
+    const user = userEvent.setup();
+    serve(manyServices(45));
+    renderServiceListPage(['/servicos?page=2']);
+    await screen.findByText('Serviço 021');
+    await user.type(screen.getByLabelText(SEARCH_LABEL), 'Serviço');
+    await user.click(screen.getByRole('combobox', { name: 'Situação' }));
+    await user.click(await screen.findByRole('option', { name: 'Todos' }));
+    await user.click(screen.getByRole('combobox', { name: 'Categoria' }));
+    await user.click(await screen.findByRole('option', { name: 'Fisioterapia' }));
+    await user.click(screen.getByRole('combobox', { name: 'Etiqueta' }));
+    await user.click(await screen.findByRole('option', { name: 'Popular' }));
+
+    expect(mockList).toHaveBeenCalledTimes(1);
+    expect(location()).toBe('location: /servicos?page=2');
+    expect(screen.queryByRole('button', { name: 'Nova categoria' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Nova etiqueta' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Buscar' }));
+
+    await screen.findByText('Serviço 001');
+    const expected = {
+      ...FIRST_PAGE,
+      search: 'Serviço',
+      status: 'all',
+      categoryId: 'c1',
+      tagId: 't1',
+    };
+    expect(mockList).toHaveBeenLastCalledWith(expected, expect.any(AbortSignal));
+    const params = new URLSearchParams(location()?.split('?')[1]);
+    expect(Object.fromEntries(params)).toEqual({
+      search: 'Serviço',
+      status: 'all',
+      categoryId: 'c1',
+      tagId: 't1',
+    });
+    expect(screen.queryByText('Alterações não aplicadas')).not.toBeInTheDocument();
+
+    await user.clear(screen.getByLabelText(SEARCH_LABEL));
+    await user.type(screen.getByLabelText(SEARCH_LABEL), 'rascunho');
+    await user.click(screen.getByRole('button', { name: 'Ir para a página 2' }));
+    await screen.findByText('Serviço 021');
+    expect(mockList).toHaveBeenLastCalledWith({ ...expected, page: 2 }, expect.any(AbortSignal));
+    await user.click(screen.getByRole('combobox', { name: PAGE_SIZE_LABEL }));
+    await user.click(await screen.findByRole('option', { name: '10' }));
+    await screen.findByText('Serviço 001');
+    expect(mockList).toHaveBeenLastCalledWith(
+      { ...expected, pageSize: 10 },
+      expect.any(AbortSignal),
+    );
+  });
+
+  it('restaura os nomes de categoria e etiqueta da URL sem buscar serviços novamente', async () => {
+    serve(SERVICES);
+    renderServiceListPage(['/servicos?search=2&status=inactive&categoryId=c1&tagId=t1']);
+
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: 'Categoria' })).toHaveValue('Fisioterapia'),
+    );
+    expect(screen.getByRole('combobox', { name: 'Etiqueta' })).toHaveValue('Popular');
+    expect(screen.getByRole('combobox', { name: 'Situação' })).toHaveTextContent('Inativos');
+    expect(screen.getByLabelText(SEARCH_LABEL)).toHaveValue('2');
+    expect(mockCategoryGet).toHaveBeenCalledWith('c1', expect.any(AbortSignal));
+    expect(mockTagGet).toHaveBeenCalledWith('t1', expect.any(AbortSignal));
+    expect(mockList).toHaveBeenCalledTimes(1);
+    expect(mockList).toHaveBeenCalledWith(
+      { ...FIRST_PAGE, search: '2', status: 'inactive', categoryId: 'c1', tagId: 't1' },
+      expect.any(AbortSignal),
+    );
+  });
+
+  it('limpa todos os filtros, volta aos ativos e à primeira página e preserva o tamanho', async () => {
+    const user = userEvent.setup();
+    serve(manyServices(120));
+    renderServiceListPage(['/servicos?status=all&categoryId=c1&tagId=t1&page=2&pageSize=50']);
+    await screen.findByText('Serviço 051');
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: 'Categoria' })).toHaveValue('Fisioterapia'),
+    );
+    await user.click(
+      within(screen.getByRole('search')).getByRole('button', { name: 'Limpar filtros' }),
+    );
+
+    await screen.findByText('Serviço 001');
+    expect(mockList).toHaveBeenLastCalledWith(
+      { ...FIRST_PAGE, pageSize: 50 },
+      expect.any(AbortSignal),
+    );
+    expect(location()).toBe('location: /servicos?pageSize=50');
+    expect(screen.getByRole('combobox', { name: 'Categoria' })).toHaveValue('');
+    expect(screen.getByRole('combobox', { name: 'Etiqueta' })).toHaveValue('');
+    expect(screen.getByRole('combobox', { name: 'Situação' })).toHaveTextContent('Ativos');
+  });
+
+  it('não restaura uma seleção limpa enquanto o nome ainda estava carregando', async () => {
+    const user = userEvent.setup();
+    const category = pending<{ ok: true; data: { id: string; name: string } }>();
+    mockCategoryGet.mockReturnValueOnce(category.promise);
+    serve(SERVICES);
+    renderServiceListPage(['/servicos?categoryId=c1']);
+    await screen.findByText('Massagem relaxante');
+    await user.click(
+      within(screen.getByRole('search')).getByRole('button', { name: 'Limpar filtros' }),
+    );
+    await act(async () => {
+      category.resolve({ ok: true, data: { id: 'c1', name: 'Fisioterapia' } });
+      await category.promise;
+    });
+
+    expect(screen.getByRole('combobox', { name: 'Categoria' })).toHaveValue('');
+    expect(location()).toBe('location: /servicos');
+    expect(mockList).toHaveBeenCalledTimes(2);
+  });
+
+  it('mantém um filtro indisponível visível e removível quando seu nome não pode ser carregado', async () => {
+    const user = userEvent.setup();
+    const error = { status: 404, code: 'Category.NotFound', title: 'Categoria não encontrada.' };
+    mockCategoryGet.mockResolvedValueOnce({ ok: false, error });
+    mockTagGet.mockResolvedValueOnce({ ok: false, error: { ...error, code: 'Tag.NotFound' } });
+    serve(SERVICES);
+    renderServiceListPage(['/servicos?categoryId=c1&tagId=t1']);
+
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: 'Categoria' })).toHaveValue(
+        'Categoria indisponível',
+      ),
+    );
+    expect(screen.getByRole('combobox', { name: 'Etiqueta' })).toHaveValue('Etiqueta indisponível');
+    expect(mockServerError).toHaveBeenCalledWith(
+      'Não foi possível carregar a categoria selecionada',
+      error,
+    );
+    expect(mockList).toHaveBeenCalledWith(
+      { ...FIRST_PAGE, categoryId: 'c1', tagId: 't1' },
+      expect.any(AbortSignal),
+    );
+    await user.click(
+      within(screen.getByRole('search')).getByRole('button', { name: 'Limpar filtros' }),
+    );
+    expect(screen.getByRole('combobox', { name: 'Categoria' })).toHaveValue('');
+    expect(screen.getByRole('combobox', { name: 'Etiqueta' })).toHaveValue('');
+  });
+
+  it('oferece repetir o carregamento das opções quando o seletor de categoria falha', async () => {
+    const user = userEvent.setup();
+    mockCategoryList.mockResolvedValueOnce({
+      ok: false,
+      error: { status: 0, code: 'Network', title: 'Sem conexão.' },
+    });
+    renderPage(SERVICES);
+    await screen.findByText('Massagem relaxante');
+    await user.click(screen.getByRole('combobox', { name: 'Categoria' }));
+    await user.click(await screen.findByRole('button', { name: 'Tentar novamente' }));
+    expect(await screen.findByRole('option', { name: 'Fisioterapia' })).toBeVisible();
+    expect(mockCategoryList).toHaveBeenCalledTimes(2);
+    expect(mockList).toHaveBeenCalledTimes(1);
+  });
+
+  it('envia a busca numérica sem interpretar o código no front-end', async () => {
+    const user = userEvent.setup();
+    renderPage(SERVICES);
+    await screen.findByText('Massagem relaxante');
+    await user.type(screen.getByLabelText(SEARCH_LABEL), ' 00123 {Enter}');
+    expect(mockList).toHaveBeenLastCalledWith(
+      { ...FIRST_PAGE, search: '00123' },
+      expect.any(AbortSignal),
+    );
+    expect(screen.getByLabelText(SEARCH_LABEL)).toHaveValue('00123');
+  });
+
+  it('considera Ativos quando a URL traz uma situação desconhecida', async () => {
+    serve(SERVICES);
+    renderServiceListPage(['/servicos?status=unknown']);
+    await screen.findByText('Massagem relaxante');
+    expect(screen.getByRole('combobox', { name: 'Situação' })).toHaveTextContent('Ativos');
+    expect(mockList).toHaveBeenCalledWith(FIRST_PAGE, expect.any(AbortSignal));
+  });
+
+  it('ignora falhas tardias do carregamento dos nomes depois de sair da lista', async () => {
+    const category = pending<{ ok: false; error: { status: number; code: string } }>();
+    mockCategoryGet.mockReturnValueOnce(category.promise);
+    serve(SERVICES);
+    const { unmount } = renderServiceListPage(['/servicos?categoryId=c1']);
+    await screen.findByText('Massagem relaxante');
+    const signal = mockCategoryGet.mock.calls[0]![1] as AbortSignal;
+    unmount();
+
+    await act(async () => {
+      category.resolve({ ok: false, error: { status: 0, code: 'Network' } });
+      await category.promise;
+    });
+
+    expect(signal.aborted).toBe(true);
+    expect(mockServerError).not.toHaveBeenCalled();
+  });
+
+  it('oferece o cadastro inicial apenas quando Todos também não retorna serviços', async () => {
+    const user = userEvent.setup();
+    renderPage([]);
+    await screen.findByText('Nenhum serviço encontrado com estes filtros.');
+    await user.click(screen.getByRole('combobox', { name: 'Situação' }));
+    await user.click(await screen.findByRole('option', { name: 'Todos' }));
+    await user.click(screen.getByRole('button', { name: 'Buscar' }));
+    expect(await screen.findByText('Nenhum serviço ainda')).toBeInTheDocument();
+    expect(screen.getByText('Use o botão Novo serviço para cadastrar o primeiro.')).toBeVisible();
   });
 });
