@@ -5,7 +5,7 @@ using ServicesService.Application.Common.Filtering;
 namespace ServicesService.Application.Services.ListServices;
 
 public sealed record ListServicesQuery(
-    [property: Description("Busca do serviço, com até 254 caracteres. Um texto formado somente por dígitos que represente um inteiro positivo filtra somente pelo código exato; os demais textos buscam por trecho do nome, ignorando maiúsculas, minúsculas e espaços nas extremidades. Code informado tem prioridade sobre Search. Ausente, null, vazio ou só espaços não aplica busca.")]
+    [property: Description("Busca do serviço, com até 254 caracteres. Um texto formado somente por dígitos que represente um inteiro positivo filtra somente pelo código exato; os demais textos buscam por trecho do nome, ignorando maiúsculas, minúsculas e espaços nas extremidades. `code` informado tem prioridade sobre `search`. Ausente, null, vazio ou só espaços não aplica busca.")]
     SearchText? Search = null,
     [property: Description("ID da categoria em formato UUID para filtrar os serviços. Use um ID de list_categories. Omita ou envie null para qualquer categoria.")]
     Guid? CategoryId = null,
@@ -13,7 +13,7 @@ public sealed record ListServicesQuery(
     Guid? TagId = null,
     [property: Description("Situação do serviço: active (somente ativos), inactive (somente inativos) ou all (todos). Ausente ou null lista somente ativos.")]
     StatusFilter? Status = null,
-    [property: Description("Código exato do serviço, como inteiro positivo. Quando informado, tem prioridade sobre Search. Pode ser combinado com categoria, etiqueta e situação. Ausente ou null usa Search, quando fornecido.")]
+    [property: Description("Código exato do serviço, como inteiro positivo. Quando informado, tem prioridade sobre `search`. Pode ser combinado com categoria, etiqueta e situação. Ausente ou null usa `search`, quando fornecido.")]
     int? Code = null) : PagedQuery, IQuery<PagedResult<ServiceResponse>>
 {
     public ServiceListFilter ToFilter()
