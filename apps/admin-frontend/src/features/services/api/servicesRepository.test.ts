@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ServiceInput } from '../model/service';
-import { INITIAL_SERVICE_LIST_FILTERS } from '../model/serviceListFilters';
+import type { ServiceListQuery } from '../model/serviceListFilters';
 import { servicesRepository } from './servicesRepository';
 
 const { mockGet, mockPost, mockPut, mockDel } = vi.hoisted(() => ({
@@ -27,6 +27,8 @@ const INPUT: ServiceInput = {
   returnSuggestionDays: 7,
 };
 
+const FIRST_PAGE: ServiceListQuery = { status: 'active', page: 1, pageSize: 20 };
+
 describe('servicesRepository.list', () => {
   it.each(['active', 'inactive', 'all'] as const)(
     'envia a situação %s em camelCase',
@@ -34,7 +36,7 @@ describe('servicesRepository.list', () => {
       mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
 
       await servicesRepository.list({
-        ...INITIAL_SERVICE_LIST_FILTERS,
+        ...FIRST_PAGE,
         status,
         page: 1,
         pageSize: 20,
@@ -51,7 +53,7 @@ describe('servicesRepository.list', () => {
     mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
 
     await servicesRepository.list({
-      ...INITIAL_SERVICE_LIST_FILTERS,
+      ...FIRST_PAGE,
       search: '00123',
       categoryId: 'c1',
       tagId: 't1',
@@ -75,7 +77,7 @@ describe('servicesRepository.list', () => {
   it('pede sempre a página e o tamanho, para a tela nunca depender dos padrões do backend', async () => {
     mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
 
-    await servicesRepository.list({ ...INITIAL_SERVICE_LIST_FILTERS, page: 1, pageSize: 20 });
+    await servicesRepository.list(FIRST_PAGE);
 
     expect(mockGet).toHaveBeenCalledWith('/api/v{version}/services', {
       query: { page: 1, pageSize: 20, status: 'active' },
@@ -87,7 +89,7 @@ describe('servicesRepository.list', () => {
     mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
 
     await servicesRepository.list({
-      ...INITIAL_SERVICE_LIST_FILTERS,
+      ...FIRST_PAGE,
       search: 'massagem',
       page: 3,
       pageSize: 50,
@@ -103,10 +105,7 @@ describe('servicesRepository.list', () => {
     mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
     const { signal } = new AbortController();
 
-    await servicesRepository.list(
-      { ...INITIAL_SERVICE_LIST_FILTERS, page: 1, pageSize: 20 },
-      signal,
-    );
+    await servicesRepository.list(FIRST_PAGE, signal);
 
     expect(mockGet).toHaveBeenLastCalledWith('/api/v{version}/services', {
       query: { page: 1, pageSize: 20, status: 'active' },
@@ -118,18 +117,14 @@ describe('servicesRepository.list', () => {
     const answer = { ok: true, data: { items: [{ id: 's1' }], totalCount: 1 } };
     mockGet.mockResolvedValue(answer);
 
-    await expect(
-      servicesRepository.list({ ...INITIAL_SERVICE_LIST_FILTERS, page: 1, pageSize: 20 }),
-    ).resolves.toBe(answer);
+    await expect(servicesRepository.list(FIRST_PAGE)).resolves.toBe(answer);
   });
 
   it('devolve a falha da API como valor, sem lançar', async () => {
     const error = { status: 0, code: 'Server.Unavailable', title: 'Instável.' };
     mockGet.mockResolvedValue({ ok: false, error });
 
-    await expect(
-      servicesRepository.list({ ...INITIAL_SERVICE_LIST_FILTERS, page: 1, pageSize: 20 }),
-    ).resolves.toEqual({
+    await expect(servicesRepository.list(FIRST_PAGE)).resolves.toEqual({
       ok: false,
       error,
     });

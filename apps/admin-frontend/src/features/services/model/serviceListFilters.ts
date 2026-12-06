@@ -16,7 +16,17 @@ export const SERVICE_STATUS_FILTER_OPTIONS: readonly { value: StatusFilter; labe
   { value: 'all', label: 'Todos' },
 ];
 
-export type ServiceListQuery = ServiceListFilters & Paging;
+export type ServiceListQuery = Pick<ServiceListFilters, 'status'> &
+  Partial<Pick<ServiceListFilters, 'search' | 'categoryId' | 'tagId'>> &
+  Paging;
+
+export function toServiceListQuery(query: ServiceListQuery): ServiceListQuery {
+  const normalized = { ...query };
+  if (!normalized.search) delete normalized.search;
+  if (!normalized.categoryId) delete normalized.categoryId;
+  if (!normalized.tagId) delete normalized.tagId;
+  return normalized;
+}
 
 export const INITIAL_SERVICE_LIST_FILTERS: ServiceListFilters = {
   search: '',
@@ -25,7 +35,7 @@ export const INITIAL_SERVICE_LIST_FILTERS: ServiceListFilters = {
   tagId: '',
 };
 
-export const INITIAL_SERVICE_LIST_QUERY: ServiceListQuery = {
+export const INITIAL_SERVICE_LIST_QUERY: ServiceListFilters & Paging = {
   ...INITIAL_SERVICE_LIST_FILTERS,
   page: FIRST_PAGE,
   pageSize: DEFAULT_PAGE_SIZE,

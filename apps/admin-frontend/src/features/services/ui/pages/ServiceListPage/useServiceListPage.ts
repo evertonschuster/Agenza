@@ -12,6 +12,7 @@ import { serviceCreated, serviceDeleted, serviceUpdated } from '../../../model/s
 import {
   INITIAL_SERVICE_LIST_FILTERS,
   INITIAL_SERVICE_LIST_QUERY,
+  toServiceListQuery,
 } from '../../../model/serviceListFilters';
 import {
   toServiceListFilters,
@@ -30,7 +31,7 @@ export function useServiceListPage(): UseServiceListPageResult {
       },
       setQuery,
     ],
-    fetchPage: servicesRepository.list,
+    fetchPage: (query, signal) => servicesRepository.list(toServiceListQuery(query), signal),
   });
   const filterForm = useForm<ServiceListFilterValues>({
     defaultValues: toServiceListFilterValues(filters),

@@ -7,10 +7,7 @@ import { pending } from '@/test/pending';
 import type { Service } from '../../../model/service';
 import { serviceCreated, serviceDeleted, serviceUpdated } from '../../../model/serviceEvents';
 import type { ServiceList } from '../../../model/serviceList';
-import {
-  INITIAL_SERVICE_LIST_FILTERS,
-  type ServiceListQuery,
-} from '../../../model/serviceListFilters';
+import type { ServiceListQuery } from '../../../model/serviceListFilters';
 import { ServiceListPage } from './ServiceListPage';
 
 const { mockList, mockCategoryList, mockCategoryGet, mockTagList, mockTagGet, mockServerError } =
@@ -84,7 +81,7 @@ const ONLINE = service({
 
 const SERVICES = [SESSAO, MASSAGEM];
 
-const FIRST_PAGE: ServiceListQuery = { ...INITIAL_SERVICE_LIST_FILTERS, page: 1, pageSize: 20 };
+const FIRST_PAGE: ServiceListQuery = { status: 'active', page: 1, pageSize: 20 };
 
 function listOf(
   items: Service[],
@@ -108,7 +105,7 @@ function manyServices(count: number): Service[] {
 
 function serve(everyone: Service[]) {
   mockList.mockImplementation(({ search, page, pageSize }: ServiceListQuery) => {
-    const needle = search.toLowerCase();
+    const needle = search?.toLowerCase() ?? '';
     const matching = needle
       ? everyone.filter((item) => item.name.toLowerCase().includes(needle))
       : everyone;
