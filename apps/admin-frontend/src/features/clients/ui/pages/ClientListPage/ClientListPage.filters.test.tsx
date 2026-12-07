@@ -107,7 +107,10 @@ describe('filtros de pessoas', () => {
 
     expect(mockList).toHaveBeenCalledTimes(1);
     expect(mockTagGet).not.toHaveBeenCalled();
-    expect(screen.getByText('Há filtros alterados. Clique em Buscar para aplicar.')).toBeVisible();
+    expect(applyButton()).toHaveAttribute('data-variant', 'outline');
+    expect(
+      screen.queryByText('Há filtros alterados. Clique em Buscar para aplicar.'),
+    ).not.toBeInTheDocument();
     await user.click(applyButton());
 
     expect(mockList).toHaveBeenLastCalledWith(
@@ -169,7 +172,6 @@ describe('filtros de pessoas', () => {
     await user.clear(screen.getByRole('combobox', { name: 'Etiqueta' }));
     expect(screen.getByRole('combobox', { name: 'Etiqueta' })).toHaveValue('');
     expect(mockList).toHaveBeenCalledTimes(2);
-    expect(screen.getByText('Há filtros alterados. Clique em Buscar para aplicar.')).toBeVisible();
 
     await user.click(applyButton());
     expect(mockList).toHaveBeenLastCalledWith(INITIAL_REQUEST, expect.any(AbortSignal));
@@ -250,7 +252,6 @@ describe('filtros de pessoas', () => {
       expect.any(AbortSignal),
     );
     expect(screen.getByRole('combobox', { name: 'Aniversariantes' })).toHaveTextContent('Dezembro');
-    expect(screen.getByText('Há filtros alterados. Clique em Buscar para aplicar.')).toBeVisible();
   });
 
   it('encaminha o mês da URL sem normalizar e exibe a recusa da API', async () => {

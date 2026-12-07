@@ -11,11 +11,10 @@ import type { ClientListFormValues, UseClientListPageResult } from '../useClient
 
 type ClientListFilterBarProps = Pick<
   UseClientListPageResult,
-  'hasPendingFilters' | 'canClearFilters' | 'onFiltersSubmit' | 'onClearFilters'
+  'canClearFilters' | 'onFiltersSubmit' | 'onClearFilters'
 >;
 
 export function ClientListFilterBar({
-  hasPendingFilters,
   canClearFilters,
   onFiltersSubmit,
   onClearFilters,
@@ -51,11 +50,7 @@ export function ClientListFilterBar({
             options={CLIENT_BIRTHDAY_MONTH_OPTIONS}
           />
           <div className="flex items-start gap-1 @pagination:pt-5">
-            <Button
-              type="submit"
-              variant={hasPendingFilters ? 'default' : 'outline'}
-              className="pointer-coarse:h-11"
-            >
+            <Button type="submit" variant="outline" className="pointer-coarse:h-11">
               <SearchIcon aria-hidden="true" data-icon="inline-start" />
               Buscar
             </Button>
@@ -72,9 +67,6 @@ export function ClientListFilterBar({
             )}
           </div>
         </div>
-        <p className="min-h-5 text-xs text-muted-foreground" aria-live="polite">
-          {hasPendingFilters ? 'Há filtros alterados. Clique em Buscar para aplicar.' : ''}
-        </p>
       </div>
     </form>
   );

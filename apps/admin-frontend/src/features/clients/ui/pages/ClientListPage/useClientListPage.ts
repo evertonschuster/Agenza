@@ -1,5 +1,5 @@
 import type { SubmitEvent } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { useSearchParamsState } from '@/shared/hooks/useSearchParamsState';
 import { useTopic } from '@/shared/pubsub/useTopic';
 import { usePaginatedList } from '@/widgets/paginated-list-section';
@@ -31,7 +31,6 @@ export function useClientListPage(): UseClientListPageResult {
       tag: null,
     },
   });
-  const draft = useWatch({ control: filterForm.control });
 
   useTopic(clientCreated, refetch);
   useTopic(clientUpdated, refetch);
@@ -57,14 +56,8 @@ export function useClientListPage(): UseClientListPageResult {
     pagination,
     searchTerm: filters.search,
     filterForm,
-    hasPendingFilters:
-      draft.search !== filters.search ||
-      draft.status !== filters.status ||
-      (draft.tag?.id ?? '') !== filters.tagId ||
-      draft.birthdayMonth !== filters.birthdayMonth,
     hasAppliedFilters: hasClientListFilters(filters),
-    canClearFilters:
-      hasClientListFilters(filters) || hasClientListFilters(toFilterQuery(filterForm.getValues())),
+    canClearFilters: hasClientListFilters(filters),
     onFiltersSubmit,
     onClearFilters,
   };

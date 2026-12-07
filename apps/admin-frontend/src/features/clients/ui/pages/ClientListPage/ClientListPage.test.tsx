@@ -661,7 +661,7 @@ describe('ClientListPage', () => {
       );
     });
 
-    it('highlights Buscar while a situation is picked but not applied yet', async () => {
+    it('mantém o estilo de Buscar antes e depois de aplicar a situação', async () => {
       const user = userEvent.setup();
       renderPage(CLIENTS);
       await screen.findByText('Ana Souza');
@@ -669,7 +669,7 @@ describe('ClientListPage', () => {
       expect(search).toHaveAttribute('data-variant', 'outline');
 
       await chooseSituation(user, 'Inativas');
-      expect(search).toHaveAttribute('data-variant', 'default');
+      expect(search).toHaveAttribute('data-variant', 'outline');
 
       await user.click(search);
       await waitFor(() => expect(search).toHaveAttribute('data-variant', 'outline'));
@@ -679,14 +679,14 @@ describe('ClientListPage', () => {
       expect(search).toHaveAttribute('data-variant', 'outline');
     });
 
-    it('oferece limpar filtros também para alterações ainda não aplicadas', async () => {
+    it('oferece limpar filtros somente depois de aplicar uma alteração', async () => {
       const user = userEvent.setup();
       renderPage(CLIENTS);
       await screen.findByText('Ana Souza');
       expect(screen.queryByRole('button', { name: 'Limpar filtros' })).not.toBeInTheDocument();
 
       await chooseSituation(user, 'Todas');
-      expect(screen.getByRole('button', { name: 'Limpar filtros' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Limpar filtros' })).not.toBeInTheDocument();
 
       await user.click(screen.getByRole('button', { name: 'Buscar' }));
       expect(await screen.findByRole('button', { name: 'Limpar filtros' })).toBeInTheDocument();
