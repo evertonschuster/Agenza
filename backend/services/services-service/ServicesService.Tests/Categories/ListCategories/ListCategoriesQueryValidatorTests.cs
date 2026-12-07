@@ -32,4 +32,34 @@ public class ListCategoriesQueryValidatorTests
     {
         _validator.Validate(new ListCategoriesQuery { Page = page, PageSize = pageSize }).IsValid.Should().BeTrue();
     }
+
+    [Fact]
+    public void Validate_WithMoreIdsThanTheLimit_ReportsTheCodeOnIds()
+    {
+        var ids = Enumerable.Range(0, 101).Select(_ => Guid.NewGuid()).ToList();
+
+        var result = _validator.Validate(new ListCategoriesQuery(Ids: ids));
+
+        var error = result.Errors.Should().ContainSingle().Subject;
+        error.PropertyName.Should().Be("Ids");
+        error.ErrorCode.Should().Be("Filter.IdsTooMany");
+        error.ErrorMessage.Should().Be("Informe no máximo 100 identificadores.");
+    }
+
+    [Fact]
+    public void Validate_WithRepeatedIdsBeyondTheLimit_CountsEachIdOnce()
+    {
+        var id = Guid.NewGuid();
+        var ids = Enumerable.Repeat(id, 101).ToList();
+
+        _validator.Validate(new ListCategoriesQuery(Ids: ids)).IsValid.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Validate_WithTheLimitOfIds_Passes()
+    {
+        var ids = Enumerable.Range(0, 100).Select(_ => Guid.NewGuid()).ToList();
+
+        _validator.Validate(new ListCategoriesQuery(Ids: ids)).IsValid.Should().BeTrue();
+    }
 }

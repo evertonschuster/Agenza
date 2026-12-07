@@ -1,5 +1,6 @@
 using Admin.SharedKernel;
 using FluentValidation;
+using ServicesService.Application.Common.Filtering;
 
 namespace ServicesService.Application.Services.ListServices;
 
@@ -18,5 +19,10 @@ public sealed class ListServicesQueryValidator : PagedQueryValidator<ListService
             .WithErrorCode("Service.StatusInvalid")
             .WithMessage("A situação deve ser active, inactive ou all.")
             .When(query => query.Status.HasValue);
+
+        RuleFor(query => query.Ids)
+            .Must(ids => ids is null || ids.Distinct().Count() <= IdsFilter.MaxIds)
+            .WithErrorCode(IdsFilter.TooManyCode)
+            .WithMessage($"Informe no máximo {IdsFilter.MaxIds} identificadores.");
     }
 }

@@ -28,6 +28,11 @@ public class TagRepository : RepositoryBase<Tag>, ITagRepository
             query = query.Where(tag => EF.Property<string>(tag, "NameNormalized").Contains(text));
         }
 
+        if (filter.Ids is { Count: > 0 } ids)
+        {
+            query = query.Where(tag => ids.Contains(tag.Id));
+        }
+
         var tagsByName = query.OrderBy(tag => tag.Name);
 
         return tagsByName.ThenBy(tag => tag.Id);

@@ -121,6 +121,35 @@ public class ListClientsQueryValidatorTests
     }
 
     [Fact]
+    public void Validate_RejeitaMaisIdsQueOLimite()
+    {
+        var ids = Enumerable.Range(0, 101).Select(_ => Guid.NewGuid()).ToList();
+
+        var result = _validator.Validate(new ListClientsQuery(Ids: ids));
+
+        var error = result.Errors.Should().ContainSingle().Subject;
+        error.PropertyName.Should().Be("Ids");
+        error.ErrorCode.Should().Be("Filter.IdsTooMany");
+        error.ErrorMessage.Should().Be("Informe no máximo 100 identificadores.");
+    }
+
+    [Fact]
+    public void Validate_ContaCadaIdRepetidoUmaSoVez()
+    {
+        var ids = Enumerable.Repeat(Guid.NewGuid(), 101).ToList();
+
+        _validator.Validate(new ListClientsQuery(Ids: ids)).IsValid.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Validate_AceitaIdsNoLimite()
+    {
+        var ids = Enumerable.Range(0, 100).Select(_ => Guid.NewGuid()).ToList();
+
+        _validator.Validate(new ListClientsQuery(Ids: ids)).IsValid.Should().BeTrue();
+    }
+
+    [Fact]
     public void Validate_RetornaErrosDeAniversarioEPaginacaoJuntos()
     {
         var result = _validator.Validate(new ListClientsQuery(BirthdayMonth: 13) { Page = 0 });

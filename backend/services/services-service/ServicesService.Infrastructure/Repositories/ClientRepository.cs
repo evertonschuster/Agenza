@@ -56,6 +56,11 @@ public class ClientRepository : RepositoryBase<Client>, IClientRepository
             query = query.Where(client => EF.Property<int?>(client, "BirthdayMonth") == birthdayMonth);
         }
 
+        if (filter.Ids is { Count: > 0 } ids)
+        {
+            query = query.Where(client => ids.Contains(client.Id));
+        }
+
         return query
             .OrderBy(client => EF.Property<string>(client, "NameNormalized"))
             .ThenBy(client => client.Id);

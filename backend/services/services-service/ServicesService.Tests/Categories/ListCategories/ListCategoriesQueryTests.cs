@@ -26,4 +26,16 @@ public class ListCategoriesQueryTests
 
         filter.Should().Be(new CategoryListFilter(3, 50, expected));
     }
+
+    [Fact]
+    public void ToFilter_WithIds_CarriesThem()
+    {
+        var first = Guid.NewGuid();
+        var second = Guid.NewGuid();
+        var query = new ListCategoriesQuery(Ids: [first, second]);
+
+        var filter = query.ToFilter();
+
+        filter.Ids.Should().Equal(first, second);
+    }
 }

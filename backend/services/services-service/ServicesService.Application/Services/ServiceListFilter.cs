@@ -9,4 +9,5 @@ public sealed record ServiceListFilter(
     Guid? CategoryId,
     Guid? TagId,
     int? Code,
-    Status? Status) : PageRequest(Page, PageSize);
+    Status? Status,
+    IReadOnlyCollection<Guid>? Ids = null) : PageRequest(Page, PageSize);
