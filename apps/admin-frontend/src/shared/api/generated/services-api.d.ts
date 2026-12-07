@@ -472,11 +472,11 @@ export interface paths {
           /** @description Trecho do nome, do e-mail, do CPF ou do telefone do cliente. CPF e telefone aceitam busca com ou sem máscara; o telefone aceita trechos de 1 a 15 dígitos, sem inferir DDD ou código do país. Ignora maiúsculas e minúsculas. Ausente, vazio ou somente espaços não aplica filtro. Limite de 254 caracteres após remover espaços nas extremidades. */
           search?: string;
           /** @description Situação do cliente: active (somente ativos), inactive (somente inativos) ou all (todos). Ausente lista todos. */
-          status?: 'active' | 'inactive' | 'all';
+          status?: 'active' | 'inactive' | 'all' | null;
           /** @description ID de uma etiqueta em formato UUID para filtrar os clientes. Use um ID de list_tags. Omita ou envie null para qualquer etiqueta. Os filtros informados são combinados. */
-          tagId?: string;
+          tagId?: null | string;
           /** @description Mês de aniversário, de 1 (janeiro) a 12 (dezembro), independentemente do ano de nascimento. Clientes sem data de nascimento ficam fora deste filtro; nascidos em 29 de fevereiro aparecem em fevereiro. Omita ou envie null para qualquer mês. */
-          birthdayMonth?: number;
+          birthdayMonth?: null | number;
           /** @description Identificadores dos clientes a retornar, repetindo o parâmetro (ids=...&ids=...). Ausente ou vazio não aplica filtro. Identificadores inexistentes são ignorados. Combina com os demais filtros e com a paginação. Limite de 100 identificadores. */
           ids?: string[];
           /** @description Página dos resultados, começando em 1. Padrão: 1. */
@@ -1137,13 +1137,13 @@ export interface paths {
           /** @description Busca do serviço, com até 254 caracteres. Um texto formado somente por dígitos que represente um inteiro positivo filtra somente pelo código exato; os demais textos buscam por trecho do nome, ignorando maiúsculas, minúsculas e espaços nas extremidades. `code` informado tem prioridade sobre `search`. Ausente, null, vazio ou só espaços não aplica busca. */
           search?: string;
           /** @description ID da categoria em formato UUID para filtrar os serviços. Use um ID de list_categories. Omita ou envie null para qualquer categoria. */
-          categoryId?: string;
+          categoryId?: null | string;
           /** @description ID de uma etiqueta em formato UUID para filtrar os serviços. Use um ID de list_tags. Omita ou envie null para qualquer etiqueta. Os filtros informados são combinados. */
-          tagId?: string;
+          tagId?: null | string;
           /** @description Situação do serviço: active (somente ativos), inactive (somente inativos) ou all (todos). Ausente ou null lista somente ativos. */
-          status?: 'active' | 'inactive' | 'all';
+          status?: 'active' | 'inactive' | 'all' | null;
           /** @description Código exato do serviço, como inteiro positivo. Quando informado, tem prioridade sobre `search`. Pode ser combinado com categoria, etiqueta e situação. Ausente ou null usa `search`, quando fornecido. */
-          code?: number;
+          code?: null | number;
           /** @description Identificadores dos serviços a retornar, repetindo o parâmetro (ids=...&ids=...). Ausente ou vazio não aplica filtro. Identificadores inexistentes são ignorados. Combina com os demais filtros, inclusive a situação, e com a paginação. Limite de 100 identificadores. */
           ids?: string[];
           /** @description Página dos resultados, começando em 1. Padrão: 1. */
