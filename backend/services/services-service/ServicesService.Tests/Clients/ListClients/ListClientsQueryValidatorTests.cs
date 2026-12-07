@@ -134,6 +134,14 @@ public class ListClientsQueryValidatorTests
     }
 
     [Fact]
+    public void Validate_ContaCadaIdRepetidoUmaSoVez()
+    {
+        var ids = Enumerable.Repeat(Guid.NewGuid(), 101).ToList();
+
+        _validator.Validate(new ListClientsQuery(Ids: ids)).IsValid.Should().BeTrue();
+    }
+
+    [Fact]
     public void Validate_AceitaIdsNoLimite()
     {
         var ids = Enumerable.Range(0, 100).Select(_ => Guid.NewGuid()).ToList();

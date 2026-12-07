@@ -47,6 +47,15 @@ public class ListCategoriesQueryValidatorTests
     }
 
     [Fact]
+    public void Validate_WithRepeatedIdsBeyondTheLimit_CountsEachIdOnce()
+    {
+        var id = Guid.NewGuid();
+        var ids = Enumerable.Repeat(id, 101).ToList();
+
+        _validator.Validate(new ListCategoriesQuery(Ids: ids)).IsValid.Should().BeTrue();
+    }
+
+    [Fact]
     public void Validate_WithTheLimitOfIds_Passes()
     {
         var ids = Enumerable.Range(0, 100).Select(_ => Guid.NewGuid()).ToList();

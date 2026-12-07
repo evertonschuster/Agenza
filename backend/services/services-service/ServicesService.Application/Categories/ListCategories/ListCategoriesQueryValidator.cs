@@ -9,7 +9,7 @@ public sealed class ListCategoriesQueryValidator : PagedQueryValidator<ListCateg
     public ListCategoriesQueryValidator()
     {
         RuleFor(query => query.Ids)
-            .Must(ids => ids is null || ids.Count <= IdsFilter.MaxIds)
+            .Must(ids => ids is null || ids.Distinct().Count() <= IdsFilter.MaxIds)
             .WithErrorCode(IdsFilter.TooManyCode)
             .WithMessage($"Informe no máximo {IdsFilter.MaxIds} identificadores.");
     }

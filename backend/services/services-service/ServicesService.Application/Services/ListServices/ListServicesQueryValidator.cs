@@ -21,7 +21,7 @@ public sealed class ListServicesQueryValidator : PagedQueryValidator<ListService
             .When(query => query.Status.HasValue);
 
         RuleFor(query => query.Ids)
-            .Must(ids => ids is null || ids.Count <= IdsFilter.MaxIds)
+            .Must(ids => ids is null || ids.Distinct().Count() <= IdsFilter.MaxIds)
             .WithErrorCode(IdsFilter.TooManyCode)
             .WithMessage($"Informe no máximo {IdsFilter.MaxIds} identificadores.");
     }
