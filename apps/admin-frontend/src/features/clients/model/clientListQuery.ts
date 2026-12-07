@@ -1,19 +1,16 @@
 import { MONTH_NAMES } from '@/shared/format/month';
 import { DEFAULT_PAGE_SIZE, FIRST_PAGE, type Paging } from '@/shared/pagination/paging';
-import type { Status } from '@/shared/values/status';
+import type { StatusFilter } from '@/shared/values/status';
 
-export type ClientStatusFilter = Status | 'all';
-
-export const CLIENT_STATUS_FILTER_OPTIONS: readonly { value: ClientStatusFilter; label: string }[] =
-  [
-    { value: 'active', label: 'Ativas' },
-    { value: 'inactive', label: 'Inativas' },
-    { value: 'all', label: 'Todas' },
-  ];
+export const CLIENT_STATUS_FILTER_OPTIONS: readonly { value: StatusFilter; label: string }[] = [
+  { value: 'active', label: 'Ativas' },
+  { value: 'inactive', label: 'Inativas' },
+  { value: 'all', label: 'Todas' },
+];
 
 export interface ClientListQuery extends Paging {
   search?: string;
-  status?: ClientStatusFilter;
+  status?: StatusFilter;
   tagId?: string;
   birthdayMonth?: number;
 }
