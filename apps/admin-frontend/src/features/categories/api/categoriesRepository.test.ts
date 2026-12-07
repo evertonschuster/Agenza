@@ -17,13 +17,13 @@ const CATEGORY = { id: 'c1', name: 'Fisioterapia' };
 describe('categoriesRepository', () => {
   beforeEach(() => vi.resetAllMocks());
 
-  it('lista as categorias enviando a página e o tamanho da página', async () => {
+  it('lista as categorias repassando a consulta como chegou', async () => {
     const answer = { ok: true, data: { items: [CATEGORY], totalCount: 1, page: 1, pageSize: 20 } };
     mockGet.mockResolvedValue(answer);
 
     expect(await categoriesRepository.list({ search: '', page: 1, pageSize: 20 })).toBe(answer);
     expect(mockGet).toHaveBeenCalledExactlyOnceWith('/api/v{version}/categories', {
-      query: { page: 1, pageSize: 20 },
+      query: { search: '', page: 1, pageSize: 20 },
       signal: undefined,
     });
   });
@@ -35,8 +35,23 @@ describe('categoriesRepository', () => {
     await categoriesRepository.list({ search: 'fisio', page: 2, pageSize: 20 }, controller.signal);
 
     expect(mockGet).toHaveBeenCalledExactlyOnceWith('/api/v{version}/categories', {
-      query: { page: 2, pageSize: 20, search: 'fisio' },
+      query: { search: 'fisio', page: 2, pageSize: 20 },
       signal: controller.signal,
+    });
+  });
+
+  it('repassa os IDs a carregar junto com o resto da consulta', async () => {
+    mockGet.mockResolvedValue({
+      ok: true,
+      data: { items: [], totalCount: 0, page: 1, pageSize: 2 },
+    });
+    const query = { search: '', page: 1, pageSize: 2, ids: ['a', 'b'] };
+
+    await categoriesRepository.list(query);
+
+    expect(mockGet).toHaveBeenCalledExactlyOnceWith('/api/v{version}/categories', {
+      query,
+      signal: undefined,
     });
   });
 
