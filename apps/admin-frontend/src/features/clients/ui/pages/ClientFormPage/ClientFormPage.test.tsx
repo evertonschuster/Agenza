@@ -16,7 +16,7 @@ import type { ApiProblem } from '@/shared/api/servicesFacade';
 import { utcDate } from '@/shared/format/date';
 import type { Client } from '../../../model/client';
 import type { ClientListItem } from '../../../model/clientList';
-import type { ClientListQuery } from '../../../model/clientListFilters';
+import type { ClientListQuery } from '../../../model/clientListQuery';
 import { ClientListPage } from '../ClientListPage/ClientListPage';
 import { ClientFormPage } from './ClientFormPage';
 
@@ -1558,7 +1558,7 @@ describe('ClientFormPage, back to the list', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.useFakeTimers({ now: new Date('2026-10-02T12:00:00Z'), toFake: ['Date'] });
-    mockList.mockImplementation(({ search }: ClientListQuery) => {
+    mockList.mockImplementation(({ search = '' }: ClientListQuery) => {
       const items = LISTED.filter((client) => client.fullName.toLowerCase().includes(search));
       return Promise.resolve({
         ok: true,

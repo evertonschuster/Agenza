@@ -11,9 +11,8 @@ import {
   INITIAL_CLIENT_LIST_FILTERS,
   INITIAL_CLIENT_LIST_QUERY,
   hasClientListFilters,
-  type ClientListFilters,
-} from '../../../model/clientListFilters';
-import type { UseClientListPageResult } from './useClientListPage.types';
+} from '../../../model/clientListQuery';
+import type { ClientListFormValues, UseClientListPageResult } from './useClientListPage.types';
 
 export function useClientListPage(): UseClientListPageResult {
   const [query, setQuery] = useSearchParamsState(INITIAL_CLIENT_LIST_QUERY);
@@ -21,7 +20,7 @@ export function useClientListPage(): UseClientListPageResult {
     state: [query, setQuery],
     fetchPage: clientsRepository.list,
   });
-  const filterForm = useForm<ClientListFilters>({ defaultValues: filters });
+  const filterForm = useForm<ClientListFormValues>({ defaultValues: filters });
   const draft = useWatch({ control: filterForm.control });
   const tagId = draft.tagId ?? '';
   const [tagResult, setTagResult] = useState<{ id: string; result: ApiResult<TagSummary> } | null>(

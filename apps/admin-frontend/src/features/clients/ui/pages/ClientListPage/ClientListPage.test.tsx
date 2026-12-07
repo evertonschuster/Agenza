@@ -7,7 +7,7 @@ import { footerSkeleton } from '@/test/footerSkeleton';
 import { pending } from '@/test/pending';
 import { ClientListPage } from './ClientListPage';
 import { clientCreated, clientDeleted, clientUpdated } from '../../../model/clientEvents';
-import type { ClientListQuery } from '../../../model/clientListFilters';
+import type { ClientListQuery } from '../../../model/clientListQuery';
 import type { ClientList, ClientListItem } from '../../../model/clientList';
 
 const { mockList } = vi.hoisted(() => ({ mockList: vi.fn() }));
@@ -71,7 +71,7 @@ function people(count: number): ClientListItem[] {
 }
 
 function serve(everyone: ClientListItem[]) {
-  mockList.mockImplementation(({ search, page, pageSize }: ClientListQuery) => {
+  mockList.mockImplementation(({ search = '', page, pageSize }: ClientListQuery) => {
     const needle = search.toLowerCase();
     const matching = needle
       ? everyone.filter((client) => client.fullName.toLowerCase().includes(needle))

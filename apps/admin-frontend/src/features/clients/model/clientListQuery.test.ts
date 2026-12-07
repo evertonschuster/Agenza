@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { INITIAL_CLIENT_LIST_QUERY, hasClientListFilters } from './clientListFilters';
+import { INITIAL_CLIENT_LIST_QUERY, hasClientListFilters } from './clientListQuery';
 
 describe('estado dos filtros de pessoas', () => {
   it('reconhece mês ou etiqueta como filtros mesmo sem texto de busca', () => {

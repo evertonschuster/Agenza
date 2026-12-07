@@ -6,7 +6,7 @@ import { routerAt } from '@/test/renderRoutes';
 import { pending } from '@/test/pending';
 import type { ApiResult } from '@/shared/api/servicesFacade';
 import type { Tag } from '@/features/tags';
-import type { ClientListQuery } from '../../../model/clientListFilters';
+import type { ClientListQuery } from '../../../model/clientListQuery';
 import { ClientListPage } from './ClientListPage';
 
 const { mockList, mockTagList, mockTagGet } = vi.hoisted(() => ({

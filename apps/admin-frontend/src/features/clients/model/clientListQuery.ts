@@ -10,23 +10,21 @@ export const CLIENT_STATUS_FILTER_OPTIONS: readonly { value: ClientStatusFilter;
     { value: 'all', label: 'Todas' },
   ];
 
-export interface ClientListFilters {
-  search: string;
-  status: ClientStatusFilter;
-  tagId: string;
-  birthdayMonth: number;
+export interface ClientListQuery extends Paging {
+  search?: string;
+  status?: ClientStatusFilter;
+  tagId?: string;
+  birthdayMonth?: number;
 }
 
-export type ClientListQuery = ClientListFilters & Paging;
-
-export const INITIAL_CLIENT_LIST_FILTERS: ClientListFilters = {
+export const INITIAL_CLIENT_LIST_FILTERS: Omit<Required<ClientListQuery>, keyof Paging> = {
   search: '',
   status: 'active',
   tagId: '',
   birthdayMonth: 0,
 };
 
-export const INITIAL_CLIENT_LIST_QUERY: ClientListQuery = {
+export const INITIAL_CLIENT_LIST_QUERY: Required<ClientListQuery> = {
   ...INITIAL_CLIENT_LIST_FILTERS,
   page: FIRST_PAGE,
   pageSize: DEFAULT_PAGE_SIZE,
@@ -52,7 +50,9 @@ export const CLIENT_BIRTHDAY_MONTH_OPTIONS = [
   ...MONTH_NAMES.map((label, index) => ({ value: index + 1, label })),
 ];
 
-export function hasClientListFilters(filters: ClientListFilters): boolean {
+export function hasClientListFilters(
+  filters: Omit<Required<ClientListQuery>, keyof Paging>,
+): boolean {
   return (
     filters.search !== '' ||
     filters.status !== 'active' ||

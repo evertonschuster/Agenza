@@ -5,9 +5,8 @@ import { CLIENT_SEARCH_MAX_LENGTH } from '../../../../model/client';
 import {
   CLIENT_STATUS_FILTER_OPTIONS,
   CLIENT_BIRTHDAY_MONTH_OPTIONS,
-  type ClientListFilters,
-} from '../../../../model/clientListFilters';
-import type { UseClientListPageResult } from '../useClientListPage.types';
+} from '../../../../model/clientListQuery';
+import type { ClientListFormValues, UseClientListPageResult } from '../useClientListPage.types';
 import { ClientTagFilter } from './ClientTagFilter';
 
 type ClientListFilterBarProps = Pick<
@@ -33,20 +32,20 @@ export function ClientListFilterBar({
   return (
     <form onSubmit={onFiltersSubmit} role="search" className="@container">
       <div className="space-y-3">
-        <SearchField<ClientListFilters>
+        <SearchField<ClientListFormValues>
           name="search"
           label="Buscar pessoas"
           placeholder="Nome, e-mail, CPF ou telefone"
           maxLength={CLIENT_SEARCH_MAX_LENGTH}
         />
         <div className="grid gap-3 @pagination:grid-cols-2 @3xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.1fr)_minmax(0,1.1fr)_auto]">
-          <SelectField<ClientListFilters, 'status'>
+          <SelectField<ClientListFormValues, 'status'>
             name="status"
             label="Situação"
             options={CLIENT_STATUS_FILTER_OPTIONS}
           />
           <ClientTagFilter {...tagFilter} />
-          <SelectField<ClientListFilters, 'birthdayMonth'>
+          <SelectField<ClientListFormValues, 'birthdayMonth'>
             name="birthdayMonth"
             label="Aniversariantes"
             options={CLIENT_BIRTHDAY_MONTH_OPTIONS}

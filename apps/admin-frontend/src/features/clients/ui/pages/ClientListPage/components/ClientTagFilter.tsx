@@ -4,8 +4,7 @@ import { ControlledField } from '@/shared/form/fields';
 import { Button } from '@/shared/ui/button';
 import { ProblemCode } from '@/shared/ui/problem-code';
 import { SearchSelect } from '@/shared/ui/search-select';
-import type { ClientListFilters } from '../../../../model/clientListFilters';
-import type { UseClientListPageResult } from '../useClientListPage.types';
+import type { ClientListFormValues, UseClientListPageResult } from '../useClientListPage.types';
 
 type ClientTagFilterProps = Pick<
   UseClientListPageResult,
@@ -17,7 +16,7 @@ export function ClientTagFilter(props: ClientTagFilterProps) {
 
   return (
     <div className="min-w-0 space-y-2" aria-busy={isLoadingTag}>
-      <ControlledField<ClientListFilters, 'tagId'> name="tagId" label="Etiqueta">
+      <ControlledField<ClientListFormValues, 'tagId'> name="tagId" label="Etiqueta">
         {(field, controlProps) => (
           <div className="flex items-center gap-1">
             <SearchSelect

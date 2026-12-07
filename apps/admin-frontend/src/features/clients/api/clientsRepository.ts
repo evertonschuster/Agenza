@@ -2,7 +2,7 @@ import { servicesApi } from '@/shared/api/servicesApi';
 import type { ApiResult } from '@/shared/api/servicesFacade';
 import type { Client, ClientInput } from '../model/client';
 import type { ClientList } from '../model/clientList';
-import type { ClientListQuery } from '../model/clientListFilters';
+import type { ClientListQuery } from '../model/clientListQuery';
 
 function list(query: ClientListQuery, signal?: AbortSignal): Promise<ApiResult<ClientList>> {
   return servicesApi.get('/api/v{version}/clients', {

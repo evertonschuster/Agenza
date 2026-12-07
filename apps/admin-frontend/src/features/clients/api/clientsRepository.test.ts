@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { utcDate } from '@/shared/format/date';
 import type { ClientInput } from '../model/client';
 import { clientsRepository } from './clientsRepository';
-import type { ClientListQuery } from '../model/clientListFilters';
+import type { ClientListQuery } from '../model/clientListQuery';
 
 const { mockGet, mockPost, mockPut, mockDel } = vi.hoisted(() => ({
   mockGet: vi.fn(),
@@ -26,6 +26,18 @@ const LIST_ITEM = {
 };
 
 describe('clientsRepository.list', () => {
+  it('aceita uma consulta apenas com paginação, sem exigir filtros', async () => {
+    mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
+    const query: ClientListQuery = { page: 1, pageSize: 20 };
+
+    await clientsRepository.list(query);
+
+    expect(mockGet).toHaveBeenCalledWith('/api/v{version}/clients', {
+      query,
+      signal: undefined,
+    });
+  });
+
   const FIRST_PAGE_OF_ACTIVE: ClientListQuery = {
     search: '',
     status: 'active',
