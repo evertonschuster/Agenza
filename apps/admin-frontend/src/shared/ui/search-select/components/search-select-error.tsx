@@ -1,4 +1,5 @@
 import { Button } from '@/shared/ui/button';
+import { ProblemCode } from '@/shared/ui/problem-code';
 import type { SearchSelectErrorProps } from '../search-select.types';
 
 function SearchSelectError({ problem, errorMessage, onRetry }: SearchSelectErrorProps) {
@@ -6,7 +7,8 @@ function SearchSelectError({ problem, errorMessage, onRetry }: SearchSelectError
     <div role="alert" className="flex flex-col items-center gap-1 px-3 py-4 text-center">
       <p className="font-medium">{errorMessage}</p>
       {problem.title && <p className="text-muted-foreground">{problem.title}</p>}
-      <Button variant="outline" size="sm" className="mt-2" onClick={onRetry}>
+      <ProblemCode code={problem.code} />
+      <Button type="button" variant="outline" size="sm" className="mt-2" onClick={onRetry}>
         Tentar novamente
       </Button>
     </div>

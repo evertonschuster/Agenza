@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FormProvider, useForm, useFormState, useWatch } from 'react-hook-form';
 import { ok } from '@/shared/result';
@@ -22,6 +22,29 @@ const RETORNO: Tag = { id: 't2', name: 'Retorno' };
 const loadItems = vi.fn(() =>
   Promise.resolve(ok({ items: [VIP, RETORNO], totalCount: 2, page: 1, pageSize: 20 })),
 );
+
+const loadItem = vi.fn((id: string) => Promise.resolve(ok(id === VIP.id ? VIP : RETORNO)));
+
+function IdHarness() {
+  const methods = useForm<{ tagId: string }>({ defaultValues: { tagId: VIP.id } });
+  const tagId = useWatch({ control: methods.control, name: 'tagId' });
+  return (
+    <FormProvider {...methods}>
+      <SearchSelectField<{ tagId: string }, Tag>
+        name="tagId"
+        label="Etiqueta"
+        selection="single"
+        loadItems={loadItems}
+        loadItem={loadItem}
+      />
+      <output aria-label="ID no formulário">{tagId || 'nenhum'}</output>
+      <output aria-label="alterado">{methods.formState.isDirty ? 'sim' : 'não'}</output>
+      <button type="button" onClick={() => methods.reset()}>
+        Restaurar
+      </button>
+    </FormProvider>
+  );
+}
 
 function ValueProbe() {
   const tags = useWatch<DummyValues, 'tags'>({ name: 'tags' });
@@ -72,6 +95,26 @@ function Harness({ initial = [], error, creation }: HarnessProps) {
 }
 
 describe('SearchSelectField', () => {
+  it('resolve o nome sem alterar o ID do formulário e mantém seleção, limpeza e reset por ID', async () => {
+    const user = userEvent.setup();
+    render(<IdHarness />);
+    await waitFor(() => expect(screen.getByLabelText('Etiqueta')).toHaveValue('VIP'));
+    expect(screen.getByLabelText('ID no formulário')).toHaveTextContent(VIP.id);
+    expect(screen.getByLabelText('alterado')).toHaveTextContent('não');
+
+    await user.click(screen.getByLabelText('Etiqueta'));
+    await user.click(await screen.findByRole('option', { name: 'Retorno' }));
+    expect(screen.getByLabelText('ID no formulário')).toHaveTextContent(RETORNO.id);
+    expect(screen.getByLabelText('alterado')).toHaveTextContent('sim');
+
+    await user.click(screen.getByRole('button', { name: 'Limpar seleção' }));
+    expect(screen.getByLabelText('ID no formulário')).toHaveTextContent('nenhum');
+    await user.click(screen.getByRole('button', { name: 'Restaurar' }));
+    await waitFor(() => expect(screen.getByLabelText('Etiqueta')).toHaveValue('VIP'));
+    expect(screen.getByLabelText('ID no formulário')).toHaveTextContent(VIP.id);
+    expect(screen.getByLabelText('alterado')).toHaveTextContent('não');
+  });
+
   it('passes the creation through and keeps the created item in the form value', async () => {
     const user = userEvent.setup();
     render(<Harness initial={[VIP]} creation={CREATION} />);

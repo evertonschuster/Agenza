@@ -13,6 +13,7 @@ type SearchItemsQuery = { search: string } & Paging;
 type SearchPage<T> = ApiResult<PagedResult<T>>;
 
 type LoadSearchItems<T> = (query: SearchItemsQuery, signal: AbortSignal) => Promise<SearchPage<T>>;
+type LoadSearchItem<T> = (id: string, signal: AbortSignal) => Promise<ApiResult<T>>;
 
 interface SearchSelectCreationRequest<T> {
   text: string;
@@ -49,6 +50,7 @@ interface SearchSelectMultipleProps<T extends SearchSelectItem> {
   value: T[];
   onValueChange: (value: T[]) => void;
   maxSelected?: number | undefined;
+  loadItem?: undefined;
 }
 
 interface SearchSelectSingleProps<T extends SearchSelectItem> {
@@ -56,10 +58,19 @@ interface SearchSelectSingleProps<T extends SearchSelectItem> {
   value: T | null;
   onValueChange: (value: T | null) => void;
   maxSelected?: undefined;
+  loadItem?: undefined;
+}
+
+interface SearchSelectSingleIdProps<T extends SearchSelectItem> {
+  selection: 'single';
+  value: string;
+  onValueChange: (value: string) => void;
+  loadItem: LoadSearchItem<T>;
+  maxSelected?: undefined;
 }
 
 type SearchSelectOwnProps<T extends SearchSelectItem> = SearchSelectBaseProps<T> &
-  (SearchSelectMultipleProps<T> | SearchSelectSingleProps<T>);
+  (SearchSelectMultipleProps<T> | SearchSelectSingleProps<T> | SearchSelectSingleIdProps<T>);
 
 type SearchSelectName =
   { 'aria-label': string; id?: string | undefined } | { id: string; 'aria-label'?: undefined };
@@ -67,7 +78,16 @@ type SearchSelectName =
 type SearchSelectProps<T extends SearchSelectItem> = SearchSelectOwnProps<T> & SearchSelectName;
 
 type SearchSelectFieldBaseProps<T extends SearchSelectItem> = SearchSelectBaseProps<T> &
-  SearchSelectName & { selection?: 'multiple' | 'single' | undefined; maxSelected?: number };
+  SearchSelectName &
+  (
+    | { selection: 'single'; loadItem?: LoadSearchItem<T>; maxSelected?: undefined }
+    | { selection?: 'multiple'; loadItem?: undefined; maxSelected?: number }
+  );
+
+interface UseSelectedSearchItemArgs<T> {
+  id: string;
+  loadItem: LoadSearchItem<T> | undefined;
+}
 
 type SearchPhase =
   | { kind: 'loadingFirst' }
@@ -166,6 +186,7 @@ export type {
   SearchSelectCreationRequest,
   SearchSelectCreationSlotProps,
   LoadSearchItems,
+  LoadSearchItem,
   SearchInputKeyDown,
   SearchItemsQuery,
   SearchOptionsState,
@@ -183,4 +204,5 @@ export type {
   UseLoadMoreNearEndArgs,
   UseSearchOptionsArgs,
   UseSearchSelectCreationArgs,
+  UseSelectedSearchItemArgs,
 };

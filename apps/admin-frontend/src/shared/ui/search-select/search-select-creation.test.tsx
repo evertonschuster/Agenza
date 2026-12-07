@@ -87,7 +87,7 @@ const CREATION: SearchSelectCreation<Tag> = {
 type Extras = Partial<
   Omit<
     SearchSelectProps<Tag>,
-    'value' | 'onValueChange' | 'id' | 'aria-label' | 'loadItems' | 'selection'
+    'value' | 'onValueChange' | 'id' | 'aria-label' | 'loadItems' | 'selection' | 'loadItem'
   >
 >;
 

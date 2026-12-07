@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { XIcon } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
 import { DEFAULT_PAGE_SIZE } from '@/shared/pagination/paging';
 import { Button } from '@/shared/ui/button';
@@ -27,6 +28,7 @@ import { keepKeysInPicker } from './keep-keys-in-picker';
 import type { SearchSelectItem, SearchSelectProps } from './search-select.types';
 import { useLoadMoreNearEnd } from './use-load-more-near-end';
 import { useSearchOptions } from './use-search-options';
+import { useSelectedSearchItem } from './use-selected-search-item';
 import { useSearchSelectCreation } from './use-search-select-creation';
 
 const renderName = (item: SearchSelectItem) => (
@@ -40,6 +42,7 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
   const {
     selection,
     loadItems,
+    loadItem,
     value: chosen,
     onValueChange,
     renderItem = renderName,
@@ -56,8 +59,9 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
     ...inputProps
   } = props;
   const single = selection === 'single';
-  const change = onValueChange as (next: T | T[] | null) => void;
-  const value: T[] = single ? (chosen ? [chosen] : []) : (chosen ?? []);
+  const selected = useSelectedSearchItem({ id: loadItem ? chosen : '', loadItem });
+  const singleValue = loadItem ? selected.item : (chosen as T | null);
+  const value: T[] = single ? (singleValue ? [singleValue] : []) : (chosen ?? []);
   const options = useSearchOptions({ loadItems, pageSize });
   const { phase } = options;
   const [open, setOpen] = useState(false);
@@ -71,7 +75,20 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
   const selectedIds = new Set(value.map(itemId));
   const reachedLimit =
     !single && maxSelected !== undefined && value.length >= maxSelected ? maxSelected : null;
-  const blocked = disabled || reachedLimit !== null;
+  const blocked = disabled || selected.isLoading || reachedLimit !== null;
+  let inputPlaceholder = placeholder;
+  if (selected.isLoading) inputPlaceholder = 'Carregando seleção...';
+  else if (selected.problem) inputPlaceholder = 'Seleção indisponível';
+
+  function change(next: T | T[] | null) {
+    if (loadItem) {
+      const item = next as T | null;
+      selected.remember(item);
+      onValueChange(item?.id ?? '');
+    } else {
+      (onValueChange as (value: T | T[] | null) => void)(next);
+    }
+  }
   const creating = useSearchSelectCreation({
     creation,
     value,
@@ -102,7 +119,7 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
       )}
       <Combobox<T, boolean>
         {...(single
-          ? { value: chosen, onValueChange: change, itemToStringLabel: itemName }
+          ? { value: singleValue, onValueChange: change, itemToStringLabel: itemName }
           : { multiple: true, value, onValueChange: change })}
         items={options.items}
         filter={null}
@@ -119,9 +136,13 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
           if (creation) creating.setTyped(single && !searching ? '' : typed);
           if (searching) options.search(typed);
         }}
-        disabled={disabled}
+        disabled={disabled || selected.isLoading}
       >
-        <ComboboxChips ref={anchor} className={cn('w-full pointer-coarse:min-h-11', className)}>
+        <ComboboxChips
+          ref={anchor}
+          aria-busy={selected.isLoading}
+          className={cn('w-full pointer-coarse:min-h-11', className)}
+        >
           {!single &&
             value.map((item) => (
               <ComboboxChip key={item.id} removeLabel={`Remover ${item.name}`}>
@@ -132,7 +153,7 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
             ref={inputRef}
             onBlur={onBlur}
             onKeyDown={keepKeysInPicker}
-            placeholder={placeholder}
+            placeholder={inputPlaceholder}
             {...inputProps}
           />
           {creation && (
@@ -144,6 +165,18 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
               onPress={creating.remember}
               onRelease={creating.forget}
             />
+          )}
+          {single && chosen && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Limpar seleção"
+              disabled={disabled}
+              onClick={() => change(null)}
+            >
+              <XIcon aria-hidden="true" />
+            </Button>
           )}
           <ComboboxTrigger
             aria-label="Mostrar opções"
@@ -205,6 +238,14 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
           )}
         </ComboboxContent>
       </Combobox>
+      {selected.isLoading && <output className="sr-only">Carregando seleção.</output>}
+      {selected.problem && (
+        <SearchSelectError
+          problem={selected.problem}
+          errorMessage="Não foi possível carregar a opção selecionada."
+          onRetry={selected.retry}
+        />
+      )}
     </>
   );
 }
