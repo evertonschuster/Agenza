@@ -11,7 +11,6 @@ import {
   INITIAL_CLIENT_LIST_FILTERS,
   INITIAL_CLIENT_LIST_QUERY,
   hasClientListFilters,
-  normalizeClientListQuery,
   type ClientListFilters,
 } from '../../../model/clientListFilters';
 import type { UseClientListPageResult } from './useClientListPage.types';
@@ -19,7 +18,7 @@ import type { UseClientListPageResult } from './useClientListPage.types';
 export function useClientListPage(): UseClientListPageResult {
   const [query, setQuery] = useSearchParamsState(INITIAL_CLIENT_LIST_QUERY);
   const { filters, applyFilters, refetch, list, pagination } = usePaginatedList({
-    state: [normalizeClientListQuery(query), setQuery],
+    state: [query, setQuery],
     fetchPage: ({ tagId, birthdayMonth, ...query }, signal) =>
       clientsRepository.list(
         {

@@ -271,14 +271,21 @@ describe('filtros de pessoas', () => {
     expect(screen.getByText('Há filtros alterados. Clique em Buscar para aplicar.')).toBeVisible();
   });
 
-  it('recupera filtros malformados da URL antes de consultar pessoas ou etiquetas', async () => {
-    renderPage('/pessoas?birthdayMonth=13&tagId=invalido&status=desconhecida');
-    await screen.findByText('Ana Souza');
+  it('encaminha o mês da URL sem normalizar e exibe a recusa da API', async () => {
+    mockList.mockResolvedValue({
+      ok: false,
+      error: {
+        status: 400,
+        code: 'Client.BirthdayMonthInvalid',
+        title: 'O mês de aniversário deve ser entre 1 e 12.',
+      },
+    });
+    renderPage('/pessoas?birthdayMonth=13');
 
-    expect(mockList).toHaveBeenCalledWith(INITIAL_REQUEST, expect.any(AbortSignal));
-    expect(mockTagGet).not.toHaveBeenCalled();
-    expect(screen.getByRole('combobox', { name: 'Aniversariantes' })).toHaveTextContent(
-      'Todos os meses',
+    expect(await screen.findByText('O mês de aniversário deve ser entre 1 e 12.')).toBeVisible();
+    expect(mockList).toHaveBeenCalledWith(
+      { ...INITIAL_REQUEST, birthdayMonth: 13 },
+      expect.any(AbortSignal),
     );
   });
 });

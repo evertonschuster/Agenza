@@ -54,23 +54,6 @@ export const CLIENT_BIRTHDAY_MONTH_OPTIONS = [
   ...MONTH_NAMES.map((label, index) => ({ value: index + 1, label })),
 ];
 
-const TAG_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export function normalizeClientListQuery(query: ClientListQuery): ClientListFilters & Paging {
-  const { tagId = '', birthdayMonth = 0 } = query;
-  return {
-    ...query,
-    status: CLIENT_STATUS_FILTER_OPTIONS.some((option) => option.value === query.status)
-      ? query.status
-      : INITIAL_CLIENT_LIST_FILTERS.status,
-    tagId: TAG_ID_PATTERN.test(tagId) ? tagId : '',
-    birthdayMonth:
-      Number.isInteger(birthdayMonth) && birthdayMonth >= 1 && birthdayMonth <= 12
-        ? birthdayMonth
-        : 0,
-  };
-}
-
 export function hasClientListFilters(filters: ClientListFilters): boolean {
   return (
     filters.search !== '' ||
