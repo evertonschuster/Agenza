@@ -11,15 +11,15 @@ export const CLIENT_STATUS_FILTER_OPTIONS: readonly { value: StatusFilter; label
 export interface ClientListQuery extends Paging {
   search?: string;
   status?: StatusFilter;
-  tagId?: string;
-  birthdayMonth?: number;
+  tagId?: string | null;
+  birthdayMonth?: number | null;
 }
 
 export const INITIAL_CLIENT_LIST_FILTERS: Omit<Required<ClientListQuery>, keyof Paging> = {
   search: '',
   status: 'active',
-  tagId: '',
-  birthdayMonth: 0,
+  tagId: null,
+  birthdayMonth: null,
 };
 
 export const INITIAL_CLIENT_LIST_QUERY: Required<ClientListQuery> = {
@@ -28,8 +28,10 @@ export const INITIAL_CLIENT_LIST_QUERY: Required<ClientListQuery> = {
   pageSize: DEFAULT_PAGE_SIZE,
 };
 
+export const ALL_BIRTHDAY_MONTHS = 0;
+
 export const CLIENT_BIRTHDAY_MONTH_OPTIONS = [
-  { value: 0, label: 'Todos os meses' },
+  { value: ALL_BIRTHDAY_MONTHS, label: 'Todos os meses' },
   ...MONTH_NAMES.map((label, index) => ({ value: index + 1, label })),
 ];
 

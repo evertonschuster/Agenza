@@ -22,8 +22,8 @@ vi.mock('@/features/tags', () => ({
 const INITIAL_REQUEST = {
   search: '',
   status: 'active',
-  tagId: '',
-  birthdayMonth: 0,
+  tagId: null,
+  birthdayMonth: null,
   page: 1,
   pageSize: 20,
 };
