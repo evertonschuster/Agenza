@@ -53,7 +53,7 @@ describe('clientsRepository.list', () => {
     await clientsRepository.list(FIRST_PAGE_OF_ACTIVE);
 
     expect(mockGet).toHaveBeenCalledWith('/api/v{version}/clients', {
-      query: { ...FIRST_PAGE_OF_ACTIVE, birthdayMonth: undefined },
+      query: FIRST_PAGE_OF_ACTIVE,
       signal: undefined,
     });
   });
@@ -77,20 +77,19 @@ describe('clientsRepository.list', () => {
         status: 'inactive',
         search: 'maria',
         tagId: '',
-        birthdayMonth: undefined,
+        birthdayMonth: 0,
       },
       signal: undefined,
     });
   });
 
-  it('omite o mês de aniversário quando é todos os meses, mantendo os demais campos vazios', async () => {
+  it('encaminha a busca vazia sem reconstruir a query', async () => {
     mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
 
     await clientsRepository.list(FIRST_PAGE_OF_ACTIVE);
 
-    const [, options] = mockGet.mock.calls.at(-1) as [string, { query: Record<string, unknown> }];
-    expect(options.query.birthdayMonth).toBeUndefined();
-    expect(options.query).toMatchObject({ search: '', tagId: '' });
+    const [, options] = mockGet.mock.calls.at(-1) as [string, { query: object }];
+    expect(options.query).toBe(FIRST_PAGE_OF_ACTIVE);
   });
 
   it('combina telefone sem alterar a máscara, etiqueta e mês no contrato da API', async () => {

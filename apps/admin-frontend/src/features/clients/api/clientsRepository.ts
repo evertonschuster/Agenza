@@ -5,9 +5,8 @@ import type { ClientList } from '../model/clientList';
 import type { ClientListQuery } from '../model/clientListQuery';
 
 function list(query: ClientListQuery, signal?: AbortSignal): Promise<ApiResult<ClientList>> {
-  const { birthdayMonth, ...rest } = query;
   return servicesApi.get('/api/v{version}/clients', {
-    query: birthdayMonth ? { ...rest, birthdayMonth } : rest,
+    query,
     signal,
   });
 }
