@@ -6,7 +6,7 @@ import { routerAt } from '@/test/renderRoutes';
 import { pending } from '@/test/pending';
 import type { ApiResult } from '@/shared/api/servicesFacade';
 import type { Tag } from '@/features/tags';
-import { INITIAL_CLIENT_LIST_QUERY, type ClientListQuery } from '../../../model/clientListFilters';
+import type { ClientListQuery } from '../../../model/clientListFilters';
 import { ClientListPage } from './ClientListPage';
 
 const { mockList, mockTagList, mockTagGet } = vi.hoisted(() => ({
@@ -20,6 +20,8 @@ vi.mock('@/features/tags', () => ({
   tagsRepository: { list: mockTagList, get: mockTagGet },
   TAG_SEARCH_MAX_LENGTH: 254,
 }));
+
+const INITIAL_REQUEST = { search: '', status: 'active', page: 1, pageSize: 20 };
 
 const VIP: Tag = {
   id: '0198a000-0000-7000-8000-000000000111',
@@ -105,7 +107,7 @@ describe('filtros de pessoas', () => {
 
     expect(mockList).toHaveBeenLastCalledWith(
       {
-        ...INITIAL_CLIENT_LIST_QUERY,
+        ...INITIAL_REQUEST,
         search: '(11) 91234-5678',
         tagId: VIP.id,
         birthdayMonth: 3,
@@ -159,7 +161,7 @@ describe('filtros de pessoas', () => {
     );
 
     expect(mockList).toHaveBeenLastCalledWith(
-      { ...INITIAL_CLIENT_LIST_QUERY, pageSize: 50 },
+      { ...INITIAL_REQUEST, pageSize: 50 },
       expect.any(AbortSignal),
     );
     expect(screen.getByLabelText('Buscar pessoas')).toHaveValue('');
@@ -187,7 +189,7 @@ describe('filtros de pessoas', () => {
     if (!emptyClear) throw new Error('A ação de limpar deve estar disponível no estado vazio.');
     await user.click(emptyClear);
 
-    expect(mockList).toHaveBeenLastCalledWith(INITIAL_CLIENT_LIST_QUERY, expect.any(AbortSignal));
+    expect(mockList).toHaveBeenLastCalledWith(INITIAL_REQUEST, expect.any(AbortSignal));
   });
 
   it('preserva o ID aplicado quando a etiqueta da URL não está mais disponível', async () => {
@@ -199,7 +201,7 @@ describe('filtros de pessoas', () => {
 
     await user.click(applyButton());
     expect(mockList).toHaveBeenLastCalledWith(
-      { ...INITIAL_CLIENT_LIST_QUERY, tagId: VIP.id, birthdayMonth: 3 },
+      { ...INITIAL_REQUEST, tagId: VIP.id, birthdayMonth: 3 },
       expect.any(AbortSignal),
     );
 
@@ -207,7 +209,7 @@ describe('filtros de pessoas', () => {
     expect(mockList).toHaveBeenCalledTimes(2);
     await user.click(applyButton());
     expect(mockList).toHaveBeenLastCalledWith(
-      { ...INITIAL_CLIENT_LIST_QUERY, birthdayMonth: 3 },
+      { ...INITIAL_REQUEST, birthdayMonth: 3 },
       expect.any(AbortSignal),
     );
   });
@@ -248,7 +250,7 @@ describe('filtros de pessoas', () => {
     expect(screen.getByRole('combobox', { name: 'Etiqueta' })).toHaveValue('');
     expect(screen.getByRole('combobox', { name: 'Etiqueta' })).toBeEnabled();
     expect(mockList).toHaveBeenLastCalledWith(
-      { ...INITIAL_CLIENT_LIST_QUERY, birthdayMonth: 2 },
+      { ...INITIAL_REQUEST, birthdayMonth: 2 },
       expect.any(AbortSignal),
     );
   });
@@ -262,7 +264,7 @@ describe('filtros de pessoas', () => {
     await user.click(screen.getByRole('button', { name: 'Ir para a página 2' }));
 
     expect(mockList).toHaveBeenLastCalledWith(
-      { ...INITIAL_CLIENT_LIST_QUERY, page: 2 },
+      { ...INITIAL_REQUEST, page: 2 },
       expect.any(AbortSignal),
     );
     expect(screen.getByRole('combobox', { name: 'Aniversariantes' })).toHaveTextContent('Dezembro');
@@ -273,7 +275,7 @@ describe('filtros de pessoas', () => {
     renderPage('/pessoas?birthdayMonth=13&tagId=invalido&status=desconhecida');
     await screen.findByText('Ana Souza');
 
-    expect(mockList).toHaveBeenCalledWith(INITIAL_CLIENT_LIST_QUERY, expect.any(AbortSignal));
+    expect(mockList).toHaveBeenCalledWith(INITIAL_REQUEST, expect.any(AbortSignal));
     expect(mockTagGet).not.toHaveBeenCalled();
     expect(screen.getByRole('combobox', { name: 'Aniversariantes' })).toHaveTextContent(
       'Todos os meses',
