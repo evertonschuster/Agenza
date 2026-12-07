@@ -375,9 +375,7 @@ describe('ClientListPage', () => {
 
     expect(await screen.findByText('Nenhuma pessoa encontrada para «zzz»')).toBeInTheDocument();
     expect(screen.queryByText('Nenhuma pessoa ainda')).not.toBeInTheDocument();
-    expect(
-      within(screen.getByRole('search')).getByRole('button', { name: 'Limpar filtros' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Limpar busca' })).toBeInTheDocument();
   });
 
   it('clears the search and the field, and lists everyone again, from "Limpar busca"', async () => {
@@ -386,9 +384,7 @@ describe('ClientListPage', () => {
     await screen.findByText('Ana Souza');
     await user.type(screen.getByLabelText(SEARCH_LABEL), 'zzz{Enter}');
 
-    await user.click(
-      await within(screen.getByRole('search')).findByRole('button', { name: 'Limpar filtros' }),
-    );
+    await user.click(await screen.findByRole('button', { name: 'Limpar busca' }));
 
     expect(await screen.findByText('Ana Souza')).toBeInTheDocument();
     expect(screen.getByLabelText(SEARCH_LABEL)).toHaveValue('');
@@ -728,9 +724,7 @@ describe('ClientListPage', () => {
       await chooseSituation(user, 'Inativas');
       await user.type(screen.getByLabelText(SEARCH_LABEL), 'zzz{Enter}');
 
-      await user.click(
-        await within(screen.getByRole('search')).findByRole('button', { name: 'Limpar filtros' }),
-      );
+      await user.click(await screen.findByRole('button', { name: 'Limpar busca' }));
 
       expect(mockList).toHaveBeenLastCalledWith(
         { search: '', status: 'active', tagId: '', birthdayMonth: 0, page: 1, pageSize: 20 },
@@ -1076,9 +1070,7 @@ describe('ClientListPage', () => {
       await screen.findByText('Pessoa 050');
       await user.type(screen.getByLabelText(SEARCH_LABEL), 'zzz{Enter}');
 
-      await user.click(
-        await within(screen.getByRole('search')).findByRole('button', { name: 'Limpar filtros' }),
-      );
+      await user.click(await screen.findByRole('button', { name: 'Limpar busca' }));
 
       expect(await screen.findByText('Pessoa 050')).toBeInTheDocument();
       expect(mockList).toHaveBeenLastCalledWith(

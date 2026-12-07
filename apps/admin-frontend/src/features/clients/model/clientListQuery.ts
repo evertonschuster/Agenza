@@ -37,9 +37,9 @@ export function hasClientListFilters(
   filters: Omit<Required<ClientListQuery>, keyof Paging>,
 ): boolean {
   return (
-    filters.search !== '' ||
-    filters.status !== 'active' ||
-    filters.tagId !== '' ||
-    filters.birthdayMonth !== 0
+    filters.search !== INITIAL_CLIENT_LIST_FILTERS.search ||
+    filters.status !== INITIAL_CLIENT_LIST_FILTERS.status ||
+    filters.tagId !== INITIAL_CLIENT_LIST_FILTERS.tagId ||
+    filters.birthdayMonth !== INITIAL_CLIENT_LIST_FILTERS.birthdayMonth
   );
 }

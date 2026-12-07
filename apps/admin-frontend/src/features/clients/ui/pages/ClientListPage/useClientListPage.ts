@@ -18,9 +18,9 @@ function toFilterQuery(values: ClientListFormValues) {
 }
 
 export function useClientListPage(): UseClientListPageResult {
-  const [query, setQuery] = useSearchParamsState(INITIAL_CLIENT_LIST_QUERY);
+  const state = useSearchParamsState(INITIAL_CLIENT_LIST_QUERY);
   const { filters, applyFilters, refetch, list, pagination } = usePaginatedList({
-    state: [query, setQuery],
+    state,
     fetchPage: clientsRepository.list,
   });
   const filterForm = useForm<ClientListFormValues>({
