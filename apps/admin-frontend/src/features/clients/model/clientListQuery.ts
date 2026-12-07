@@ -1,3 +1,4 @@
+import { MONTH_NAMES } from '@/shared/format/month';
 import { DEFAULT_PAGE_SIZE, FIRST_PAGE, type Paging } from '@/shared/pagination/paging';
 import type { Status } from '@/shared/values/status';
 
@@ -29,21 +30,6 @@ export const INITIAL_CLIENT_LIST_QUERY: Required<ClientListQuery> = {
   page: FIRST_PAGE,
   pageSize: DEFAULT_PAGE_SIZE,
 };
-
-const MONTH_NAMES = [
-  'Janeiro',
-  'Fevereiro',
-  'Março',
-  'Abril',
-  'Maio',
-  'Junho',
-  'Julho',
-  'Agosto',
-  'Setembro',
-  'Outubro',
-  'Novembro',
-  'Dezembro',
-] as const;
 
 export const CLIENT_BIRTHDAY_MONTH_OPTIONS = [
   { value: 0, label: 'Todos os meses' },
