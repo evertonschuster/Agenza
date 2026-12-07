@@ -1,14 +1,10 @@
 import { servicesApi } from '@/shared/api/servicesApi';
 import type { ApiResult } from '@/shared/api/servicesFacade';
-import type { paths } from '@/shared/api/generated/services-api';
 import type { Client, ClientInput } from '../model/client';
 import type { ClientList } from '../model/clientList';
+import type { ClientListQuery } from '../model/clientListFilters';
 
-export type ClientListRequest = NonNullable<
-  paths['/api/v{version}/clients']['get']['parameters']['query']
->;
-
-function list(query: ClientListRequest, signal?: AbortSignal): Promise<ApiResult<ClientList>> {
+function list(query: ClientListQuery, signal?: AbortSignal): Promise<ApiResult<ClientList>> {
   return servicesApi.get('/api/v{version}/clients', {
     query,
     signal,

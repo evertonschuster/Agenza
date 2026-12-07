@@ -7,6 +7,12 @@ import {
 } from './clientListFilters';
 
 describe('filtros de pessoas na URL', () => {
+  it('restaura os valores da tela quando etiqueta e mês não são informados', () => {
+    expect(
+      normalizeClientListQuery({ search: '', status: 'active', page: 1, pageSize: 20 }),
+    ).toEqual(INITIAL_CLIENT_LIST_QUERY);
+  });
+
   it.each([-1, 0, 13, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
     'trata o mês %s como ausência de filtro',
     (birthdayMonth) => {

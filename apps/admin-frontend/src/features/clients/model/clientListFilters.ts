@@ -17,7 +17,9 @@ export interface ClientListFilters {
   birthdayMonth: number;
 }
 
-export type ClientListQuery = ClientListFilters & Paging;
+export type ClientListQuery = Paging &
+  Pick<ClientListFilters, 'search' | 'status'> &
+  Partial<Pick<ClientListFilters, 'tagId' | 'birthdayMonth'>>;
 
 export const INITIAL_CLIENT_LIST_FILTERS: ClientListFilters = {
   search: '',
@@ -26,11 +28,11 @@ export const INITIAL_CLIENT_LIST_FILTERS: ClientListFilters = {
   birthdayMonth: 0,
 };
 
-export const INITIAL_CLIENT_LIST_QUERY: ClientListQuery = {
+export const INITIAL_CLIENT_LIST_QUERY = {
   ...INITIAL_CLIENT_LIST_FILTERS,
   page: FIRST_PAGE,
   pageSize: DEFAULT_PAGE_SIZE,
-};
+} satisfies ClientListQuery;
 
 const MONTH_NAMES = [
   'Janeiro',
@@ -54,16 +56,17 @@ export const CLIENT_BIRTHDAY_MONTH_OPTIONS = [
 
 const TAG_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function normalizeClientListQuery(query: ClientListQuery): ClientListQuery {
+export function normalizeClientListQuery(query: ClientListQuery): ClientListFilters & Paging {
+  const { tagId = '', birthdayMonth = 0 } = query;
   return {
     ...query,
     status: CLIENT_STATUS_FILTER_OPTIONS.some((option) => option.value === query.status)
       ? query.status
       : INITIAL_CLIENT_LIST_FILTERS.status,
-    tagId: TAG_ID_PATTERN.test(query.tagId) ? query.tagId : '',
+    tagId: TAG_ID_PATTERN.test(tagId) ? tagId : '',
     birthdayMonth:
-      Number.isInteger(query.birthdayMonth) && query.birthdayMonth >= 1 && query.birthdayMonth <= 12
-        ? query.birthdayMonth
+      Number.isInteger(birthdayMonth) && birthdayMonth >= 1 && birthdayMonth <= 12
+        ? birthdayMonth
         : 0,
   };
 }

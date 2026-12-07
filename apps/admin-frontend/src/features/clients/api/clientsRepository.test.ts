@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { utcDate } from '@/shared/format/date';
 import type { ClientInput } from '../model/client';
-import { clientsRepository, type ClientListRequest } from './clientsRepository';
+import { clientsRepository } from './clientsRepository';
+import type { ClientListQuery } from '../model/clientListFilters';
 
 const { mockGet, mockPost, mockPut, mockDel } = vi.hoisted(() => ({
   mockGet: vi.fn(),
@@ -25,7 +26,7 @@ const LIST_ITEM = {
 };
 
 describe('clientsRepository.list', () => {
-  const FIRST_PAGE_OF_ACTIVE: ClientListRequest = {
+  const FIRST_PAGE_OF_ACTIVE: ClientListQuery = {
     search: '',
     status: 'active',
     page: 1,
