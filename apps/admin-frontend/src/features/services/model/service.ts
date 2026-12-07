@@ -17,7 +17,7 @@ export interface ServiceDuration {
   maxMinutes: number;
 }
 
-export interface ServiceScheduleBuffer {
+export interface ServiceBufferTime {
   beforeMinutes?: number;
   afterMinutes?: number;
 }
@@ -43,7 +43,7 @@ export interface Service {
   name: string;
   description: string | null;
   duration: ServiceDuration;
-  scheduleBuffer: ServiceScheduleBuffer;
+  bufferTime: ServiceBufferTime;
   pricing: ServicePricing;
   categoryId: string | null;
   categoryName: string | null;
@@ -62,7 +62,7 @@ export interface ServiceInput {
   categoryId: string | null;
   tagIds: string[];
   modality: ServiceModality;
-  scheduleBuffer: ServiceScheduleBuffer;
+  bufferTime: ServiceBufferTime;
   patientGuidance: ServicePatientGuidance;
   returnSuggestionDays: number | null;
 }

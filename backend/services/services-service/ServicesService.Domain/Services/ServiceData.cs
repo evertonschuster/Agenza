@@ -4,7 +4,7 @@ public sealed record ServiceData(
     string Name,
     string? Description,
     ServiceDuration Duration,
-    ScheduleBuffer ScheduleBuffer,
+    BufferTime BufferTime,
     Pricing Pricing,
     Guid? CategoryId,
     ServiceModality Modality,

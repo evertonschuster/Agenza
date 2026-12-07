@@ -26,7 +26,7 @@ function service(overrides: Partial<Service> = {}): Service {
     name: 'Sessão de fisioterapia',
     description: null,
     duration: { minMinutes: 40, defaultMinutes: 50, maxMinutes: 60 },
-    scheduleBuffer: { beforeMinutes: 5, afterMinutes: 10 },
+    bufferTime: { beforeMinutes: 5, afterMinutes: 10 },
     pricing: { price: 120, maxDiscountPercentage: 15 },
     categoryId: 'c1',
     categoryName: 'Fisioterapia',

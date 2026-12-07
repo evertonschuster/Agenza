@@ -1,6 +1,6 @@
 namespace ServicesService.Domain.Services;
 
-// "Duração do atendimento": the time the patient sees, as opposed to the ScheduleBuffer around it.
+// "Duração do atendimento": the time the patient sees, as opposed to the BufferTime around it.
 public sealed record ServiceDuration : IObjectValueObject<ServiceDuration>
 {
     public const int MinAllowedMinutes = 1;

@@ -25,10 +25,10 @@ public class UpdateServiceCommandHandlerTests
     }
 
     private static Service ValidService() =>
-        Service.Create(Guid.NewGuid(), 1, new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly)).Value;
+        Service.Create(Guid.NewGuid(), 1, new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, BufferTime.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly)).Value;
 
     private static Service ServiceWithTags(params Guid[] tagIds) =>
-        Service.Create(Guid.NewGuid(), 1, new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly, TagIds: tagIds)).Value;
+        Service.Create(Guid.NewGuid(), 1, new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, BufferTime.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly, TagIds: tagIds)).Value;
 
     [Fact]
     public async Task Handle_WithValidCommand_UpdatesAndPersists()
@@ -316,7 +316,7 @@ public class UpdateServiceCommandHandlerTests
         new(service.Id, "Haircut", null, ServiceDuration.Create(15, 30, 60).Value, Pricing.Create(45.50m, 10m).Value, null, null, ServiceModality.InPersonOnly);
 
     private static void Prepare(Service service, PatientGuidance? guidance, int? returnDays) =>
-        service.Update(new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly, guidance, returnDays));
+        service.Update(new ServiceData("Haircut", null, ServiceDuration.Create(15, 30, 60).Value, BufferTime.None, Pricing.Create(45.50m, 10m).Value, null, ServiceModality.InPersonOnly, guidance, returnDays));
 
     private async Task<Result<ServiceResponse>> Send(Service service, UpdateServiceCommand command)
     {
@@ -369,23 +369,23 @@ public class UpdateServiceCommandHandlerTests
     {
         var service = ValidService();
 
-        var result = await Send(service, CommandFor(service) with { ScheduleBuffer = ScheduleBuffer.Create(15, 10).Value });
+        var result = await Send(service, CommandFor(service) with { BufferTime = BufferTime.Create(15, 10).Value });
 
         result.IsSuccess.Should().BeTrue();
-        result.Value.ScheduleBuffer.BeforeMinutes.Should().Be(15);
-        result.Value.ScheduleBuffer.AfterMinutes.Should().Be(10);
+        result.Value.BufferTime.BeforeMinutes.Should().Be(15);
+        result.Value.BufferTime.AfterMinutes.Should().Be(10);
     }
 
     [Fact]
     public async Task Handle_SemInformarPreparoNemIntervalo_RemoveOsAtuais()
     {
         var service = ValidService();
-        await Send(service, CommandFor(service) with { ScheduleBuffer = ScheduleBuffer.Create(15, 10).Value });
+        await Send(service, CommandFor(service) with { BufferTime = BufferTime.Create(15, 10).Value });
 
         var result = await Send(service, CommandFor(service));
 
         result.IsSuccess.Should().BeTrue();
-        result.Value.ScheduleBuffer.Should().Be(ScheduleBuffer.None);
+        result.Value.BufferTime.Should().Be(BufferTime.None);
     }
 
     [Fact]
@@ -395,7 +395,7 @@ public class UpdateServiceCommandHandlerTests
         var command = CommandFor(service) with
         {
             Duration = ServiceDuration.Create(15, 30, 1440).Value,
-            ScheduleBuffer = ScheduleBuffer.Create(0, 1).Value,
+            BufferTime = BufferTime.Create(0, 1).Value,
         };
 
         var result = await Send(service, command);

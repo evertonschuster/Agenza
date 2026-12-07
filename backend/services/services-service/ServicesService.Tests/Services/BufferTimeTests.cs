@@ -1,14 +1,14 @@
 namespace ServicesService.Tests.Services;
 
-public class ScheduleBufferTests
+public class BufferTimeTests
 {
     [Fact]
     public void Create_SemArgumentos_NaoReservaTempo()
     {
-        var result = ScheduleBuffer.Create();
+        var result = BufferTime.Create();
 
         result.IsSuccess.Should().BeTrue();
-        result.Value.Should().Be(ScheduleBuffer.None);
+        result.Value.Should().Be(BufferTime.None);
         result.Value.BeforeMinutes.Should().Be(0);
         result.Value.AfterMinutes.Should().Be(0);
     }
@@ -19,7 +19,7 @@ public class ScheduleBufferTests
     [InlineData(10, 5)]
     public void Create_NosLimites_GuardaCadaParte(int before, int after)
     {
-        var result = ScheduleBuffer.Create(before, after);
+        var result = BufferTime.Create(before, after);
 
         result.IsSuccess.Should().BeTrue();
         result.Value.BeforeMinutes.Should().Be(before);
@@ -29,7 +29,7 @@ public class ScheduleBufferTests
     [Fact]
     public void Create_ComPartesNulas_UsaZero()
     {
-        ScheduleBuffer.Create(null, null).Value.Should().Be(ScheduleBuffer.None);
+        BufferTime.Create(null, null).Value.Should().Be(BufferTime.None);
     }
 
     [Theory]
@@ -37,7 +37,7 @@ public class ScheduleBufferTests
     [InlineData(121)]
     public void Create_ComPreparoForaDoLimite_Falha(int before)
     {
-        ScheduleBuffer.Create(before, 0).Error.Should().Be(ScheduleBuffer.BeforeInvalid);
+        BufferTime.Create(before, 0).Error.Should().Be(BufferTime.BeforeInvalid);
     }
 
     [Theory]
@@ -45,6 +45,6 @@ public class ScheduleBufferTests
     [InlineData(121)]
     public void Create_ComIntervaloForaDoLimite_Falha(int after)
     {
-        ScheduleBuffer.Create(0, after).Error.Should().Be(ScheduleBuffer.AfterInvalid);
+        BufferTime.Create(0, after).Error.Should().Be(BufferTime.AfterInvalid);
     }
 }

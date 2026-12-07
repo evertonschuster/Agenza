@@ -133,7 +133,7 @@ export const serviceFormSchema = serviceFormObject
       attendsInPerson: value.modality.includes('inPerson'),
       attendsOnline: value.modality.includes('online'),
     },
-    scheduleBuffer: {
+    bufferTime: {
       beforeMinutes: value.bufferBeforeMinutes,
       afterMinutes: value.bufferAfterMinutes,
     },
@@ -151,7 +151,7 @@ export const SERVICE_FORM_FIELD_ALIASES: FieldAliases<ServiceFormFieldValues> = 
   tagIds: 'tags',
   categoryId: 'category',
   duration: 'defaultMinutes',
-  scheduleBuffer: 'bufferBeforeMinutes',
+  bufferTime: 'bufferBeforeMinutes',
   pricing: 'price',
   patientGuidance: 'guidanceBefore',
 };
@@ -180,7 +180,7 @@ export function emptyServiceFormFieldValues(): ServiceFormFieldValues {
 const toDecimalText = (value: number) => String(value).replace('.', ',');
 
 export function toServiceFormFieldValues(service: Service): ServiceFormFieldValues {
-  const { duration, scheduleBuffer, pricing, modality, patientGuidance } = service;
+  const { duration, bufferTime, pricing, modality, patientGuidance } = service;
   const maxDiscount = pricing.maxDiscountPercentage ?? 0;
 
   return {
@@ -197,8 +197,8 @@ export function toServiceFormFieldValues(service: Service): ServiceFormFieldValu
     minMinutes: String(duration.minMinutes),
     defaultMinutes: String(duration.defaultMinutes),
     maxMinutes: String(duration.maxMinutes),
-    bufferBeforeMinutes: String(scheduleBuffer.beforeMinutes ?? 0),
-    bufferAfterMinutes: String(scheduleBuffer.afterMinutes ?? 0),
+    bufferBeforeMinutes: String(bufferTime.beforeMinutes ?? 0),
+    bufferAfterMinutes: String(bufferTime.afterMinutes ?? 0),
     price: pricing.price.toFixed(2).replace('.', ','),
     maxDiscountPercentage: maxDiscount === 0 ? '' : toDecimalText(maxDiscount),
     guidanceBefore: patientGuidance.before ?? '',

@@ -84,10 +84,10 @@ errors).
 ### Decision
 
 - **Two value objects, named after what the owner says.** `ServiceDuration` is the "duração do
-  atendimento" the patient sees (minimum, default and maximum); `ScheduleBuffer` is the "tempo de
-  preparo" (`BeforeMinutes`) and the "intervalo" (`AfterMinutes`), which only block the
-  professional's schedule. Both are object value objects, persisted as complex types, so the wire
-  keeps them apart (`duration`, `scheduleBuffer`) and a patient-facing answer omits the second one.
+  atendimento" the patient sees (minimum, default and maximum); `BufferTime` is the "tempo de
+  preparo" (`BeforeMinutes`) and the "intervalo" (`AfterMinutes`), which surround it and are never shown
+  to the patient. Both are object value objects, persisted as complex types, so the wire
+  keeps them apart (`duration`, `bufferTime`) and a patient-facing answer omits the second one.
 - **One value object for pricing.** `Pricing` holds the price and the largest discount the owner
   allows ("precificação"), because what matters about them crosses both: the minimum price and
   whether a discount is allowed. It lives in `Admin.SharedKernel.ValueObjects` because any context
@@ -99,7 +99,7 @@ errors).
   about another one.
 - **`PatientGuidance` groups what the patient does before and after the procedure.** It is an
   object value object with two optional plain-text parts, `Before` and `After`, mirroring
-  `ScheduleBuffer`; its `Create` owns the trim, the blank-as-null and the 1000-character limit of
+  `BufferTime`; its `Create` owns the trim, the blank-as-null and the 1000-character limit of
   each part, so the rule exists once. An absent guidance is `PatientGuidance.None`.
 - **`ReturnSuggestionDays` stays flat on `Service`.** It is a number with its own range and,
   later, its own use (a reminder); it does not belong to the text guidance.

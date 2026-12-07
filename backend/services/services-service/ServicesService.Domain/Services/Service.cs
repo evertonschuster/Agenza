@@ -42,7 +42,7 @@ public class Service : TenantOwnedEntity
     public string Name { get; private set; }
     public string? Description { get; private set; }
     public ServiceDuration Duration { get; private set; }
-    public ScheduleBuffer ScheduleBuffer { get; private set; }
+    public BufferTime BufferTime { get; private set; }
     public Pricing Pricing { get; private set; }
     public ServiceModality Modality { get; private set; }
     public PatientGuidance PatientGuidance { get; private set; }
@@ -59,7 +59,7 @@ public class Service : TenantOwnedEntity
     {
         Name = string.Empty;
         Modality = ServiceModality.InPersonOnly;
-        ScheduleBuffer = ScheduleBuffer.None;
+        BufferTime = BufferTime.None;
         Duration = null!;
         Pricing = null!;
         PatientGuidance = PatientGuidance.None;
@@ -97,14 +97,14 @@ public class Service : TenantOwnedEntity
         return DomainResult.Success();
     }
 
-    [MemberNotNull(nameof(Name), nameof(Duration), nameof(ScheduleBuffer), nameof(Pricing), nameof(Modality), nameof(PatientGuidance))]
+    [MemberNotNull(nameof(Name), nameof(Duration), nameof(BufferTime), nameof(Pricing), nameof(Modality), nameof(PatientGuidance))]
     private void Apply(ServiceData data)
     {
         CategoryId = data.CategoryId;
         Name = data.Name;
         Description = data.Description;
         Duration = data.Duration;
-        ScheduleBuffer = data.ScheduleBuffer;
+        BufferTime = data.BufferTime;
         Pricing = data.Pricing;
         Modality = data.Modality;
         PatientGuidance = data.PatientGuidance ?? PatientGuidance.None;
@@ -113,10 +113,10 @@ public class Service : TenantOwnedEntity
     }
 
     // "Tempo bloqueado": what a booking takes from the professional's schedule, preparation and interval included.
-    public static int BlockedMinutes(int bookedMinutes, ScheduleBuffer buffer) =>
+    public static int BlockedMinutes(int bookedMinutes, BufferTime buffer) =>
         buffer.BeforeMinutes + bookedMinutes + buffer.AfterMinutes;
 
-    public static bool FitsInOneDay(ServiceDuration duration, ScheduleBuffer buffer) =>
+    public static bool FitsInOneDay(ServiceDuration duration, BufferTime buffer) =>
         BlockedMinutes(duration.MaxMinutes, buffer) <= ServiceDuration.MaxAllowedMinutes;
 
     private static DomainResult<ServiceData> Validate(ServiceData data)
@@ -143,7 +143,7 @@ public class Service : TenantOwnedEntity
             return DomainResult.Failure<ServiceData>(descriptionResult.Error);
         }
 
-        if (!FitsInOneDay(data.Duration, data.ScheduleBuffer))
+        if (!FitsInOneDay(data.Duration, data.BufferTime))
         {
             return DomainResult.Failure<ServiceData>(BlockedTimeTooLong);
         }

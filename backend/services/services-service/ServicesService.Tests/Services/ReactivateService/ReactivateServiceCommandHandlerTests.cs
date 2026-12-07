@@ -24,7 +24,7 @@ public class ReactivateServiceCommandHandlerTests
 
     private static Service NewInactiveService()
     {
-        var service = Service.Create(Guid.NewGuid(), 1, new ServiceData("Limpeza", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(120m, 10m).Value, null, ServiceModality.InPersonOnly)).Value;
+        var service = Service.Create(Guid.NewGuid(), 1, new ServiceData("Limpeza", null, ServiceDuration.Create(15, 30, 60).Value, BufferTime.None, Pricing.Create(120m, 10m).Value, null, ServiceModality.InPersonOnly)).Value;
         service.Inactivate();
         return service;
     }
@@ -46,7 +46,7 @@ public class ReactivateServiceCommandHandlerTests
     [Fact]
     public async Task Handle_ComServicoJaDisponivel_DevolveOServicoSemSalvarDeNovo()
     {
-        var service = Service.Create(Guid.NewGuid(), 1, new ServiceData("Limpeza", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(120m, 10m).Value, null, ServiceModality.InPersonOnly)).Value;
+        var service = Service.Create(Guid.NewGuid(), 1, new ServiceData("Limpeza", null, ServiceDuration.Create(15, 30, 60).Value, BufferTime.None, Pricing.Create(120m, 10m).Value, null, ServiceModality.InPersonOnly)).Value;
         _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
 
         var result = await _handler.Handle(new ReactivateServiceCommand(service.Id), CancellationToken.None);
@@ -61,7 +61,7 @@ public class ReactivateServiceCommandHandlerTests
     {
         var category = Category.Create(Guid.NewGuid(), "Hair").Value;
         var tag = Tag.Create(Guid.NewGuid(), "VIP", TagColor.Create("#0d9488").Value, null).Value;
-        var service = Service.Create(Guid.NewGuid(), 1, new ServiceData("Limpeza", null, ServiceDuration.Create(15, 30, 60).Value, ScheduleBuffer.None, Pricing.Create(120m, 10m).Value, category.Id, ServiceModality.InPersonOnly, TagIds: [tag.Id])).Value;
+        var service = Service.Create(Guid.NewGuid(), 1, new ServiceData("Limpeza", null, ServiceDuration.Create(15, 30, 60).Value, BufferTime.None, Pricing.Create(120m, 10m).Value, category.Id, ServiceModality.InPersonOnly, TagIds: [tag.Id])).Value;
         service.Inactivate();
         _serviceRepository.GetByIdAsync(service.Id, Arg.Any<CancellationToken>()).Returns(service);
         _categoryRepository.GetByIdAsync(category.Id, Arg.Any<CancellationToken>()).Returns(category);
