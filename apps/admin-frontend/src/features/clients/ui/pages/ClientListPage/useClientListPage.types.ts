@@ -1,7 +1,6 @@
 import type { SubmitEvent } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 import type { TagSummary } from '@/features/tags';
-import type { ApiProblem } from '@/shared/api/servicesFacade';
 import type { Paging } from '@/shared/pagination/paging';
 import type {
   PaginatedListSectionPaging,
@@ -22,11 +21,6 @@ export interface UseClientListPageResult {
   hasPendingFilters: boolean;
   hasAppliedFilters: boolean;
   canClearFilters: boolean;
-  canClearTag: boolean;
-  isLoadingTag: boolean;
-  tagProblem: ApiProblem | null;
-  onClearTag: () => void;
-  onRetryTag: () => void;
   onFiltersSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
   onClearFilters: () => void;
 }
