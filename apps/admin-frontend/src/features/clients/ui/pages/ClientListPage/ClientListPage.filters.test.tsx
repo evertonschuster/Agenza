@@ -156,6 +156,54 @@ describe('filtros de pessoas', () => {
     );
   });
 
+  it('limpa a etiqueta escolhida sem aplicar a mudança antes de buscar', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Ana Souza');
+    await user.click(screen.getByRole('combobox', { name: 'Etiqueta' }));
+    await user.click(await screen.findByRole('option', { name: 'VIP' }));
+    await user.click(applyButton());
+
+    expect(mockList).toHaveBeenLastCalledWith(
+      { ...INITIAL_REQUEST, tagId: VIP.id },
+      expect.any(AbortSignal),
+    );
+    expect(mockTagGet).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Limpar etiqueta' }));
+    expect(screen.getByRole('combobox', { name: 'Etiqueta' })).toHaveValue('');
+    expect(mockList).toHaveBeenCalledTimes(2);
+    expect(screen.getByText('Há filtros alterados. Clique em Buscar para aplicar.')).toBeVisible();
+
+    await user.click(applyButton());
+    expect(mockList).toHaveBeenLastCalledWith(INITIAL_REQUEST, expect.any(AbortSignal));
+  });
+
+  it('substitui uma etiqueta indisponível sem manter o erro ou restaurar o ID antigo', async () => {
+    const user = userEvent.setup();
+    const missingTagId = '0198a000-0000-7000-8000-000000000222';
+    mockTagGet.mockResolvedValue({ ok: false, error: { status: 404, code: 'Tag.NotFound' } });
+    renderPage(`/pessoas?tagId=${missingTagId}`);
+    await screen.findByText('A etiqueta selecionada não está disponível.');
+
+    await user.click(screen.getByRole('combobox', { name: 'Etiqueta' }));
+    await user.click(await screen.findByRole('option', { name: 'VIP' }));
+    await waitFor(() =>
+      expect(
+        screen.queryByText('A etiqueta selecionada não está disponível.'),
+      ).not.toBeInTheDocument(),
+    );
+    await user.click(applyButton());
+    expect(mockList).toHaveBeenLastCalledWith(
+      { ...INITIAL_REQUEST, tagId: VIP.id },
+      expect.any(AbortSignal),
+    );
+
+    await user.clear(screen.getByRole('combobox', { name: 'Etiqueta' }));
+    await user.click(applyButton());
+    expect(mockList).toHaveBeenLastCalledWith(INITIAL_REQUEST, expect.any(AbortSignal));
+    expect(mockTagGet).toHaveBeenCalledTimes(1);
+  });
+
   it('envia mês zero para todos os meses e preserva a etiqueta', async () => {
     const user = userEvent.setup();
     renderPage(`/pessoas?tagId=${VIP.id}&birthdayMonth=3`);

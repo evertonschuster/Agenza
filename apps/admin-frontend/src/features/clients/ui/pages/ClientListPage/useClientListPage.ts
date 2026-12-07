@@ -1,7 +1,7 @@
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { tagsRepository, type TagSummary } from '@/features/tags';
-import type { ApiResult } from '@/shared/api/servicesFacade';
+import { tagsRepository } from '@/features/tags';
+import type { ApiProblem } from '@/shared/api/servicesFacade';
 import { useSearchParamsState } from '@/shared/hooks/useSearchParamsState';
 import { useTopic } from '@/shared/pubsub/useTopic';
 import { usePaginatedList } from '@/widgets/paginated-list-section';
@@ -14,28 +14,58 @@ import {
 } from '../../../model/clientListQuery';
 import type { ClientListFormValues, UseClientListPageResult } from './useClientListPage.types';
 
+function toFilterQuery(values: ClientListFormValues, unresolvedTagId: string) {
+  const { tag, ...filters } = values;
+  return { ...filters, tagId: tag?.id ?? unresolvedTagId };
+}
+
 export function useClientListPage(): UseClientListPageResult {
   const [query, setQuery] = useSearchParamsState(INITIAL_CLIENT_LIST_QUERY);
   const { filters, applyFilters, refetch, list, pagination } = usePaginatedList({
     state: [query, setQuery],
     fetchPage: clientsRepository.list,
   });
-  const filterForm = useForm<ClientListFormValues>({ defaultValues: filters });
+  const filterForm = useForm<ClientListFormValues>({
+    defaultValues: {
+      search: filters.search,
+      status: filters.status,
+      birthdayMonth: filters.birthdayMonth,
+      tag: null,
+    },
+  });
   const draft = useWatch({ control: filterForm.control });
-  const tagId = draft.tagId ?? '';
-  const [tagResult, setTagResult] = useState<{ id: string; result: ApiResult<TagSummary> } | null>(
-    null,
+  const [unresolvedTagId, setUnresolvedTagId] = useState(filters.tagId);
+  const [tagProblem, setTagProblem] = useState<ApiProblem | null>(null);
+  const { setValue, subscribe } = filterForm;
+
+  useEffect(
+    () =>
+      subscribe({
+        name: 'tag',
+        exact: true,
+        formState: { values: true },
+        callback: () => {
+          setUnresolvedTagId('');
+          setTagProblem(null);
+        },
+      }),
+    [subscribe],
   );
-  const currentTagResult = tagResult?.id === tagId ? tagResult.result : null;
 
   useEffect(() => {
-    if (!tagId || tagResult?.id === tagId) return;
+    if (!unresolvedTagId || tagProblem) return;
     const controller = new AbortController();
-    void tagsRepository.get(tagId, controller.signal).then((result) => {
-      if (!controller.signal.aborted) setTagResult({ id: tagId, result });
+    void tagsRepository.get(unresolvedTagId, controller.signal).then((result) => {
+      if (controller.signal.aborted) return;
+      if (!result.ok) {
+        setTagProblem(result.error);
+        return;
+      }
+      setValue('tag', result.data);
+      setUnresolvedTagId('');
     });
     return () => controller.abort();
-  }, [tagId, tagResult]);
+  }, [unresolvedTagId, tagProblem, setValue]);
 
   useTopic(clientCreated, refetch);
   useTopic(clientUpdated, refetch);
@@ -43,17 +73,25 @@ export function useClientListPage(): UseClientListPageResult {
 
   function onFiltersSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    applyFilters(filterForm.getValues());
+    applyFilters(toFilterQuery(filterForm.getValues(), unresolvedTagId));
   }
 
   function onClearFilters() {
-    filterForm.reset(INITIAL_CLIENT_LIST_FILTERS);
+    filterForm.reset({
+      search: INITIAL_CLIENT_LIST_FILTERS.search,
+      status: INITIAL_CLIENT_LIST_FILTERS.status,
+      birthdayMonth: INITIAL_CLIENT_LIST_FILTERS.birthdayMonth,
+      tag: null,
+    });
+    setUnresolvedTagId('');
+    setTagProblem(null);
     applyFilters(INITIAL_CLIENT_LIST_FILTERS);
   }
 
-  function onTagChange(tag: TagSummary | null) {
-    if (tag) setTagResult({ id: tag.id, result: { ok: true, data: tag } });
-    filterForm.setValue('tagId', tag?.id ?? '', { shouldDirty: true });
+  function onClearTag() {
+    setValue('tag', null, { shouldDirty: true });
+    setUnresolvedTagId('');
+    setTagProblem(null);
   }
 
   return {
@@ -64,15 +102,17 @@ export function useClientListPage(): UseClientListPageResult {
     hasPendingFilters:
       draft.search !== filters.search ||
       draft.status !== filters.status ||
-      draft.tagId !== filters.tagId ||
+      (draft.tag?.id ?? unresolvedTagId) !== filters.tagId ||
       draft.birthdayMonth !== filters.birthdayMonth,
     hasAppliedFilters: hasClientListFilters(filters),
-    canClearFilters: hasClientListFilters(filters) || hasClientListFilters(filterForm.getValues()),
-    selectedTag: currentTagResult?.ok ? currentTagResult.data : null,
-    isLoadingTag: tagId !== '' && currentTagResult === null,
-    tagProblem: currentTagResult && !currentTagResult.ok ? currentTagResult.error : null,
-    onTagChange,
-    onRetryTag: () => setTagResult(null),
+    canClearFilters:
+      hasClientListFilters(filters) ||
+      hasClientListFilters(toFilterQuery(filterForm.getValues(), unresolvedTagId)),
+    canClearTag: !!draft.tag || unresolvedTagId !== '',
+    isLoadingTag: unresolvedTagId !== '' && tagProblem === null,
+    tagProblem,
+    onClearTag,
+    onRetryTag: () => setTagProblem(null),
     onFiltersSubmit,
     onClearFilters,
   };

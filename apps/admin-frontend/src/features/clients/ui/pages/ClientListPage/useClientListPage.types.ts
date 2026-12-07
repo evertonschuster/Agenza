@@ -10,7 +10,9 @@ import type {
 import type { ClientListItem } from '../../../model/clientList';
 import type { ClientListQuery } from '../../../model/clientListQuery';
 
-export type ClientListFormValues = Omit<Required<ClientListQuery>, keyof Paging>;
+export type ClientListFormValues = Omit<Required<ClientListQuery>, keyof Paging | 'tagId'> & {
+  tag: TagSummary | null;
+};
 
 export interface UseClientListPageResult {
   list: PaginatedListState<ClientListItem>;
@@ -20,10 +22,10 @@ export interface UseClientListPageResult {
   hasPendingFilters: boolean;
   hasAppliedFilters: boolean;
   canClearFilters: boolean;
-  selectedTag: TagSummary | null;
+  canClearTag: boolean;
   isLoadingTag: boolean;
   tagProblem: ApiProblem | null;
-  onTagChange: (tag: TagSummary | null) => void;
+  onClearTag: () => void;
   onRetryTag: () => void;
   onFiltersSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
   onClearFilters: () => void;
