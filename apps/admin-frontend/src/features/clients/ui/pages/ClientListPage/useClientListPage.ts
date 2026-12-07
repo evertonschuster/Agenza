@@ -56,7 +56,6 @@ export function useClientListPage(): UseClientListPageResult {
     pagination,
     searchTerm: filters.search,
     filterForm,
-    hasAppliedFilters: hasClientListFilters(filters),
     canClearFilters: hasClientListFilters(filters),
     onFiltersSubmit,
     onClearFilters,

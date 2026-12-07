@@ -26,8 +26,7 @@ const FILTERED_EMPTY_COPY: ListSectionEmptyCopy = {
 const ITEM_LABEL: CountNoun = { singular: 'pessoa', plural: 'pessoas' };
 
 export function ClientListPage() {
-  const { list, pagination, searchTerm, filterForm, hasAppliedFilters, ...filterBar } =
-    useClientListPage();
+  const { list, pagination, searchTerm, filterForm, ...filterBar } = useClientListPage();
 
   return (
     <div className="space-y-4">
@@ -48,7 +47,7 @@ export function ClientListPage() {
         getKey={(client) => client.id}
         aria-label="Pessoas"
         columns={clientColumns()}
-        emptyCopy={hasAppliedFilters ? FILTERED_EMPTY_COPY : EMPTY_COPY}
+        emptyCopy={filterBar.canClearFilters ? FILTERED_EMPTY_COPY : EMPTY_COPY}
         search={{
           term: searchTerm,
           onClear: filterBar.onClearFilters,

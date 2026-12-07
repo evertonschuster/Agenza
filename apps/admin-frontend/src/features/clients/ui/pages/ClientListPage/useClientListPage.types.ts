@@ -18,7 +18,6 @@ export interface UseClientListPageResult {
   pagination: PaginatedListSectionPaging;
   searchTerm: string;
   filterForm: UseFormReturn<ClientListFormValues>;
-  hasAppliedFilters: boolean;
   canClearFilters: boolean;
   onFiltersSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
   onClearFilters: () => void;
