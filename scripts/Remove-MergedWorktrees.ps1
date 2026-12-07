@@ -277,14 +277,17 @@ try {
             $latest = @(Get-Worktrees | Where-Object { $_.Target -ceq $item.Target })
             if ($latest.Count -ne 1 -or $latest[0].Head -ne $item.Head -or $latest[0].Branch -cne $item.Branch) { throw 'O checkout mudou durante a verificação. Rode novamente.' }
             $removedLinks = @()
-            foreach ($link in $actual[0].Links) {
-                $info = Get-Item -LiteralPath $link -Force
-                $removedLinks += [pscustomobject]@{ Path = $link; Type = $info.LinkType; Target = @($info.Target)[0] }
-                if ([IO.File]::GetAttributes($link) -band [IO.FileAttributes]::Directory) { [IO.Directory]::Delete($link) } else { [IO.File]::Delete($link) }
-            }
             $arguments = @('worktree', 'remove')
             if ($actual[0].Dirty) { $arguments += '--force' }
-            try { Get-Git ($arguments + @('--', $item.Target)) | Out-Null }
+            try {
+                foreach ($link in $actual[0].Links) {
+                    $info = Get-Item -LiteralPath $link -Force
+                    $record = [pscustomobject]@{ Path = $link; Type = $info.LinkType; Target = @($info.Target)[0] }
+                    if ([IO.File]::GetAttributes($link) -band [IO.FileAttributes]::Directory) { [IO.Directory]::Delete($link) } else { [IO.File]::Delete($link) }
+                    $removedLinks += $record
+                }
+                Get-Git ($arguments + @('--', $item.Target)) | Out-Null
+            }
             catch {
                 if (@(Get-Worktrees | Where-Object { $_.Target -ceq $item.Target }).Count) {
                     foreach ($link in $removedLinks) {
