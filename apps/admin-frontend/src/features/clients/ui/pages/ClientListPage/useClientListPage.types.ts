@@ -9,7 +9,10 @@ import type {
 import type { ClientListItem } from '../../../model/clientList';
 import type { ClientListQuery } from '../../../model/clientListQuery';
 
-export type ClientListFormValues = Omit<Required<ClientListQuery>, keyof Paging | 'tagId'> & {
+export type ClientListFormValues = Omit<
+  Required<ClientListQuery>,
+  keyof Paging | 'tagId' | 'ids'
+> & {
   tag: TagSummary | null;
 };
 

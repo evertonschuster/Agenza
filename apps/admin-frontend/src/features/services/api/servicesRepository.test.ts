@@ -49,6 +49,18 @@ describe('servicesRepository.list', () => {
     });
   });
 
+  it('repassa os IDs a carregar junto com o resto da consulta', async () => {
+    mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
+    const query = { search: '', page: 1, pageSize: 2, ids: ['a', 'b'] };
+
+    await servicesRepository.list(query);
+
+    expect(mockGet).toHaveBeenCalledExactlyOnceWith('/api/v{version}/services', {
+      query,
+      signal: undefined,
+    });
+  });
+
   it('repassa o sinal de cancelamento à chamada', async () => {
     mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
     const { signal } = new AbortController();

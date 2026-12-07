@@ -13,16 +13,17 @@ export interface ClientListQuery extends Paging {
   status?: StatusFilter;
   tagId?: string | null;
   birthdayMonth?: number | null;
+  ids?: string[];
 }
 
-export const INITIAL_CLIENT_LIST_FILTERS: Omit<Required<ClientListQuery>, keyof Paging> = {
+export const INITIAL_CLIENT_LIST_FILTERS: Omit<Required<ClientListQuery>, keyof Paging | 'ids'> = {
   search: '',
   status: 'active',
   tagId: null,
   birthdayMonth: null,
 };
 
-export const INITIAL_CLIENT_LIST_QUERY: Required<ClientListQuery> = {
+export const INITIAL_CLIENT_LIST_QUERY: Omit<Required<ClientListQuery>, 'ids'> = {
   ...INITIAL_CLIENT_LIST_FILTERS,
   page: FIRST_PAGE,
   pageSize: DEFAULT_PAGE_SIZE,
@@ -34,7 +35,7 @@ export const CLIENT_BIRTHDAY_MONTH_OPTIONS = [
 ];
 
 export function hasClientListFilters(
-  filters: Omit<Required<ClientListQuery>, keyof Paging>,
+  filters: Omit<Required<ClientListQuery>, keyof Paging | 'ids'>,
 ): boolean {
   return (
     filters.search !== INITIAL_CLIENT_LIST_FILTERS.search ||

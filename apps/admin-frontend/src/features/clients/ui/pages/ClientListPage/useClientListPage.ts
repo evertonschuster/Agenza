@@ -13,7 +13,7 @@ import {
 } from '../../../model/clientListQuery';
 import type { ClientListFormValues, UseClientListPageResult } from './useClientListPage.types';
 
-type ClientListState = Required<ClientListQuery>;
+type ClientListState = Omit<Required<ClientListQuery>, 'ids'>;
 
 const URL_DEFAULTS = { ...INITIAL_CLIENT_LIST_QUERY, tagId: '', birthdayMonth: 0 };
 

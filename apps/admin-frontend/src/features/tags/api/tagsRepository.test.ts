@@ -20,13 +20,13 @@ describe('tagsRepository.list', () => {
     mockGet.mockReset();
   });
 
-  it('always asks for a page and a size, so the screen never depends on the backend defaults', async () => {
+  it('forwards the query as it came, so the screen never depends on the backend defaults', async () => {
     mockGet.mockResolvedValue(EMPTY_PAGE);
 
     await tagsRepository.list(FIRST_PAGE_OF_EVERY_TAG);
 
     expect(mockGet).toHaveBeenCalledExactlyOnceWith('/api/v{version}/tags', {
-      query: { page: 1, pageSize: 20 },
+      query: FIRST_PAGE_OF_EVERY_TAG,
       signal: undefined,
     });
   });
@@ -37,18 +37,21 @@ describe('tagsRepository.list', () => {
     await tagsRepository.list({ search: 'vip', page: 3, pageSize: 50 });
 
     expect(mockGet).toHaveBeenCalledExactlyOnceWith('/api/v{version}/tags', {
-      query: { page: 3, pageSize: 50, search: 'vip' },
+      query: { search: 'vip', page: 3, pageSize: 50 },
       signal: undefined,
     });
   });
 
-  it('leaves Search out, instead of sending it empty, without a search term', async () => {
+  it('forwards the ids to load along with the rest of the query', async () => {
     mockGet.mockResolvedValue(EMPTY_PAGE);
+    const query = { search: '', page: 1, pageSize: 2, ids: ['a', 'b'] };
 
-    await tagsRepository.list(FIRST_PAGE_OF_EVERY_TAG);
+    await tagsRepository.list(query);
 
-    const [, options] = mockGet.mock.calls.at(-1) as [string, { query: object }];
-    expect(options.query).not.toHaveProperty('search');
+    expect(mockGet).toHaveBeenCalledExactlyOnceWith('/api/v{version}/tags', {
+      query,
+      signal: undefined,
+    });
   });
 
   it('hands the abort signal over to the request', async () => {
