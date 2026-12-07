@@ -17,9 +17,7 @@ export interface ClientListFilters {
   birthdayMonth: number;
 }
 
-export type ClientListQuery = Paging &
-  Pick<ClientListFilters, 'search' | 'status'> &
-  Partial<Pick<ClientListFilters, 'tagId' | 'birthdayMonth'>>;
+export type ClientListQuery = ClientListFilters & Paging;
 
 export const INITIAL_CLIENT_LIST_FILTERS: ClientListFilters = {
   search: '',
@@ -28,11 +26,11 @@ export const INITIAL_CLIENT_LIST_FILTERS: ClientListFilters = {
   birthdayMonth: 0,
 };
 
-export const INITIAL_CLIENT_LIST_QUERY = {
+export const INITIAL_CLIENT_LIST_QUERY: ClientListQuery = {
   ...INITIAL_CLIENT_LIST_FILTERS,
   page: FIRST_PAGE,
   pageSize: DEFAULT_PAGE_SIZE,
-} satisfies ClientListQuery;
+};
 
 const MONTH_NAMES = [
   'Janeiro',

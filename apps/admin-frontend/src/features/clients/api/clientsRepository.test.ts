@@ -29,6 +29,8 @@ describe('clientsRepository.list', () => {
   const FIRST_PAGE_OF_ACTIVE: ClientListQuery = {
     search: '',
     status: 'active',
+    tagId: '',
+    birthdayMonth: 0,
     page: 1,
     pageSize: 20,
   };
@@ -39,7 +41,7 @@ describe('clientsRepository.list', () => {
     await clientsRepository.list(FIRST_PAGE_OF_ACTIVE);
 
     expect(mockGet).toHaveBeenCalledWith('/api/v{version}/clients', {
-      query: { search: '', page: 1, pageSize: 20, status: 'active' },
+      query: FIRST_PAGE_OF_ACTIVE,
       signal: undefined,
     });
   });
@@ -50,12 +52,21 @@ describe('clientsRepository.list', () => {
     await clientsRepository.list({
       search: 'maria',
       status: 'inactive',
+      tagId: '',
+      birthdayMonth: 0,
       page: 3,
       pageSize: 50,
     });
 
     expect(mockGet).toHaveBeenCalledWith('/api/v{version}/clients', {
-      query: { page: 3, pageSize: 50, status: 'inactive', search: 'maria' },
+      query: {
+        page: 3,
+        pageSize: 50,
+        status: 'inactive',
+        search: 'maria',
+        tagId: '',
+        birthdayMonth: 0,
+      },
       signal: undefined,
     });
   });
@@ -99,6 +110,8 @@ describe('clientsRepository.list', () => {
     await clientsRepository.list({
       search: '',
       status: 'all',
+      tagId: '',
+      birthdayMonth: 0,
       page: 2,
       pageSize: 10,
     });
@@ -112,7 +125,7 @@ describe('clientsRepository.list', () => {
     const controller = new AbortController();
 
     await clientsRepository.list(
-      { search: 'maria', status: 'active', page: 1, pageSize: 20 },
+      { search: 'maria', status: 'active', tagId: '', birthdayMonth: 0, page: 1, pageSize: 20 },
       controller.signal,
     );
 
@@ -140,6 +153,8 @@ describe('clientsRepository.list', () => {
     const result = await clientsRepository.list({
       search: 'x',
       status: 'active',
+      tagId: '',
+      birthdayMonth: 0,
       page: 1,
       pageSize: 20,
     });

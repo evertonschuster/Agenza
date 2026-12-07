@@ -21,7 +21,14 @@ vi.mock('@/features/tags', () => ({
   TAG_SEARCH_MAX_LENGTH: 254,
 }));
 
-const INITIAL_REQUEST = { search: '', status: 'active', page: 1, pageSize: 20 };
+const INITIAL_REQUEST = {
+  search: '',
+  status: 'active',
+  tagId: '',
+  birthdayMonth: 0,
+  page: 1,
+  pageSize: 20,
+};
 
 const VIP: Tag = {
   id: '0198a000-0000-7000-8000-000000000111',
@@ -146,6 +153,25 @@ describe('filtros de pessoas', () => {
     expect(mockTagList).not.toHaveBeenCalled();
     expect(screen.getByRole('combobox', { name: 'Aniversariantes' })).toHaveTextContent(
       'Fevereiro',
+    );
+  });
+
+  it('envia mês zero para todos os meses e preserva a etiqueta', async () => {
+    const user = userEvent.setup();
+    renderPage(`/pessoas?tagId=${VIP.id}&birthdayMonth=3`);
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: 'Etiqueta' })).toHaveValue('VIP'),
+    );
+
+    await chooseMonth(user, 'Todos os meses');
+    await user.click(applyButton());
+
+    expect(mockList).toHaveBeenLastCalledWith(
+      { ...INITIAL_REQUEST, tagId: VIP.id },
+      expect.any(AbortSignal),
+    );
+    await waitFor(() =>
+      expect(screen.getByLabelText('Endereço da lista')).not.toHaveTextContent('birthdayMonth'),
     );
   });
 

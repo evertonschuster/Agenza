@@ -19,15 +19,7 @@ export function useClientListPage(): UseClientListPageResult {
   const [query, setQuery] = useSearchParamsState(INITIAL_CLIENT_LIST_QUERY);
   const { filters, applyFilters, refetch, list, pagination } = usePaginatedList({
     state: [query, setQuery],
-    fetchPage: ({ tagId, birthdayMonth, ...query }, signal) =>
-      clientsRepository.list(
-        {
-          ...query,
-          ...(tagId ? { tagId } : {}),
-          ...(birthdayMonth ? { birthdayMonth } : {}),
-        },
-        signal,
-      ),
+    fetchPage: clientsRepository.list,
   });
   const filterForm = useForm<ClientListFilters>({ defaultValues: filters });
   const draft = useWatch({ control: filterForm.control });
