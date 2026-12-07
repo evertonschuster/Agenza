@@ -126,4 +126,16 @@ public class ListServicesQueryTests
 
         act.Should().Throw<ArgumentOutOfRangeException>();
     }
+
+    [Fact]
+    public void ToFilter_ComIds_LevaOsIdentificadoresSemAlterarASituacaoPadrao()
+    {
+        var first = Guid.NewGuid();
+        var second = Guid.NewGuid();
+
+        var filter = new ListServicesQuery(Ids: [first, second]).ToFilter();
+
+        filter.Ids.Should().Equal(first, second);
+        filter.Status.Should().Be(Status.Active);
+    }
 }

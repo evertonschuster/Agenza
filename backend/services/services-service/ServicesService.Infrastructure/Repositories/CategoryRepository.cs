@@ -24,6 +24,11 @@ public class CategoryRepository : RepositoryBase<Category>, ICategoryRepository
             query = query.Where(category => EF.Property<string>(category, "NameNormalized").Contains(text));
         }
 
+        if (filter.Ids is { Count: > 0 } ids)
+        {
+            query = query.Where(category => ids.Contains(category.Id));
+        }
+
         return query
             .OrderBy(category => category.Name)
             .ThenBy(category => category.Id);

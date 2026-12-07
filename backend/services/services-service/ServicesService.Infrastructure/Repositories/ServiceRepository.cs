@@ -46,6 +46,11 @@ public class ServiceRepository : RepositoryBase<Service>, IServiceRepository
             query = query.Where(service => service.TagIds.Contains(tagId));
         }
 
+        if (filter.Ids is { Count: > 0 } ids)
+        {
+            query = query.Where(service => ids.Contains(service.Id));
+        }
+
         return query
             .OrderBy(service => service.Name)
             .ThenBy(service => service.Id);

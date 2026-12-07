@@ -62,12 +62,24 @@ public static class OpenApiOptionsExtensions
 
         options.AddSchemaTransformer((schema, context, _) =>
         {
-            var type = Nullable.GetUnderlyingType(context.JsonTypeInfo.Type) ?? context.JsonTypeInfo.Type;
-            if (context.ParameterDescription?.Source == BindingSource.Query && type.IsEnum)
+            if (context.ParameterDescription?.Source != BindingSource.Query)
+            {
+                return Task.CompletedTask;
+            }
+
+            var underlying = Nullable.GetUnderlyingType(context.JsonTypeInfo.Type);
+            var type = underlying ?? context.JsonTypeInfo.Type;
+            if (type.IsEnum)
             {
                 schema.Enum = Enum.GetNames(type)
                     .Select(name => (JsonNode)JsonValue.Create(JsonNamingPolicy.CamelCase.ConvertName(name))!)
                     .ToList();
+            }
+
+            if (underlying is not null)
+            {
+                schema.Type = (schema.Type ?? (type.IsEnum ? JsonSchemaType.String : 0)) | JsonSchemaType.Null;
+                schema.Enum?.Add(null!);
             }
 
             return Task.CompletedTask;

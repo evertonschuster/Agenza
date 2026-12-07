@@ -30,4 +30,16 @@ public class ListTagsQueryTests
 
         filter.Should().Be(expectedFilter);
     }
+
+    [Fact]
+    public void ToFilter_WithIds_CarriesThem()
+    {
+        var first = Guid.NewGuid();
+        var second = Guid.NewGuid();
+        var query = new ListTagsQuery(Ids: [first, second]);
+
+        var filter = query.ToFilter();
+
+        filter.Ids.Should().Equal(first, second);
+    }
 }

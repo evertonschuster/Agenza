@@ -26,7 +26,7 @@ public class OpenApiCamelCaseTests
         All,
     }
 
-    public sealed record ShelfQuery(string? Term = null, ShelfFilter? Status = null, Guid? CategoryId = null) : PagedQuery;
+    public sealed record ShelfQuery(string? Term = null, ShelfFilter? Status = null, Guid? CategoryId = null, int? Month = null) : PagedQuery;
 
     private static async Task<JsonNode> PublishedDocument()
     {
@@ -60,8 +60,37 @@ public class OpenApiCamelCaseTests
             .Select(parameter => parameter!["name"]!.GetValue<string>())
             .ToList();
 
-        names.Should().BeEquivalentTo("term", "status", "categoryId", "page", "pageSize");
+        names.Should().BeEquivalentTo("term", "status", "categoryId", "month", "page", "pageSize");
     }
+
+    [Theory]
+    [InlineData("status")]
+    [InlineData("categoryId")]
+    [InlineData("month")]
+    public async Task ANullableValueTypeQueryParameter_IsPublishedAsNullable(string name)
+    {
+        var document = await PublishedDocument();
+
+        var parameter = QueryParameter(document, name);
+
+        parameter["schema"]!.ToJsonString().Should().Contain("\"null\"");
+    }
+
+    [Theory]
+    [InlineData("page")]
+    [InlineData("pageSize")]
+    public async Task ANonNullableQueryParameter_IsNotPublishedAsNullable(string name)
+    {
+        var document = await PublishedDocument();
+
+        var parameter = QueryParameter(document, name);
+
+        parameter["schema"]!.ToJsonString().Should().NotContain("\"null\"");
+    }
+
+    private static JsonNode QueryParameter(JsonNode document, string name) =>
+        document["paths"]!["/shelf"]!["get"]!["parameters"]!.AsArray()
+            .Single(parameter => parameter!["name"]!.GetValue<string>() == name)!;
 
     [Fact]
     public async Task AQueryEnum_IsPublishedWithCamelCaseNames()
