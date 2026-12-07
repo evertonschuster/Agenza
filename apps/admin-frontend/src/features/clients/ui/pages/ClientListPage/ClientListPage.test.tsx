@@ -137,7 +137,7 @@ describe('ClientListPage', () => {
     const { container } = renderClientListPage();
 
     expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
-    expect(screen.queryByText('Nenhuma pessoa ativa encontrada')).not.toBeInTheDocument();
+    expect(screen.queryByText('Nenhuma pessoa ainda')).not.toBeInTheDocument();
 
     initial.resolve(listOf(CLIENTS));
 
@@ -309,7 +309,7 @@ describe('ClientListPage', () => {
     expect(alert).toHaveTextContent('Não foi possível carregar as pessoas.');
     expect(alert).toHaveTextContent('O servidor está instável. Tente novamente em instantes.');
     expect(alert).toHaveTextContent('Código: Server.Unavailable');
-    expect(screen.queryByText('Nenhuma pessoa ativa encontrada')).not.toBeInTheDocument();
+    expect(screen.queryByText('Nenhuma pessoa ainda')).not.toBeInTheDocument();
   });
 
   it('retries the same search from the failure, showing the skeleton while it reloads', async () => {
@@ -361,10 +361,8 @@ describe('ClientListPage', () => {
   it('says there is nobody yet, without a search action, when the list is empty and nothing was searched', async () => {
     renderPage([]);
 
-    expect(await screen.findByText('Nenhuma pessoa ativa encontrada')).toBeInTheDocument();
-    expect(
-      screen.getByText('Confira a situação selecionada ou use Nova pessoa para cadastrar.'),
-    ).toBeVisible();
+    expect(await screen.findByText('Nenhuma pessoa ainda')).toBeInTheDocument();
+    expect(screen.getByText('Use o botão Nova pessoa para cadastrar a primeira.')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Limpar busca' })).not.toBeInTheDocument();
   });
 
@@ -376,7 +374,7 @@ describe('ClientListPage', () => {
     await user.type(screen.getByLabelText(SEARCH_LABEL), 'zzz{Enter}');
 
     expect(await screen.findByText('Nenhuma pessoa encontrada para «zzz»')).toBeInTheDocument();
-    expect(screen.queryByText('Nenhuma pessoa ativa encontrada')).not.toBeInTheDocument();
+    expect(screen.queryByText('Nenhuma pessoa ainda')).not.toBeInTheDocument();
     expect(
       within(screen.getByRole('search')).getByRole('button', { name: 'Limpar filtros' }),
     ).toBeInTheDocument();
@@ -1149,7 +1147,7 @@ describe('ClientListPage', () => {
 
         await waitFor(() => expect(mockList).toHaveBeenCalledTimes(3));
         expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
-        expect(screen.queryByText('Nenhuma pessoa ativa encontrada')).not.toBeInTheDocument();
+        expect(screen.queryByText('Nenhuma pessoa ainda')).not.toBeInTheDocument();
         expect(screen.getByRole('status')).toHaveTextContent('Exibindo 21–25 de 25 pessoas');
         expect(screen.getByRole('combobox', { name: PAGE_SIZE_LABEL })).toBeEnabled();
 
@@ -1168,7 +1166,7 @@ describe('ClientListPage', () => {
 
         await user.click(screen.getByRole('button', { name: 'Ir para a página 3' }));
 
-        expect(await screen.findByText('Nenhuma pessoa ativa encontrada')).toBeInTheDocument();
+        expect(await screen.findByText('Nenhuma pessoa ainda')).toBeInTheDocument();
         expect(mockList).toHaveBeenLastCalledWith(FIRST_PAGE_OF_ACTIVE, expect.any(AbortSignal));
       });
     });

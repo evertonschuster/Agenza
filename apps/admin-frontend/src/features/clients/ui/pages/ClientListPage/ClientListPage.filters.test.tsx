@@ -222,7 +222,7 @@ describe('filtros de pessoas', () => {
     );
   });
 
-  it('explica ausência de resultados por mês sem afirmar que não há cadastros', async () => {
+  it('mantém a mensagem original da lista vazia e permite limpar o mês pela barra', async () => {
     const user = userEvent.setup();
     mockList.mockResolvedValue({
       ok: true,
@@ -230,8 +230,7 @@ describe('filtros de pessoas', () => {
     });
     renderPage('/pessoas?birthdayMonth=3');
 
-    await screen.findByText('Nenhuma pessoa encontrada com esses filtros');
-    expect(screen.queryByText('Nenhuma pessoa ainda')).not.toBeInTheDocument();
+    await screen.findByText('Nenhuma pessoa ainda');
     await user.click(
       within(screen.getByRole('search')).getByRole('button', { name: 'Limpar filtros' }),
     );
