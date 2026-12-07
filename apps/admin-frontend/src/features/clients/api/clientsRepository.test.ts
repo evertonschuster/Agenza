@@ -83,6 +83,18 @@ describe('clientsRepository.list', () => {
     });
   });
 
+  it('repassa os IDs a carregar junto com o resto da consulta', async () => {
+    mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
+    const query: ClientListQuery = { page: 1, pageSize: 2, ids: ['a', 'b'] };
+
+    await clientsRepository.list(query);
+
+    expect(mockGet).toHaveBeenCalledExactlyOnceWith('/api/v{version}/clients', {
+      query,
+      signal: undefined,
+    });
+  });
+
   it('encaminha a busca vazia sem reconstruir a query', async () => {
     mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
 
