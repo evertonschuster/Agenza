@@ -7,7 +7,7 @@ import { footerSkeleton } from '@/test/footerSkeleton';
 import { pending } from '@/test/pending';
 import { ClientListPage } from './ClientListPage';
 import { clientCreated, clientDeleted, clientUpdated } from '../../../model/clientEvents';
-import type { ClientListQuery } from '../../../model/clientListFilters';
+import type { ClientListQuery } from '../../../model/clientListQuery';
 import type { ClientList, ClientListItem } from '../../../model/clientList';
 
 const { mockList } = vi.hoisted(() => ({ mockList: vi.fn() }));
@@ -16,7 +16,7 @@ vi.mock('../../../api/clientsRepository', () => ({
   clientsRepository: { list: mockList },
 }));
 
-const SEARCH_LABEL = 'Buscar pessoas por nome, e-mail ou CPF';
+const SEARCH_LABEL = 'Buscar pessoas';
 const PAGE_SIZE_LABEL = 'Itens por página';
 const STATUS_LABEL = 'Situação';
 
@@ -43,6 +43,8 @@ const CLIENTS = [ANA, BRUNO];
 const FIRST_PAGE_OF_ACTIVE: ClientListQuery = {
   search: '',
   status: 'active',
+  tagId: null,
+  birthdayMonth: null,
   page: 1,
   pageSize: 20,
 };
@@ -69,7 +71,7 @@ function people(count: number): ClientListItem[] {
 }
 
 function serve(everyone: ClientListItem[]) {
-  mockList.mockImplementation(({ search, page, pageSize }: ClientListQuery) => {
+  mockList.mockImplementation(({ search = '', page, pageSize }: ClientListQuery) => {
     const needle = search.toLowerCase();
     const matching = needle
       ? everyone.filter((client) => client.fullName.toLowerCase().includes(needle))
@@ -327,7 +329,7 @@ describe('ClientListPage', () => {
 
     expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
     expect(mockList).toHaveBeenLastCalledWith(
-      { search: 'ana', status: 'active', page: 1, pageSize: 20 },
+      { search: 'ana', status: 'active', tagId: null, birthdayMonth: null, page: 1, pageSize: 20 },
       expect.any(AbortSignal),
     );
 
@@ -351,7 +353,7 @@ describe('ClientListPage', () => {
 
     expect(await screen.findByText('Pessoa 021')).toBeInTheDocument();
     expect(mockList).toHaveBeenLastCalledWith(
-      { search: '', status: 'active', page: 3, pageSize: 10 },
+      { search: '', status: 'active', tagId: null, birthdayMonth: null, page: 3, pageSize: 10 },
       expect.any(AbortSignal),
     );
   });
@@ -409,7 +411,14 @@ describe('ClientListPage', () => {
     await waitFor(() => expect(screen.queryByText('Ana Souza')).not.toBeInTheDocument());
     expect(screen.getByText('Bruno Lima')).toBeInTheDocument();
     expect(mockList).toHaveBeenLastCalledWith(
-      { search: 'bruno', status: 'active', page: 1, pageSize: 20 },
+      {
+        search: 'bruno',
+        status: 'active',
+        tagId: null,
+        birthdayMonth: null,
+        page: 1,
+        pageSize: 20,
+      },
       expect.any(AbortSignal),
     );
     expect(location()).toBe('location: /pessoas?search=bruno');
@@ -435,13 +444,18 @@ describe('ClientListPage', () => {
       expect(await screen.findByText('Pessoa 011')).toBeInTheDocument();
       expect(mockList).toHaveBeenCalledTimes(1);
       expect(mockList).toHaveBeenCalledWith(
-        { search: 'pessoa', status: 'all', page: 2, pageSize: 10 },
+        {
+          search: 'pessoa',
+          status: 'all',
+          tagId: null,
+          birthdayMonth: null,
+          page: 2,
+          pageSize: 10,
+        },
         expect.any(AbortSignal),
       );
       expect(screen.getByLabelText(SEARCH_LABEL)).toHaveValue('pessoa');
-      expect(screen.getByRole('combobox', { name: STATUS_LABEL })).toHaveTextContent(
-        'Situação:Todas',
-      );
+      expect(screen.getByRole('combobox', { name: STATUS_LABEL })).toHaveTextContent('Todas');
       expect(screen.getByRole('status')).toHaveTextContent('Exibindo 11–20 de 87 pessoas');
     });
 
@@ -599,9 +613,7 @@ describe('ClientListPage', () => {
       renderPage(CLIENTS);
       await screen.findByText('Ana Souza');
 
-      expect(screen.getByRole('combobox', { name: STATUS_LABEL })).toHaveTextContent(
-        'Situação:Ativas',
-      );
+      expect(screen.getByRole('combobox', { name: STATUS_LABEL })).toHaveTextContent('Ativas');
     });
 
     it('offers the active, the inactive and every person, in that order', async () => {
@@ -623,9 +635,7 @@ describe('ClientListPage', () => {
       await chooseSituation(user, 'Inativas');
 
       expect(mockList).toHaveBeenCalledTimes(1);
-      expect(screen.getByRole('combobox', { name: STATUS_LABEL })).toHaveTextContent(
-        'Situação:Inativas',
-      );
+      expect(screen.getByRole('combobox', { name: STATUS_LABEL })).toHaveTextContent('Inativas');
     });
 
     it('applies the term and the situation together from Buscar, on the first page', async () => {
@@ -640,7 +650,14 @@ describe('ClientListPage', () => {
       await user.click(screen.getByRole('button', { name: 'Buscar' }));
 
       expect(mockList).toHaveBeenLastCalledWith(
-        { search: 'pessoa', status: 'all', page: 1, pageSize: 20 },
+        {
+          search: 'pessoa',
+          status: 'all',
+          tagId: null,
+          birthdayMonth: null,
+          page: 1,
+          pageSize: 20,
+        },
         expect.any(AbortSignal),
       );
     });
@@ -654,12 +671,19 @@ describe('ClientListPage', () => {
       await user.type(screen.getByLabelText(SEARCH_LABEL), 'bruno{Enter}');
 
       expect(mockList).toHaveBeenLastCalledWith(
-        { search: 'bruno', status: 'inactive', page: 1, pageSize: 20 },
+        {
+          search: 'bruno',
+          status: 'inactive',
+          tagId: null,
+          birthdayMonth: null,
+          page: 1,
+          pageSize: 20,
+        },
         expect.any(AbortSignal),
       );
     });
 
-    it('highlights Buscar while a situation is picked but not applied yet', async () => {
+    it('mantém o estilo de Buscar antes e depois de aplicar a situação', async () => {
       const user = userEvent.setup();
       renderPage(CLIENTS);
       await screen.findByText('Ana Souza');
@@ -667,7 +691,7 @@ describe('ClientListPage', () => {
       expect(search).toHaveAttribute('data-variant', 'outline');
 
       await chooseSituation(user, 'Inativas');
-      expect(search).toHaveAttribute('data-variant', 'default');
+      expect(search).toHaveAttribute('data-variant', 'outline');
 
       await user.click(search);
       await waitFor(() => expect(search).toHaveAttribute('data-variant', 'outline'));
@@ -677,7 +701,7 @@ describe('ClientListPage', () => {
       expect(search).toHaveAttribute('data-variant', 'outline');
     });
 
-    it('offers "Limpar filtros" only once the applied filters differ from the opening ones', async () => {
+    it('oferece limpar filtros somente depois de aplicar uma alteração', async () => {
       const user = userEvent.setup();
       renderPage(CLIENTS);
       await screen.findByText('Ana Souza');
@@ -713,13 +737,11 @@ describe('ClientListPage', () => {
       await user.click(await screen.findByRole('button', { name: 'Limpar filtros' }));
 
       expect(mockList).toHaveBeenLastCalledWith(
-        { search: '', status: 'active', page: 1, pageSize: 50 },
+        { search: '', status: 'active', tagId: null, birthdayMonth: null, page: 1, pageSize: 50 },
         expect.any(AbortSignal),
       );
       expect(screen.getByLabelText(SEARCH_LABEL)).toHaveValue('');
-      expect(screen.getByRole('combobox', { name: STATUS_LABEL })).toHaveTextContent(
-        'Situação:Ativas',
-      );
+      expect(screen.getByRole('combobox', { name: STATUS_LABEL })).toHaveTextContent('Ativas');
       expect(screen.queryByRole('button', { name: 'Limpar filtros' })).not.toBeInTheDocument();
     });
 
@@ -733,13 +755,11 @@ describe('ClientListPage', () => {
       await user.click(await screen.findByRole('button', { name: 'Limpar busca' }));
 
       expect(mockList).toHaveBeenLastCalledWith(
-        { search: '', status: 'active', page: 1, pageSize: 20 },
+        { search: '', status: 'active', tagId: null, birthdayMonth: null, page: 1, pageSize: 20 },
         expect.any(AbortSignal),
       );
       expect(screen.getByLabelText(SEARCH_LABEL)).toHaveValue('');
-      expect(screen.getByRole('combobox', { name: STATUS_LABEL })).toHaveTextContent(
-        'Situação:Ativas',
-      );
+      expect(screen.getByRole('combobox', { name: STATUS_LABEL })).toHaveTextContent('Ativas');
     });
 
     it('keeps the applied situation when moving between pages', async () => {
@@ -753,7 +773,7 @@ describe('ClientListPage', () => {
       await user.click(screen.getByRole('button', { name: 'Ir para a página 2' }));
 
       expect(mockList).toHaveBeenLastCalledWith(
-        { search: '', status: 'all', page: 2, pageSize: 20 },
+        { search: '', status: 'all', tagId: null, birthdayMonth: null, page: 2, pageSize: 20 },
         expect.any(AbortSignal),
       );
     });
@@ -843,7 +863,14 @@ describe('ClientListPage', () => {
       expect(await screen.findByText('Pessoa 011')).toBeInTheDocument();
       expect(screen.queryByText('Pessoa 001')).not.toBeInTheDocument();
       expect(mockList).toHaveBeenLastCalledWith(
-        { search: 'pessoa', status: 'active', page: 2, pageSize: 10 },
+        {
+          search: 'pessoa',
+          status: 'active',
+          tagId: null,
+          birthdayMonth: null,
+          page: 2,
+          pageSize: 10,
+        },
         expect.any(AbortSignal),
       );
       expect(location()).toBe('location: /pessoas?search=pessoa&pageSize=10&page=2');
@@ -924,7 +951,7 @@ describe('ClientListPage', () => {
 
       expect(await screen.findByText('Pessoa 041')).toBeInTheDocument();
       expect(mockList).toHaveBeenLastCalledWith(
-        { search: '', status: 'active', page: 3, pageSize: 20 },
+        { search: '', status: 'active', tagId: null, birthdayMonth: null, page: 3, pageSize: 20 },
         expect.any(AbortSignal),
       );
       expect(secondSignal?.aborted).toBe(true);
@@ -963,7 +990,7 @@ describe('ClientListPage', () => {
 
       expect(await screen.findByText('Pessoa 050')).toBeInTheDocument();
       expect(mockList).toHaveBeenLastCalledWith(
-        { search: '', status: 'active', page: 1, pageSize: 50 },
+        { search: '', status: 'active', tagId: null, birthdayMonth: null, page: 1, pageSize: 50 },
         expect.any(AbortSignal),
       );
       expect(secondSignal?.aborted).toBe(true);
@@ -1038,7 +1065,14 @@ describe('ClientListPage', () => {
 
       expect(await screen.findByText('Pessoa 050')).toBeInTheDocument();
       expect(mockList).toHaveBeenLastCalledWith(
-        { search: 'pessoa', status: 'active', page: 1, pageSize: 50 },
+        {
+          search: 'pessoa',
+          status: 'active',
+          tagId: null,
+          birthdayMonth: null,
+          page: 1,
+          pageSize: 50,
+        },
         expect.any(AbortSignal),
       );
       expect(screen.getByRole('status')).toHaveTextContent('Exibindo 1–50 de 87 pessoas');
@@ -1057,7 +1091,14 @@ describe('ClientListPage', () => {
 
       expect(await screen.findByText('Pessoa 001')).toBeInTheDocument();
       expect(mockList).toHaveBeenLastCalledWith(
-        { search: 'pessoa 0', status: 'active', page: 1, pageSize: 10 },
+        {
+          search: 'pessoa 0',
+          status: 'active',
+          tagId: null,
+          birthdayMonth: null,
+          page: 1,
+          pageSize: 10,
+        },
         expect.any(AbortSignal),
       );
     });
@@ -1075,7 +1116,7 @@ describe('ClientListPage', () => {
 
       expect(await screen.findByText('Pessoa 050')).toBeInTheDocument();
       expect(mockList).toHaveBeenLastCalledWith(
-        { search: '', status: 'active', page: 1, pageSize: 50 },
+        { search: '', status: 'active', tagId: null, birthdayMonth: null, page: 1, pageSize: 50 },
         expect.any(AbortSignal),
       );
     });
@@ -1116,12 +1157,12 @@ describe('ClientListPage', () => {
         expect(await screen.findByText('Pessoa 021')).toBeInTheDocument();
         expect(mockList).toHaveBeenNthCalledWith(
           2,
-          { search: '', status: 'active', page: 5, pageSize: 20 },
+          { search: '', status: 'active', tagId: null, birthdayMonth: null, page: 5, pageSize: 20 },
           expect.any(AbortSignal),
         );
         expect(mockList).toHaveBeenNthCalledWith(
           3,
-          { search: '', status: 'active', page: 2, pageSize: 20 },
+          { search: '', status: 'active', tagId: null, birthdayMonth: null, page: 2, pageSize: 20 },
           expect.any(AbortSignal),
         );
         expect(screen.getByRole('status')).toHaveTextContent('Exibindo 21–25 de 25 pessoas');

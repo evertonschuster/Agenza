@@ -107,9 +107,7 @@ function SelectControl<V>({
   return (
     <Select
       value={value}
-      onValueChange={(next) => {
-        if (next !== null) onChange(next);
-      }}
+      onValueChange={(next) => onChange(next as V)}
       disabled={disabled ?? false}
     >
       {inlineLabel && <SelectLabel className="sr-only">{inlineLabel}</SelectLabel>}

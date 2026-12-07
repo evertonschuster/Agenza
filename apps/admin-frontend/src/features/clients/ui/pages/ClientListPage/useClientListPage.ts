@@ -1,5 +1,5 @@
 import type { SubmitEvent } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { useSearchParamsState } from '@/shared/hooks/useSearchParamsState';
 import { useTopic } from '@/shared/pubsub/useTopic';
 import { usePaginatedList } from '@/widgets/paginated-list-section';
@@ -8,18 +8,47 @@ import { clientCreated, clientDeleted, clientUpdated } from '../../../model/clie
 import {
   INITIAL_CLIENT_LIST_FILTERS,
   INITIAL_CLIENT_LIST_QUERY,
-  type ClientListFilters,
-} from '../../../model/clientListFilters';
-import type { UseClientListPageResult } from './useClientListPage.types';
+  hasClientListFilters,
+  type ClientListQuery,
+} from '../../../model/clientListQuery';
+import type { ClientListFormValues, UseClientListPageResult } from './useClientListPage.types';
+
+type ClientListState = Required<ClientListQuery>;
+
+const URL_DEFAULTS = { ...INITIAL_CLIENT_LIST_QUERY, tagId: '', birthdayMonth: 0 };
+
+function fromUrl(url: typeof URL_DEFAULTS): ClientListState {
+  return { ...url, tagId: url.tagId || null, birthdayMonth: url.birthdayMonth || null };
+}
+
+function toUrl(query: ClientListState): typeof URL_DEFAULTS {
+  return {
+    ...query,
+    tagId: query.tagId ?? '',
+    birthdayMonth: query.birthdayMonth ?? 0,
+  };
+}
+
+function toFilterQuery(values: ClientListFormValues) {
+  const { tag, ...filters } = values;
+  return { ...filters, tagId: tag?.id ?? null };
+}
 
 export function useClientListPage(): UseClientListPageResult {
-  const state = useSearchParamsState(INITIAL_CLIENT_LIST_QUERY);
+  const [url, setUrl] = useSearchParamsState(URL_DEFAULTS);
+  const state = [fromUrl(url), (next: ClientListState) => setUrl(toUrl(next))] as const;
   const { filters, applyFilters, refetch, list, pagination } = usePaginatedList({
     state,
     fetchPage: clientsRepository.list,
   });
-  const filterForm = useForm<ClientListFilters>({ defaultValues: filters });
-  const chosenStatus = useWatch({ control: filterForm.control, name: 'status' });
+  const filterForm = useForm<ClientListFormValues>({
+    defaultValues: {
+      search: filters.search,
+      status: filters.status,
+      birthdayMonth: filters.birthdayMonth,
+      tag: null,
+    },
+  });
 
   useTopic(clientCreated, refetch);
   useTopic(clientUpdated, refetch);
@@ -27,11 +56,16 @@ export function useClientListPage(): UseClientListPageResult {
 
   function onFiltersSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    applyFilters(filterForm.getValues());
+    applyFilters(toFilterQuery(filterForm.getValues()));
   }
 
   function onClearFilters() {
-    filterForm.reset(INITIAL_CLIENT_LIST_FILTERS);
+    filterForm.reset({
+      search: INITIAL_CLIENT_LIST_FILTERS.search,
+      status: INITIAL_CLIENT_LIST_FILTERS.status,
+      birthdayMonth: INITIAL_CLIENT_LIST_FILTERS.birthdayMonth,
+      tag: null,
+    });
     applyFilters(INITIAL_CLIENT_LIST_FILTERS);
   }
 
@@ -40,10 +74,7 @@ export function useClientListPage(): UseClientListPageResult {
     pagination,
     searchTerm: filters.search,
     filterForm,
-    hasPendingFilters: chosenStatus !== filters.status,
-    canClearFilters:
-      filters.search !== INITIAL_CLIENT_LIST_FILTERS.search ||
-      filters.status !== INITIAL_CLIENT_LIST_FILTERS.status,
+    canClearFilters: hasClientListFilters(filters),
     onFiltersSubmit,
     onClearFilters,
   };

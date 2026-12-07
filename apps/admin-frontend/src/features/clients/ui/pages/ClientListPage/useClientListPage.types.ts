@@ -1,18 +1,23 @@
 import type { SubmitEvent } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
+import type { TagSummary } from '@/features/tags';
+import type { Paging } from '@/shared/pagination/paging';
 import type {
   PaginatedListSectionPaging,
   PaginatedListState,
 } from '@/widgets/paginated-list-section';
 import type { ClientListItem } from '../../../model/clientList';
-import type { ClientListFilters } from '../../../model/clientListFilters';
+import type { ClientListQuery } from '../../../model/clientListQuery';
+
+export type ClientListFormValues = Omit<Required<ClientListQuery>, keyof Paging | 'tagId'> & {
+  tag: TagSummary | null;
+};
 
 export interface UseClientListPageResult {
   list: PaginatedListState<ClientListItem>;
   pagination: PaginatedListSectionPaging;
   searchTerm: string;
-  filterForm: UseFormReturn<ClientListFilters>;
-  hasPendingFilters: boolean;
+  filterForm: UseFormReturn<ClientListFormValues>;
   canClearFilters: boolean;
   onFiltersSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
   onClearFilters: () => void;

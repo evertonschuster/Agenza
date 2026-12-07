@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { utcDate } from '@/shared/format/date';
 import type { ClientInput } from '../model/client';
 import { clientsRepository } from './clientsRepository';
-import type { ClientListQuery } from '../model/clientListFilters';
+import type { ClientListQuery } from '../model/clientListQuery';
 
 const { mockGet, mockPost, mockPut, mockDel } = vi.hoisted(() => ({
   mockGet: vi.fn(),
@@ -26,9 +26,23 @@ const LIST_ITEM = {
 };
 
 describe('clientsRepository.list', () => {
+  it('aceita uma consulta apenas com paginação, sem exigir filtros', async () => {
+    mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
+    const query: ClientListQuery = { page: 1, pageSize: 20 };
+
+    await clientsRepository.list(query);
+
+    expect(mockGet).toHaveBeenCalledWith('/api/v{version}/clients', {
+      query,
+      signal: undefined,
+    });
+  });
+
   const FIRST_PAGE_OF_ACTIVE: ClientListQuery = {
     search: '',
     status: 'active',
+    tagId: '',
+    birthdayMonth: 0,
     page: 1,
     pageSize: 20,
   };
@@ -39,7 +53,7 @@ describe('clientsRepository.list', () => {
     await clientsRepository.list(FIRST_PAGE_OF_ACTIVE);
 
     expect(mockGet).toHaveBeenCalledWith('/api/v{version}/clients', {
-      query: { page: 1, pageSize: 20, status: 'active' },
+      query: FIRST_PAGE_OF_ACTIVE,
       signal: undefined,
     });
   });
@@ -47,27 +61,72 @@ describe('clientsRepository.list', () => {
   it('sends the page, the size, the situation and the search term under the names the API reads', async () => {
     mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
 
-    await clientsRepository.list({ search: 'maria', status: 'inactive', page: 3, pageSize: 50 });
+    await clientsRepository.list({
+      search: 'maria',
+      status: 'inactive',
+      tagId: '',
+      birthdayMonth: 0,
+      page: 3,
+      pageSize: 50,
+    });
 
     expect(mockGet).toHaveBeenCalledWith('/api/v{version}/clients', {
-      query: { page: 3, pageSize: 50, status: 'inactive', search: 'maria' },
+      query: {
+        page: 3,
+        pageSize: 50,
+        status: 'inactive',
+        search: 'maria',
+        tagId: '',
+        birthdayMonth: 0,
+      },
       signal: undefined,
     });
   });
 
-  it('leaves Search out, instead of sending it empty, without a search term', async () => {
+  it('encaminha a busca vazia sem reconstruir a query', async () => {
     mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
 
     await clientsRepository.list(FIRST_PAGE_OF_ACTIVE);
 
     const [, options] = mockGet.mock.calls.at(-1) as [string, { query: object }];
-    expect(options.query).not.toHaveProperty('search');
+    expect(options.query).toBe(FIRST_PAGE_OF_ACTIVE);
+  });
+
+  it('combina telefone sem alterar a máscara, etiqueta e mês no contrato da API', async () => {
+    mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
+    const tagId = '0198a000-0000-7000-8000-000000000111';
+
+    await clientsRepository.list({
+      ...FIRST_PAGE_OF_ACTIVE,
+      search: '(11) 91234-5678',
+      tagId,
+      birthdayMonth: 3,
+    });
+
+    expect(mockGet).toHaveBeenCalledWith('/api/v{version}/clients', {
+      query: {
+        page: 1,
+        pageSize: 20,
+        status: 'active',
+        search: '(11) 91234-5678',
+        tagId,
+        birthdayMonth: 3,
+      },
+      signal: undefined,
+    });
   });
 
   it('envia all no formato publicado pela API para listar todas as situações', async () => {
     mockGet.mockResolvedValue({ ok: true, data: { items: [], totalCount: 0 } });
 
-    await clientsRepository.list({ search: '', status: 'all', page: 2, pageSize: 10 });
+    await clientsRepository.list({
+      search: '',
+      status: 'all',
+      tagId: '',
+      birthdayMonth: 0,
+      page: 2,
+      pageSize: 10,
+    });
 
     const [, options] = mockGet.mock.calls.at(-1) as [string, { query: object }];
     expect(options.query).toHaveProperty('status', 'all');
@@ -78,7 +137,7 @@ describe('clientsRepository.list', () => {
     const controller = new AbortController();
 
     await clientsRepository.list(
-      { search: 'maria', status: 'active', page: 1, pageSize: 20 },
+      { search: 'maria', status: 'active', tagId: '', birthdayMonth: 0, page: 1, pageSize: 20 },
       controller.signal,
     );
 
@@ -106,6 +165,8 @@ describe('clientsRepository.list', () => {
     const result = await clientsRepository.list({
       search: 'x',
       status: 'active',
+      tagId: '',
+      birthdayMonth: 0,
       page: 1,
       pageSize: 20,
     });

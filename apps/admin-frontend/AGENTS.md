@@ -27,6 +27,8 @@ Open only what the change needs:
   layer. Mutations keep expected failures as values; `unwrapOrThrow` is only for the framework
   boundary. Wire types come from the generated contract; do not hand-write `fetch` or duplicate wire
   DTOs.
+- Pass query objects directly when their fields match the API contract; do not rebuild list
+  queries just to omit empty filters.
 - Branch on code/status, never by interpreting error text.
 - Use existing controls, semantic tokens and the primitive's keyboard/focus behavior. Every control
   needs an accessible name; visible content is pt-BR.
