@@ -5,6 +5,8 @@
 
 function Wait-BeforeClosing {
     if ($NoPause) { return }
+    if (-not ($PSVersionTable.PSEdition -eq 'Desktop' -or $IsWindows)) { return }
+    if ([Environment]::CommandLine.IndexOf([IO.Path]::GetFileName($PSCommandPath), [StringComparison]::OrdinalIgnoreCase) -lt 0) { return }
     $parentId = (Get-CimInstance Win32_Process -Filter "ProcessId=$PID" -ErrorAction SilentlyContinue).ParentProcessId
     $parent = if ($parentId) { (Get-Process -Id $parentId -ErrorAction SilentlyContinue).ProcessName }
     if ($parent -in 'pwsh', 'powershell', 'cmd', 'bash', 'sh', 'zsh') { return }
@@ -27,6 +29,7 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
     exit $code
 }
 
+$failed = $false
 try {
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -122,6 +125,11 @@ function Get-WorktreeBlock($Item, [object[]] $Worktrees) {
         if (Test-Path -LiteralPath (Join-Path $gitDir $state)) { return 'operação Git em andamento' }
     }
     $index = (Get-Git @('ls-files', '-v', '--stage', '-z') $path).Split([char]0)
+    $tracked = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($entry in $index) {
+        $tab = $entry.IndexOf("`t")
+        if ($tab -ge 0) { [void] $tracked.Add($entry.Substring($tab + 1)) }
+    }
     if (@($index | Where-Object { $_ -cmatch '^[a-zS] |^[A-Z] 160000 ' }).Count) { return 'submódulo ou índice com alterações ocultas' }
     $Item.Dirty = [bool](Get-Git @('status', '--porcelain=v1', '-z', '--untracked-files=all') $path)
     if ($Item.Dirty -and -not $Item.Branch) { return 'pendências sem branch associada' }
@@ -140,7 +148,7 @@ function Get-WorktreeBlock($Item, [object[]] $Worktrees) {
                 $targets = @((Get-Item -LiteralPath $file -Force).Target)
                 $inside = $targets.Count -gt 0 -and -not @($targets | Where-Object { -not $_ -or -not (Test-Within ([IO.Path]::GetFullPath($_, $directory)) $path) }).Count
                 if (-not $inside) { return 'link simbólico ou junction para fora da worktree' }
-                $links.Add($file)
+                if (-not $tracked.Contains($file.Substring($path.Length + 1).Replace('\', '/'))) { $links.Add($file) }
                 continue
             }
             if ($attributes -band [IO.FileAttributes]::Directory) { $directories.Push($file) }
@@ -286,6 +294,7 @@ finally { $lock.Dispose() }
 }
 catch {
     Write-Host "Erro: $($_.Exception.Message)" -ForegroundColor Red
-    $global:LASTEXITCODE = 1
+    $failed = $true
 }
 finally { Wait-BeforeClosing }
+if ($failed) { exit 1 }
