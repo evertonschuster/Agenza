@@ -9,12 +9,8 @@ import type {
 import type { ClientListItem } from '../../../model/clientList';
 import type { ClientListQuery } from '../../../model/clientListQuery';
 
-export type ClientListFormValues = Omit<
-  Required<ClientListQuery>,
-  keyof Paging | 'tagId' | 'birthdayMonth'
-> & {
+export type ClientListFormValues = Omit<Required<ClientListQuery>, keyof Paging | 'tagId'> & {
   tag: TagSummary | null;
-  birthdayMonth: number;
 };
 
 export interface UseClientListPageResult {

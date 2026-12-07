@@ -28,10 +28,8 @@ export const INITIAL_CLIENT_LIST_QUERY: Required<ClientListQuery> = {
   pageSize: DEFAULT_PAGE_SIZE,
 };
 
-export const ALL_BIRTHDAY_MONTHS = 0;
-
 export const CLIENT_BIRTHDAY_MONTH_OPTIONS = [
-  { value: ALL_BIRTHDAY_MONTHS, label: 'Todos os meses' },
+  { value: null, label: 'Todos os meses' },
   ...MONTH_NAMES.map((label, index) => ({ value: index + 1, label })),
 ];
 

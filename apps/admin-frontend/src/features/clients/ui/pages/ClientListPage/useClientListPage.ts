@@ -6,7 +6,6 @@ import { usePaginatedList } from '@/widgets/paginated-list-section';
 import { clientsRepository } from '../../../api/clientsRepository';
 import { clientCreated, clientDeleted, clientUpdated } from '../../../model/clientEvents';
 import {
-  ALL_BIRTHDAY_MONTHS,
   INITIAL_CLIENT_LIST_FILTERS,
   INITIAL_CLIENT_LIST_QUERY,
   hasClientListFilters,
@@ -16,11 +15,7 @@ import type { ClientListFormValues, UseClientListPageResult } from './useClientL
 
 type ClientListState = Required<ClientListQuery>;
 
-const URL_DEFAULTS = {
-  ...INITIAL_CLIENT_LIST_QUERY,
-  tagId: '',
-  birthdayMonth: ALL_BIRTHDAY_MONTHS,
-};
+const URL_DEFAULTS = { ...INITIAL_CLIENT_LIST_QUERY, tagId: '', birthdayMonth: 0 };
 
 function fromUrl(url: typeof URL_DEFAULTS): ClientListState {
   return { ...url, tagId: url.tagId || null, birthdayMonth: url.birthdayMonth || null };
@@ -30,13 +25,13 @@ function toUrl(query: ClientListState): typeof URL_DEFAULTS {
   return {
     ...query,
     tagId: query.tagId ?? '',
-    birthdayMonth: query.birthdayMonth ?? ALL_BIRTHDAY_MONTHS,
+    birthdayMonth: query.birthdayMonth ?? 0,
   };
 }
 
 function toFilterQuery(values: ClientListFormValues) {
-  const { tag, birthdayMonth, ...filters } = values;
-  return { ...filters, tagId: tag?.id ?? null, birthdayMonth: birthdayMonth || null };
+  const { tag, ...filters } = values;
+  return { ...filters, tagId: tag?.id ?? null };
 }
 
 export function useClientListPage(): UseClientListPageResult {
@@ -50,7 +45,7 @@ export function useClientListPage(): UseClientListPageResult {
     defaultValues: {
       search: filters.search,
       status: filters.status,
-      birthdayMonth: filters.birthdayMonth ?? ALL_BIRTHDAY_MONTHS,
+      birthdayMonth: filters.birthdayMonth,
       tag: null,
     },
   });
@@ -68,7 +63,7 @@ export function useClientListPage(): UseClientListPageResult {
     filterForm.reset({
       search: INITIAL_CLIENT_LIST_FILTERS.search,
       status: INITIAL_CLIENT_LIST_FILTERS.status,
-      birthdayMonth: ALL_BIRTHDAY_MONTHS,
+      birthdayMonth: INITIAL_CLIENT_LIST_FILTERS.birthdayMonth,
       tag: null,
     });
     applyFilters(INITIAL_CLIENT_LIST_FILTERS);
