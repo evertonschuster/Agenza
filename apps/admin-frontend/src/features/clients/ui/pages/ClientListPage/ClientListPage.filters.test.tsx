@@ -230,9 +230,9 @@ describe('filtros de pessoas', () => {
 
     await screen.findByText('Nenhuma pessoa encontrada com esses filtros');
     expect(screen.queryByText('Nenhuma pessoa ainda')).not.toBeInTheDocument();
-    const emptyClear = screen.getAllByRole('button', { name: 'Limpar filtros' }).at(-1);
-    if (!emptyClear) throw new Error('A ação de limpar deve estar disponível no estado vazio.');
-    await user.click(emptyClear);
+    await user.click(
+      within(screen.getByRole('search')).getByRole('button', { name: 'Limpar filtros' }),
+    );
 
     expect(mockList).toHaveBeenLastCalledWith(INITIAL_REQUEST, expect.any(AbortSignal));
   });

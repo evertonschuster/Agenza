@@ -52,8 +52,6 @@ export function ClientListPage() {
         search={{
           term: searchTerm,
           onClear: filterBar.onClearFilters,
-          active: hasAppliedFilters,
-          clearLabel: 'Limpar filtros',
         }}
         errorTitle="Não foi possível carregar as pessoas."
         pagination={pagination}
