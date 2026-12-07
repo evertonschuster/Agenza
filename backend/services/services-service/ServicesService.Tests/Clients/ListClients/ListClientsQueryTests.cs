@@ -182,4 +182,16 @@ public class ListClientsQueryTests
         filter.CpfDigits.Should().Be("52998224725");
         filter.PhoneDigits.Should().Be("52998224725");
     }
+
+    [Fact]
+    public void ToFilter_ComIds_LevaOsIdentificadoresSemAlterarASituacaoPadrao()
+    {
+        var first = Guid.NewGuid();
+        var second = Guid.NewGuid();
+
+        var filter = new ListClientsQuery(Ids: [first, second]).ToFilter();
+
+        filter.Ids.Should().Equal(first, second);
+        filter.Status.Should().BeNull();
+    }
 }

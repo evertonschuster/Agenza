@@ -477,6 +477,8 @@ export interface paths {
           tagId?: string;
           /** @description Mês de aniversário, de 1 (janeiro) a 12 (dezembro), independentemente do ano de nascimento. Clientes sem data de nascimento ficam fora deste filtro; nascidos em 29 de fevereiro aparecem em fevereiro. Omita ou envie null para qualquer mês. */
           birthdayMonth?: number;
+          /** @description Identificadores dos clientes a retornar, repetindo o parâmetro (ids=...&ids=...). Ausente ou vazio não aplica filtro. Identificadores inexistentes são ignorados. Combina com os demais filtros e com a paginação. Limite de 100 identificadores. */
+          ids?: string[];
           /** @description Página dos resultados, começando em 1. Padrão: 1. */
           page?: number;
           /** @description Quantidade de itens por página, entre 1 e 100. Padrão: 20. */
@@ -1142,6 +1144,8 @@ export interface paths {
           status?: 'active' | 'inactive' | 'all';
           /** @description Código exato do serviço, como inteiro positivo. Quando informado, tem prioridade sobre `search`. Pode ser combinado com categoria, etiqueta e situação. Ausente ou null usa `search`, quando fornecido. */
           code?: number;
+          /** @description Identificadores dos serviços a retornar, repetindo o parâmetro (ids=...&ids=...). Ausente ou vazio não aplica filtro. Identificadores inexistentes são ignorados. Combina com os demais filtros, inclusive a situação, e com a paginação. Limite de 100 identificadores. */
+          ids?: string[];
           /** @description Página dos resultados, começando em 1. Padrão: 1. */
           page?: number;
           /** @description Quantidade de itens por página, entre 1 e 100. Padrão: 20. */

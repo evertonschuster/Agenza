@@ -10,4 +10,5 @@ public sealed record ClientListFilter(
     Status? Status,
     string? PhoneDigits = null,
     Guid? TagId = null,
-    int? BirthdayMonth = null) : PageRequest(Page, PageSize);
+    int? BirthdayMonth = null,
+    IReadOnlyCollection<Guid>? Ids = null) : PageRequest(Page, PageSize);

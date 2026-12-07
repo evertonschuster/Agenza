@@ -107,6 +107,27 @@ public class ListServicesQueryValidatorTests
     }
 
     [Fact]
+    public void Validate_RejeitaMaisIdsQueOLimite()
+    {
+        var ids = Enumerable.Range(0, 101).Select(_ => Guid.NewGuid()).ToList();
+
+        var result = _validator.Validate(new ListServicesQuery(Ids: ids));
+
+        var error = result.Errors.Should().ContainSingle().Subject;
+        error.PropertyName.Should().Be("Ids");
+        error.ErrorCode.Should().Be("Filter.IdsTooMany");
+        error.ErrorMessage.Should().Be("Informe no máximo 100 identificadores.");
+    }
+
+    [Fact]
+    public void Validate_AceitaIdsNoLimite()
+    {
+        var ids = Enumerable.Range(0, 100).Select(_ => Guid.NewGuid()).ToList();
+
+        _validator.Validate(new ListServicesQuery(Ids: ids)).IsValid.Should().BeTrue();
+    }
+
+    [Fact]
     public void Validate_MessagesAreWrittenInPortugueseAndNameTheField()
     {
         var result = _validator.Validate(new ListServicesQuery { Page = 0, PageSize = 0 });

@@ -14,7 +14,9 @@ public sealed record ListServicesQuery(
     [property: Description("Situação do serviço: active (somente ativos), inactive (somente inativos) ou all (todos). Ausente ou null lista somente ativos.")]
     StatusFilter? Status = null,
     [property: Description("Código exato do serviço, como inteiro positivo. Quando informado, tem prioridade sobre `search`. Pode ser combinado com categoria, etiqueta e situação. Ausente ou null usa `search`, quando fornecido.")]
-    int? Code = null) : PagedQuery, IQuery<PagedResult<ServiceResponse>>
+    int? Code = null,
+    [property: Description("Identificadores dos serviços a retornar, repetindo o parâmetro (ids=...&ids=...). Ausente ou vazio não aplica filtro. Identificadores inexistentes são ignorados. Combina com os demais filtros, inclusive a situação, e com a paginação. Limite de 100 identificadores.")]
+    IReadOnlyList<Guid>? Ids = null) : PagedQuery, IQuery<PagedResult<ServiceResponse>>
 {
     public ServiceListFilter ToFilter()
     {
@@ -22,6 +24,6 @@ public sealed record ListServicesQuery(
         var code = Code ?? Search?.ToPositiveIntOrNull();
         var status = Status.ToStatus();
 
-        return new ServiceListFilter(Page, PageSize, text, CategoryId, TagId, code, status);
+        return new ServiceListFilter(Page, PageSize, text, CategoryId, TagId, code, status, Ids);
     }
 }
