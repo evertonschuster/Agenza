@@ -58,11 +58,13 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
   } = props;
   const single = selection === 'single';
   const emitValue = onValueChange as (next: T | T[] | null) => void;
-  const emitIds = onIdsChange as ((next: string | string[] | null) => void) | undefined;
-  const change = (next: T | T[] | null) => {
+  const emitIds = onIdsChange as
+    ((next: string | string[] | null, cleared: boolean) => void) | undefined;
+  const emit = (next: T | T[] | null, cleared: boolean) => {
     emitValue(next);
-    emitIds?.(Array.isArray(next) ? next.map(itemId) : (next?.id ?? null));
+    emitIds?.(Array.isArray(next) ? next.map(itemId) : (next?.id ?? null), cleared);
   };
+  const change = (next: T | T[] | null) => emit(next, false);
   const value: T[] = single ? (chosen ? [chosen] : []) : (chosen ?? []);
   const options = useSearchOptions({ loadItems, pageSize });
   const { phase } = options;
@@ -206,7 +208,7 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
               selected={value.length}
               maxSelected={maxSelected}
               disabled={disabled}
-              onClear={() => change([])}
+              onClear={() => emit([], true)}
             />
           )}
         </ComboboxContent>

@@ -25,13 +25,19 @@ export function useKnownItems<I extends SearchSelectItem>(
     if (!wanted) return;
     const requested = wanted.split(',');
     const controller = new AbortController();
-    const query = { search: '', ids: requested, page: FIRST_PAGE, pageSize: MAX_PAGE_SIZE };
-    void loadItems(query, controller.signal).then((result) => {
-      if (controller.signal.aborted || !result.ok) return;
-      setItems((known) => withItems(known, result.data.items));
-      const found = new Set(result.data.items.map((item) => item.id));
-      setNotFound((known) => new Set([...known, ...requested.filter((id) => !found.has(id))]));
-    });
+    const batches = Array.from(
+      { length: Math.ceil(requested.length / MAX_PAGE_SIZE) },
+      (_, index) => requested.slice(index * MAX_PAGE_SIZE, (index + 1) * MAX_PAGE_SIZE),
+    );
+    for (const batch of batches) {
+      const query = { search: '', ids: batch, page: FIRST_PAGE, pageSize: MAX_PAGE_SIZE };
+      void loadItems(query, controller.signal).then((result) => {
+        if (controller.signal.aborted || !result.ok) return;
+        setItems((known) => withItems(known, result.data.items));
+        const found = new Set(result.data.items.map((item) => item.id));
+        setNotFound((known) => new Set([...known, ...batch.filter((id) => !found.has(id))]));
+      });
+    }
     return () => controller.abort();
   }, [wanted, loadItems]);
 

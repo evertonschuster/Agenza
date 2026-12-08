@@ -45,13 +45,20 @@ const CREATION: SearchSelectCreation<Tag> = {
   ),
 };
 
+type Loader = (query: SearchItemsQuery) => ReturnType<typeof loadItems>;
+
+const neverResolvesIds: Loader = (query) =>
+  query.ids ? new Promise(() => undefined) : loadItems(query);
+
 interface HarnessProps {
+  load?: Loader;
+  maxSelected?: number;
   initial?: string[];
   error?: string;
   creation?: SearchSelectCreation<Tag>;
 }
 
-function Harness({ initial = [], error, creation }: HarnessProps) {
+function Harness({ initial = [], error, creation, load = loadItems, maxSelected }: HarnessProps) {
   const methods = useForm<DummyValues>({ defaultValues: { tags: initial } });
 
   useEffect(() => {
@@ -64,7 +71,8 @@ function Harness({ initial = [], error, creation }: HarnessProps) {
         name="tags"
         label="Etiquetas"
         hint="opcional"
-        loadItems={loadItems}
+        loadItems={load}
+        {...(maxSelected === undefined ? {} : { maxSelected })}
         creation={creation}
       />
       <ValueProbe />
@@ -121,6 +129,50 @@ describe('SearchSelectField', () => {
     await user.click(await screen.findByRole('option', { name: 'Retorno' }));
 
     expect(screen.getByLabelText('valor')).toHaveTextContent(/^t2$/);
+  });
+
+  it('counts the ids still being resolved toward the limit', async () => {
+    const user = userEvent.setup();
+    render(<Harness initial={['t1']} load={neverResolvesIds} maxSelected={1} />);
+
+    await user.click(screen.getByRole('combobox', { name: 'Etiquetas' }));
+
+    expect(await screen.findByRole('option', { name: 'Retorno' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+  });
+
+  it('clears the ids still being resolved when the whole selection is cleared', async () => {
+    const user = userEvent.setup();
+    render(<Harness initial={['t1']} load={neverResolvesIds} />);
+
+    await user.click(screen.getByRole('combobox', { name: 'Etiquetas' }));
+    await user.click(await screen.findByRole('option', { name: 'Retorno' }));
+    expect(screen.getByLabelText('valor')).toHaveTextContent('t1,t2');
+    await user.click(screen.getByRole('button', { name: 'Limpar seleção' }));
+
+    expect(screen.getByLabelText('valor')).toHaveTextContent(/^$/);
+  });
+
+  it('does not repeat an id that is chosen again while it is still being resolved', async () => {
+    const user = userEvent.setup();
+    render(<Harness initial={['t1']} load={neverResolvesIds} />);
+
+    await user.click(screen.getByRole('combobox', { name: 'Etiquetas' }));
+    await user.click(await screen.findByRole('option', { name: 'VIP' }));
+
+    expect(screen.getByLabelText('valor')).toHaveTextContent(/^t1$/);
+  });
+
+  it('asks for at most 100 ids per request', async () => {
+    const ids = Array.from({ length: 101 }, (_, index) => `x${index}`);
+    loadItems.mockClear();
+    render(<Harness initial={ids} />);
+
+    await waitFor(() => expect(loadItems).toHaveBeenCalledTimes(2));
+    const sizes = loadItems.mock.calls.map(([query]) => query.ids?.length);
+    expect(sizes).toEqual([100, 1]);
   });
 
   it('shows the saved choice of a single field by its id', async () => {

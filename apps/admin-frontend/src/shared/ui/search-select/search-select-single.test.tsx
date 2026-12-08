@@ -70,7 +70,7 @@ describe('SearchSelect de seleção única', () => {
 
   it('externaliza o id da escolha junto com o objeto, e null ao limpar', async () => {
     const user = userEvent.setup();
-    const onIdsChange = vi.fn<(id: string | null) => void>();
+    const onIdsChange = vi.fn<(id: string | null, cleared: boolean) => void>();
     const onValueChange = vi.fn<(value: Category | null) => void>();
     render(
       <SearchSelect<Category>
@@ -86,11 +86,11 @@ describe('SearchSelect de seleção única', () => {
     await user.click(screen.getByLabelText('Categoria'));
     await user.click(await screen.findByRole('option', { name: 'Massoterapia' }));
     expect(onValueChange).toHaveBeenLastCalledWith(MASSO);
-    expect(onIdsChange).toHaveBeenLastCalledWith('c2');
+    expect(onIdsChange).toHaveBeenLastCalledWith('c2', false);
 
     await user.clear(screen.getByLabelText('Categoria'));
     expect(onValueChange).toHaveBeenLastCalledWith(null);
-    expect(onIdsChange).toHaveBeenLastCalledWith(null);
+    expect(onIdsChange).toHaveBeenLastCalledWith(null, false);
   });
 
   it('não mostra o rodapé de contagem da seleção múltipla', async () => {
