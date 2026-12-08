@@ -19,10 +19,22 @@ export function useKnownItems<I extends SearchSelectItem>(
   const [items, setItems] = useState<ReadonlyMap<string, I>>(new Map());
   const [notFound, setNotFound] = useState<ReadonlySet<string>>(new Set());
   const asked = useRef(new Set<string>());
+  const controller = useRef(new AbortController());
   const pending = (id: string) => !items.has(id) && !notFound.has(id);
   const wanted = ids.filter(pending).join(',');
 
   useEffect(() => {
+    const current = new AbortController();
+    const requestedIds = asked.current;
+    controller.current = current;
+    return () => {
+      current.abort();
+      requestedIds.clear();
+    };
+  }, []);
+
+  useEffect(() => {
+    const { signal } = controller.current;
     const requested = wanted.split(',').filter((id) => id && !asked.current.has(id));
     for (const id of requested) asked.current.add(id);
     const batches = Array.from(
@@ -31,8 +43,8 @@ export function useKnownItems<I extends SearchSelectItem>(
     );
     for (const batch of batches) {
       const query = { search: '', ids: batch, page: FIRST_PAGE, pageSize: MAX_PAGE_SIZE };
-      void loadItems(query, new AbortController().signal).then((result) => {
-        if (!result.ok) return;
+      void loadItems(query, signal).then((result) => {
+        if (signal.aborted || !result.ok) return;
         setItems((known) => withItems(known, result.data.items));
         const found = new Set(result.data.items.map((item) => item.id));
         setNotFound((known) => new Set([...known, ...batch.filter((id) => !found.has(id))]));
