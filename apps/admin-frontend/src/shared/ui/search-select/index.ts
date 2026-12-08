@@ -1,4 +1,5 @@
 export { SearchSelect } from './search-select';
+export { useIdSelection } from './use-id-selection';
 export type {
   LoadSearchItems,
   SearchItemsQuery,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { FIRST_PAGE, MAX_PAGE_SIZE } from '@/shared/pagination/paging';
-import type { LoadSearchItems, SearchSelectItem } from '@/shared/ui/search-select';
+import type { LoadSearchItems, SearchSelectItem } from './search-select.types';
 
 interface KnownItems<I extends SearchSelectItem> {
   items: ReadonlyMap<string, I>;

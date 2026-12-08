@@ -1,13 +1,13 @@
 import type { ControllerRenderProps, FieldValues, Path } from 'react-hook-form';
 import {
   SearchSelect,
+  useIdSelection,
   type SearchSelectFieldBaseProps,
   type SearchSelectItem,
   type SearchSelectProps,
 } from '@/shared/ui/search-select';
 import type { BaseFieldProps, FormFieldOwnedProps } from '../fields.types';
 import { ControlledField } from './controlled-field';
-import { useKnownItems } from './use-known-items';
 
 type SearchSelectOwnedProps =
   'inputRef' | 'onBlur' | 'disabled' | 'aria-label' | FormFieldOwnedProps;
@@ -24,30 +24,21 @@ function SearchSelectControl<T extends FieldValues, I extends SearchSelectItem>(
   props: SearchSelectControlProps<T, I>,
 ) {
   const { field, ...selectProps } = props;
-  const single = selectProps.selection === 'single';
-  const ids: string[] = single ? (field.value ? [field.value] : []) : (field.value ?? []);
-  const known = useKnownItems(ids, selectProps.loadItems);
-  const items = ids.flatMap((id) => known.items.get(id) ?? []);
+  const selection = useIdSelection<I>({
+    selected: field.value,
+    single: selectProps.selection === 'single',
+    loadItems: selectProps.loadItems,
+    onChange: field.onChange,
+  });
+  const controlled = { inputRef: field.ref, onBlur: field.onBlur, disabled: field.disabled };
 
-  const remember = (next: I | I[] | null) => {
-    known.remember(Array.isArray(next) ? next : next ? [next] : []);
-  };
-
-  const keepPending = (next: string | string[] | null) => {
-    if (single || !Array.isArray(next)) return field.onChange(next);
-    field.onChange([...ids.filter(known.pending), ...next]);
-  };
-
-  const controlled = {
-    value: single ? (items[0] ?? null) : items,
-    onValueChange: remember,
-    onIdsChange: keepPending,
-    inputRef: field.ref,
-    onBlur: field.onBlur,
-    disabled: field.disabled,
-  };
-
-  return <SearchSelect {...(selectProps as SearchSelectProps<I>)} {...(controlled as object)} />;
+  return (
+    <SearchSelect
+      {...(selectProps as SearchSelectProps<I>)}
+      {...(selection as object)}
+      {...controlled}
+    />
+  );
 }
 
 export function SearchSelectField<T extends FieldValues, I>(props: SearchSelectFieldProps<T, I>) {
