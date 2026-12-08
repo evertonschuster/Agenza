@@ -46,6 +46,7 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
     renderItem = renderName,
     creation,
     maxSelected,
+    reservedCount = 0,
     pageSize = DEFAULT_PAGE_SIZE,
     placeholder = 'Selecione ou busque',
     emptyMessage = 'Nenhuma opção disponível.',
@@ -77,8 +78,9 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
     loadMore: options.loadMore,
   });
   const selectedIds = new Set(value.map(itemId));
+  const selectedCount = value.length + reservedCount;
   const reachedLimit =
-    !single && maxSelected !== undefined && value.length >= maxSelected ? maxSelected : null;
+    !single && maxSelected !== undefined && selectedCount >= maxSelected ? maxSelected : null;
   const blocked = disabled || reachedLimit !== null;
   const creating = useSearchSelectCreation({
     creation,
@@ -205,7 +207,7 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
           )}
           {!single && (
             <SearchSelectSelection
-              selected={value.length}
+              selected={selectedCount}
               maxSelected={maxSelected}
               disabled={disabled}
               onClear={() => emit([], true)}

@@ -29,7 +29,6 @@ function SearchSelectControl<T extends FieldValues, I extends SearchSelectItem>(
     single: selectProps.selection === 'single',
     loadItems: selectProps.loadItems,
     onChange: field.onChange,
-    maxSelected: selectProps.maxSelected,
   });
   const controlled = { inputRef: field.ref, onBlur: field.onBlur, disabled: field.disabled };
 

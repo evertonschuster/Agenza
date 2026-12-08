@@ -50,6 +50,7 @@ interface SearchSelectMultipleProps<T extends SearchSelectItem> {
   onValueChange: (value: T[]) => void;
   onIdsChange?: ((ids: string[], cleared: boolean) => void) | undefined;
   maxSelected?: number | undefined;
+  reservedCount?: number | undefined;
 }
 
 interface SearchSelectSingleProps<T extends SearchSelectItem> {
@@ -58,6 +59,7 @@ interface SearchSelectSingleProps<T extends SearchSelectItem> {
   onValueChange: (value: T | null) => void;
   onIdsChange?: ((id: string | null, cleared: boolean) => void) | undefined;
   maxSelected?: undefined;
+  reservedCount?: undefined;
 }
 
 type SearchSelectOwnProps<T extends SearchSelectItem> = SearchSelectBaseProps<T> &

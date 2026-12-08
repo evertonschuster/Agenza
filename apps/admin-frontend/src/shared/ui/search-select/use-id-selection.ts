@@ -6,11 +6,10 @@ interface UseIdSelectionArgs<I extends SearchSelectItem> {
   single: boolean;
   loadItems: LoadSearchItems<I>;
   onChange: (next: string | string[] | null) => void;
-  maxSelected?: number | undefined;
 }
 
 export function useIdSelection<I extends SearchSelectItem>(args: UseIdSelectionArgs<I>) {
-  const { selected, single, loadItems, onChange, maxSelected } = args;
+  const { selected, single, loadItems, onChange } = args;
   const ids: string[] = [selected ?? []].flat();
   const known = useKnownItems(ids, loadItems);
   const items = ids.flatMap((id) => known.items.get(id) ?? []);
@@ -19,7 +18,7 @@ export function useIdSelection<I extends SearchSelectItem>(args: UseIdSelectionA
 
   return {
     value: single ? (items[0] ?? null) : items,
-    maxSelected: maxSelected === undefined ? undefined : Math.max(0, maxSelected - pending.length),
+    reservedCount: pending.length,
     onValueChange: (next: I | I[] | null) => known.remember([next ?? []].flat() as I[]),
     onIdsChange: (next: string | string[] | null, cleared = false) =>
       onChange(Array.isArray(next) && !cleared ? [...new Set([...pending, ...next])] : next),

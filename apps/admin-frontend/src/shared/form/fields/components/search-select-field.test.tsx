@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FormProvider, useForm, useFormState, useWatch } from 'react-hook-form';
-import { ok } from '@/shared/result';
+import type { ApiResult } from '@/shared/api/servicesFacade';
+import type { PagedResult } from '@/shared/pagination/paging';
+import { fail, ok } from '@/shared/result';
 import type { SearchItemsQuery, SearchSelectCreation } from '@/shared/ui/search-select';
 import { SearchSelectField } from './search-select-field';
 
@@ -45,7 +47,7 @@ const CREATION: SearchSelectCreation<Tag> = {
   ),
 };
 
-type Loader = (query: SearchItemsQuery) => ReturnType<typeof loadItems>;
+type Loader = (query: SearchItemsQuery) => Promise<ApiResult<PagedResult<Tag>>>;
 
 const neverResolvesIds: Loader = (query) =>
   query.ids ? new Promise(() => undefined) : loadItems(query);
@@ -141,6 +143,23 @@ describe('SearchSelectField', () => {
       'aria-disabled',
       'true',
     );
+    expect(screen.getByText('Selecionadas: 1 de 1')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Limpar seleção' })).toBeEnabled();
+  });
+
+  it('does not ask again for the other batches when one of them finishes or fails', async () => {
+    const ids = Array.from({ length: 101 }, (_, index) => `x${index}`);
+    const load = vi.fn<Loader>((query) =>
+      query.ids?.length === 1
+        ? Promise.resolve(fail({ status: 500, code: 'Server', title: 'Falhou.' }))
+        : loadItems(query),
+    );
+    render(<Harness initial={ids} load={load} />);
+
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(load).toHaveBeenCalledTimes(2);
   });
 
   it('clears the ids still being resolved when the whole selection is cleared', async () => {
