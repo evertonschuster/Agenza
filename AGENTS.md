@@ -60,7 +60,8 @@ Work goes through a PR, on a short branch cut from `main`. Never commit directly
 merge, push, auto-merge or revert on it without the owner's explicit OK on that PR.
 
 On the owner's machine the main checkout is shared between sessions: check the branch before any git
-write and work in your own worktree.
+write and work in your own worktree, setting up its dependencies with
+[Initialize-WorktreeDependencies](scripts/Initialize-WorktreeDependencies.ps1).
 
 A question asks for an answer, not a change. The scope is the request; a finding outside it becomes
 one line in the report.

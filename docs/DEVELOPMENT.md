@@ -20,6 +20,9 @@ at 5432 and persists in the `agenza-postgres-data` volume.
 
 - Docker is needed only as Aspire's container runtime. Node must be installed;
   AppHost runs `npm` before starting Vite.
+- A new worktree has no `node_modules`, and `npm install` there takes over a minute on Windows. Run
+  `scripts/Initialize-WorktreeDependencies.ps1` once: it copies them from the main checkout when
+  `package-lock.json` is identical (seconds) and falls back to `npm ci` otherwise.
 - `dotnet run` hands the AppHost to the Aspire CLI, which launches the Debug build. The first build
   fetches the CLI, dashboard and DCP into `~/.aspire` through `dotnet dnx`, so it needs network but
   no separate install.
