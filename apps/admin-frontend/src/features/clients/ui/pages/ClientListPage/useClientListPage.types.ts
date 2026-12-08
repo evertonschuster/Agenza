@@ -1,6 +1,5 @@
 import type { SubmitEvent } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
-import type { TagSummary } from '@/features/tags';
 import type { Paging } from '@/shared/pagination/paging';
 import type {
   PaginatedListSectionPaging,
@@ -13,7 +12,7 @@ export type ClientListFormValues = Omit<
   Required<ClientListQuery>,
   keyof Paging | 'tagId' | 'ids'
 > & {
-  tag: TagSummary | null;
+  tag: string | null;
 };
 
 export interface UseClientListPageResult {

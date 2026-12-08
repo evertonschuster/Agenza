@@ -20,7 +20,6 @@ import {
   CONTACT_RELATIONSHIP_MAX_LENGTH,
 } from '../../../model/clientContact';
 import type { Status } from '@/shared/values/status';
-import type { ClientTag } from '../../../model/clientTag';
 import { CONTACT_PURPOSES } from '../../../model/contactPurpose';
 
 const nameField = (subject: string, minLength: number, maxLength: number) =>
@@ -83,9 +82,7 @@ const clientFormObject = z.object({
       MAX_REFERENCE_CONTACTS,
       `Informe no máximo ${MAX_REFERENCE_CONTACTS} pessoas de referência.`,
     ),
-  tags: z
-    .array(z.custom<ClientTag>())
-    .max(CLIENT_MAX_TAGS, `Escolha no máximo ${CLIENT_MAX_TAGS} etiquetas.`),
+  tags: z.array(z.string()).max(CLIENT_MAX_TAGS, `Escolha no máximo ${CLIENT_MAX_TAGS} etiquetas.`),
 });
 
 export const clientFormSchema = clientFormObject
@@ -96,7 +93,7 @@ export const clientFormSchema = clientFormObject
     // missing guardian on a second submit. Only an invalid birth date makes the rule meaningless.
     when: (payload) => payload.issues.every((issue) => issue.path?.[0] !== 'birthDate'),
   })
-  .transform(({ tags, ...values }) => ({ ...values, tagIds: tags.map((tag) => tag.id) }));
+  .transform(({ tags, ...values }) => ({ ...values, tagIds: tags }));
 
 export type ClientFormFieldValues = z.input<typeof clientFormSchema> & { status?: Status };
 export type ClientFormValues = z.output<typeof clientFormSchema>;
@@ -140,7 +137,7 @@ export function toClientFormFieldValues(client: Client): ClientFormFieldValues {
       phone: contact.phone ?? '',
       purposes: contact.purposes,
     })),
-    tags: client.tags,
+    tags: client.tags.map((tag) => tag.id),
   };
 }
 

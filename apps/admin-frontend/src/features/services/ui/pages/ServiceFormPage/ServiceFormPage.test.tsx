@@ -489,7 +489,7 @@ describe('ServiceFormPage ao editar', () => {
 
     expect(await screen.findByLabelText('Nome')).toHaveValue('Sessão de fisioterapia');
     expect(screen.getByLabelText('Descrição')).toHaveValue('Atendimento individual.');
-    expect(screen.getByLabelText('Categoria')).toHaveValue('Fisioterapia');
+    await waitFor(() => expect(screen.getByLabelText('Categoria')).toHaveValue('Fisioterapia'));
     expect(screen.getByLabelText('Duração mínima')).toHaveValue('40');
     expect(screen.getByLabelText('Duração padrão')).toHaveValue('50');
     expect(screen.getByLabelText('Duração máxima')).toHaveValue('60');
@@ -501,7 +501,7 @@ describe('ServiceFormPage ao editar', () => {
     expect(screen.getByLabelText('Sugerir retorno em')).toHaveValue('7');
     expect(screen.getByRole('checkbox', { name: 'Presencial' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Online' })).toBeChecked();
-    expect(screen.getByText('Popular')).toBeInTheDocument();
+    expect(await screen.findByText('Popular')).toBeInTheDocument();
   });
 
   it('mostra o código do serviço ao lado do título, só para ler', async () => {

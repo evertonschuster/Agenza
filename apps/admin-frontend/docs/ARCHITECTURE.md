@@ -97,10 +97,14 @@ from the primitive it renders; `fields.types.ts` keeps only the pieces several f
 imports nothing from `shared/ui`. The specific recipes belong to the
 [form skill](../../../.claude/skills/agenza-form-field/SKILL.md). Picking `{ id, name }`
 options loaded from the backend (several, or one with `selection="single"`), with search and pages, uses
-[SearchSelect](../src/shared/ui/search-select/search-select.tsx) with the feature's paged call; in a
-form, `SearchSelectField` ([decisions/frontend.md](../../../docs/decisions/frontend.md)). The
-optional `creation` offers creating the item right there; the feature draws the creation and returns
-the item, which enters selected. A creation dialog passes the `finalFocus` it receives to
+[SearchSelect](../src/shared/ui/search-select/search-select.tsx) with the feature's paged call. The
+component works with whole items and reports each change twice: `onValueChange` with the items and
+`onIdsChange` with their ids. In a form, `SearchSelectField`
+([decisions/frontend.md](../../../docs/decisions/frontend.md)) keeps only the ids in the form value
+and asks the same paged call for the labels of ids it has not seen (`ids` in the query), so a form
+default or a URL value is just an id. The optional `creation` offers creating the item right there;
+the feature draws the creation and returns the item, which enters selected. A creation dialog passes
+the `finalFocus` it receives to
 `DialogContent`, so focus returns to the search. `SelectField` stays for the plain `Select`.
 
 ## 2. Talking to the backend

@@ -42,9 +42,11 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
     loadItems,
     value: chosen,
     onValueChange,
+    onIdsChange,
     renderItem = renderName,
     creation,
     maxSelected,
+    reservedCount = 0,
     pageSize = DEFAULT_PAGE_SIZE,
     placeholder = 'Selecione ou busque',
     emptyMessage = 'Nenhuma opção disponível.',
@@ -56,7 +58,14 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
     ...inputProps
   } = props;
   const single = selection === 'single';
-  const change = onValueChange as (next: T | T[] | null) => void;
+  const emitValue = onValueChange as (next: T | T[] | null) => void;
+  const emitIds = onIdsChange as
+    ((next: string | string[] | null, cleared: boolean) => void) | undefined;
+  const emit = (next: T | T[] | null, cleared: boolean) => {
+    emitValue(next);
+    emitIds?.(Array.isArray(next) ? next.map(itemId) : (next?.id ?? null), cleared);
+  };
+  const change = (next: T | T[] | null) => emit(next, false);
   const value: T[] = single ? (chosen ? [chosen] : []) : (chosen ?? []);
   const options = useSearchOptions({ loadItems, pageSize });
   const { phase } = options;
@@ -69,8 +78,9 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
     loadMore: options.loadMore,
   });
   const selectedIds = new Set(value.map(itemId));
+  const selectedCount = value.length + reservedCount;
   const reachedLimit =
-    !single && maxSelected !== undefined && value.length >= maxSelected ? maxSelected : null;
+    !single && maxSelected !== undefined && selectedCount >= maxSelected ? maxSelected : null;
   const blocked = disabled || reachedLimit !== null;
   const creating = useSearchSelectCreation({
     creation,
@@ -197,10 +207,10 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
           )}
           {!single && (
             <SearchSelectSelection
-              selected={value.length}
+              selected={selectedCount}
               maxSelected={maxSelected}
               disabled={disabled}
-              onClear={() => change([])}
+              onClear={() => emit([], true)}
             />
           )}
         </ComboboxContent>

@@ -8,7 +8,7 @@ interface SearchSelectItem {
   name: string;
 }
 
-type SearchItemsQuery = { search: string } & Paging;
+type SearchItemsQuery = { search: string; ids?: string[] } & Paging;
 
 type SearchPage<T> = ApiResult<PagedResult<T>>;
 
@@ -48,14 +48,18 @@ interface SearchSelectMultipleProps<T extends SearchSelectItem> {
   selection?: 'multiple' | undefined;
   value: T[];
   onValueChange: (value: T[]) => void;
+  onIdsChange?: ((ids: string[], cleared: boolean) => void) | undefined;
   maxSelected?: number | undefined;
+  reservedCount?: number | undefined;
 }
 
 interface SearchSelectSingleProps<T extends SearchSelectItem> {
   selection: 'single';
   value: T | null;
   onValueChange: (value: T | null) => void;
+  onIdsChange?: ((id: string | null, cleared: boolean) => void) | undefined;
   maxSelected?: undefined;
+  reservedCount?: undefined;
 }
 
 type SearchSelectOwnProps<T extends SearchSelectItem> = SearchSelectBaseProps<T> &

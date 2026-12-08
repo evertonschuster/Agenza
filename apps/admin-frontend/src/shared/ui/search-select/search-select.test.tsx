@@ -40,7 +40,7 @@ function loaderOf(...answers: Answer[]) {
 type Extras = Partial<
   Omit<
     SearchSelectProps<Tag>,
-    'value' | 'onValueChange' | 'id' | 'aria-label' | 'loadItems' | 'selection'
+    'value' | 'onValueChange' | 'onIdsChange' | 'id' | 'aria-label' | 'loadItems' | 'selection'
   >
 >;
 
@@ -119,6 +119,34 @@ describe('SearchSelect', () => {
 
     expect(screen.queryByRole('button', { name: 'Remover VIP' })).not.toBeInTheDocument();
     expect(chosen()).toHaveTextContent('Convênio');
+  });
+
+  it('emits the ids next to the items when choosing and removing', async () => {
+    const user = userEvent.setup();
+    const onIdsChange = vi.fn<(ids: string[], cleared: boolean) => void>();
+    const onValueChange = vi.fn<(items: Tag[]) => void>();
+    render(
+      <SearchSelect<Tag>
+        aria-label="Etiquetas"
+        loadItems={loaderOf(answer([VIP, RETORNO]))}
+        value={[VIP]}
+        onValueChange={onValueChange}
+        onIdsChange={onIdsChange}
+      />,
+    );
+
+    await user.click(control());
+    await user.click(await screen.findByRole('option', { name: 'Retorno' }));
+    expect(onValueChange).toHaveBeenLastCalledWith([VIP, RETORNO]);
+    expect(onIdsChange).toHaveBeenLastCalledWith(['t1', 't2'], false);
+
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Remover VIP' }));
+    expect(onIdsChange).toHaveBeenLastCalledWith([], false);
+
+    await user.click(control());
+    await user.click(await screen.findByRole('button', { name: 'Limpar seleção' }));
+    expect(onIdsChange).toHaveBeenLastCalledWith([], true);
   });
 
   it('draws each choice and each option with the caller renderItem', async () => {
