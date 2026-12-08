@@ -42,6 +42,7 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
     loadItems,
     value: chosen,
     onValueChange,
+    onIdsChange,
     renderItem = renderName,
     creation,
     maxSelected,
@@ -56,7 +57,12 @@ function SearchSelect<T extends SearchSelectItem>(props: SearchSelectProps<T>) {
     ...inputProps
   } = props;
   const single = selection === 'single';
-  const change = onValueChange as (next: T | T[] | null) => void;
+  const emitValue = onValueChange as (next: T | T[] | null) => void;
+  const emitIds = onIdsChange as ((next: string | string[] | null) => void) | undefined;
+  const change = (next: T | T[] | null) => {
+    emitValue(next);
+    emitIds?.(Array.isArray(next) ? next.map(itemId) : (next?.id ?? null));
+  };
   const value: T[] = single ? (chosen ? [chosen] : []) : (chosen ?? []);
   const options = useSearchOptions({ loadItems, pageSize });
   const { phase } = options;

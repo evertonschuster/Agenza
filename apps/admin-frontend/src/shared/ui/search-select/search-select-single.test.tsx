@@ -68,6 +68,31 @@ describe('SearchSelect de seleção única', () => {
     expect(screen.getByLabelText('escolhida')).toHaveTextContent('nenhuma');
   });
 
+  it('externaliza o id da escolha junto com o objeto, e null ao limpar', async () => {
+    const user = userEvent.setup();
+    const onIdsChange = vi.fn<(id: string | null) => void>();
+    const onValueChange = vi.fn<(value: Category | null) => void>();
+    render(
+      <SearchSelect<Category>
+        aria-label="Categoria"
+        selection="single"
+        loadItems={loadItems}
+        value={FISIO}
+        onValueChange={onValueChange}
+        onIdsChange={onIdsChange}
+      />,
+    );
+
+    await user.click(screen.getByLabelText('Categoria'));
+    await user.click(await screen.findByRole('option', { name: 'Massoterapia' }));
+    expect(onValueChange).toHaveBeenLastCalledWith(MASSO);
+    expect(onIdsChange).toHaveBeenLastCalledWith('c2');
+
+    await user.clear(screen.getByLabelText('Categoria'));
+    expect(onValueChange).toHaveBeenLastCalledWith(null);
+    expect(onIdsChange).toHaveBeenLastCalledWith(null);
+  });
+
   it('não mostra o rodapé de contagem da seleção múltipla', async () => {
     const user = userEvent.setup();
     render(<Harness initial={FISIO} />);

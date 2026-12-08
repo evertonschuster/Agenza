@@ -131,13 +131,15 @@ describe('filtros de pessoas', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('aplica os filtros da URL sem buscar ou restaurar a etiqueta pelo ID', async () => {
+  it('aplica os filtros da URL e restaura a etiqueta pelo ID', async () => {
     renderPage(
       `/pessoas?search=ana&status=inactive&tagId=${VIP.id}&birthdayMonth=2&page=2&pageSize=10`,
     );
 
     await screen.findByText('Ana Souza');
-    expect(screen.getByRole('combobox', { name: 'Etiqueta' })).toHaveValue('');
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: 'Etiqueta' })).toHaveValue('VIP'),
+    );
     expect(mockList).toHaveBeenCalledWith(
       {
         search: 'ana',
@@ -149,8 +151,10 @@ describe('filtros de pessoas', () => {
       },
       expect.any(AbortSignal),
     );
-    expect(mockTagGet).not.toHaveBeenCalled();
-    expect(mockTagList).not.toHaveBeenCalled();
+    expect(mockTagList).toHaveBeenCalledWith(
+      expect.objectContaining({ ids: [VIP.id] }),
+      expect.any(AbortSignal),
+    );
     expect(screen.getByRole('combobox', { name: 'Aniversariantes' })).toHaveTextContent(
       'Fevereiro',
     );

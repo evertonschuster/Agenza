@@ -31,11 +31,8 @@ describe('serviceFormSchema', () => {
     const result = serviceFormSchema.safeParse(
       values({
         description: '  Atendimento individual.  ',
-        category: { id: '0197f2a0-0000-7000-8000-0000000000c1', name: 'Fisioterapia' },
-        tags: [
-          { id: 't1', name: 'Popular', color: '#7c5cbf' },
-          { id: 't2', name: 'Pacote', color: '#d98a1a' },
-        ],
+        category: '0197f2a0-0000-7000-8000-0000000000c1',
+        tags: ['t1', 't2'],
         modality: ['inPerson', 'online'],
         minMinutes: '40',
         defaultMinutes: '50',
@@ -233,8 +230,8 @@ describe('toServiceFormFieldValues', () => {
     expect(toServiceFormFieldValues(existing())).toEqual({
       name: 'Sessão de fisioterapia',
       description: 'Atendimento individual.',
-      category: { id: '0197f2a0-0000-7000-8000-0000000000c1', name: 'Fisioterapia' },
-      tags: [{ id: 't1', name: 'Popular', color: '#7c5cbf' }],
+      category: '0197f2a0-0000-7000-8000-0000000000c1',
+      tags: ['t1'],
       modality: ['inPerson', 'online'],
       minMinutes: '40',
       defaultMinutes: '50',

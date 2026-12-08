@@ -31,7 +31,7 @@ function toUrl(query: ClientListState): typeof URL_DEFAULTS {
 
 function toFilterQuery(values: ClientListFormValues) {
   const { tag, ...filters } = values;
-  return { ...filters, tagId: tag?.id ?? null };
+  return { ...filters, tagId: tag };
 }
 
 export function useClientListPage(): UseClientListPageResult {
@@ -46,7 +46,7 @@ export function useClientListPage(): UseClientListPageResult {
       search: filters.search,
       status: filters.status,
       birthdayMonth: filters.birthdayMonth,
-      tag: null,
+      tag: filters.tagId,
     },
   });
 

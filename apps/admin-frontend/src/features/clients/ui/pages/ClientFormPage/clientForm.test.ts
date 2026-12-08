@@ -79,7 +79,7 @@ describe('clientFormSchema', () => {
         administrativeNotes: '  Prefere contato pela manhã.  ',
         guardians: [guardian({ name: ' Ana Souza ', phone: ' 11 98888-0000', cpf: '12345678909' })],
         referenceContacts: [reference({ purposes: ['emergency', 'dailyCommunication'] })],
-        tags: [{ id: 't1', name: 'VIP', color: '#8b5cf6' }],
+        tags: ['t1'],
       }),
     );
 
@@ -353,11 +353,7 @@ describe('clientFormSchema', () => {
   });
 
   describe('tags', () => {
-    const tag = (index: number) => ({
-      id: `t${index}`,
-      name: `Etiqueta ${index}`,
-      color: '#0d9488',
-    });
+    const tag = (index: number) => `t${index}`;
 
     it('sends the ids of the chosen tags, in the order they were chosen', () => {
       const parsed = clientFormSchema.parse(values({ tags: [tag(2), tag(1)] }));
@@ -434,7 +430,7 @@ describe('toClientFormFieldValues', () => {
           purposes: ['emergency', 'dailyCommunication'],
         },
       ],
-      tags: [{ id: 't1', name: 'VIP', color: '#8b5cf6' }],
+      tags: ['t1'],
     });
   });
 

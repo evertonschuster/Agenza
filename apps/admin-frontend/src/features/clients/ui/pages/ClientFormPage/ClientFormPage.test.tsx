@@ -73,8 +73,10 @@ const VIP_TAG = { id: 't1', name: 'VIP', color: '#8b5cf6', description: null };
 const RETURN_TAG = { id: 't2', name: 'Retorno', color: '#0d9488', description: null };
 const BUSINESS_TAGS = [VIP_TAG, RETURN_TAG];
 
-function listTagsMatching({ search }: { search: string }) {
-  const items = BUSINESS_TAGS.filter((tag) => tag.name.includes(search));
+function listTagsMatching({ search, ids }: { search: string; ids?: string[] }) {
+  const items = BUSINESS_TAGS.filter(
+    (tag) => tag.name.includes(search) && (ids === undefined || ids.includes(tag.id)),
+  );
   return Promise.resolve({
     ok: true,
     data: { items, totalCount: items.length, page: 1, pageSize: 20 },
@@ -1188,6 +1190,7 @@ describe('ClientFormPage, editing a person', () => {
     });
 
     it('fills the same form with what is saved: birth date and CPF as dd/mm/aaaa and masked, contacts included', async () => {
+      mockListTags.mockImplementation(listTagsMatching);
       renderEditPage();
 
       expect(await screen.findByLabelText('Nome completo')).toHaveValue('Lia Souza');
@@ -1204,8 +1207,11 @@ describe('ClientFormPage, editing a person', () => {
       const reference = screen.getByRole('group', { name: 'Pessoa de referência 1' });
       expect(within(reference).getByLabelText('Nome')).toHaveValue('Carlos Lima');
       expect(within(reference).getByRole('checkbox', { name: 'Emergência' })).toBeChecked();
-      expect(person.getByRole('button', { name: 'Remover VIP' })).toBeInTheDocument();
-      expect(mockListTags).not.toHaveBeenCalled();
+      expect(await person.findByRole('button', { name: 'Remover VIP' })).toBeInTheDocument();
+      expect(mockListTags).toHaveBeenCalledWith(
+        expect.objectContaining({ ids: ['t1'] }),
+        expect.any(AbortSignal),
+      );
       expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled();
       expect(screen.getByRole('button', { name: 'Cancelar' })).toBeEnabled();
     });

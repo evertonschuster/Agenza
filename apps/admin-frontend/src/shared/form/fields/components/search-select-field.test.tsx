@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FormProvider, useForm, useFormState, useWatch } from 'react-hook-form';
 import { ok } from '@/shared/result';
-import type { SearchSelectCreation } from '@/shared/ui/search-select';
+import type { SearchItemsQuery, SearchSelectCreation } from '@/shared/ui/search-select';
 import { SearchSelectField } from './search-select-field';
 
 interface Tag {
@@ -13,22 +13,23 @@ interface Tag {
 }
 
 interface DummyValues {
-  tags: Tag[];
+  tags: string[];
 }
 
 const VIP: Tag = { id: 't1', name: 'VIP' };
 const RETORNO: Tag = { id: 't2', name: 'Retorno' };
 
-const loadItems = vi.fn(() =>
-  Promise.resolve(ok({ items: [VIP, RETORNO], totalCount: 2, page: 1, pageSize: 20 })),
-);
+const loadItems = vi.fn((query: SearchItemsQuery) => {
+  const items = [VIP, RETORNO].filter((tag) => !query.ids || query.ids.includes(tag.id));
+  return Promise.resolve(ok({ items, totalCount: items.length, page: 1, pageSize: 20 }));
+});
 
 function ValueProbe() {
   const tags = useWatch<DummyValues, 'tags'>({ name: 'tags' });
   const { touchedFields } = useFormState<DummyValues>();
   return (
     <>
-      <output aria-label="valor">{tags.map((tag) => tag.id).join(',')}</output>
+      <output aria-label="valor">{tags.join(',')}</output>
       <output aria-label="tocado">{touchedFields.tags ? 'sim' : 'não'}</output>
     </>
   );
@@ -45,7 +46,7 @@ const CREATION: SearchSelectCreation<Tag> = {
 };
 
 interface HarnessProps {
-  initial?: Tag[];
+  initial?: string[];
   error?: string;
   creation?: SearchSelectCreation<Tag>;
 }
@@ -71,27 +72,85 @@ function Harness({ initial = [], error, creation }: HarnessProps) {
   );
 }
 
+interface SingleValues {
+  tag: string | null;
+}
+
+function SingleHarness({ initial }: { initial: string | null }) {
+  const methods = useForm<SingleValues>({ defaultValues: { tag: initial } });
+  return (
+    <FormProvider {...methods}>
+      <SearchSelectField<SingleValues, Tag>
+        name="tag"
+        label="Etiqueta"
+        selection="single"
+        loadItems={loadItems}
+      />
+    </FormProvider>
+  );
+}
+
 describe('SearchSelectField', () => {
-  it('passes the creation through and keeps the created item in the form value', async () => {
+  it('resolves the label of an id that was not chosen on screen by asking for those ids', async () => {
+    render(<Harness initial={['t1']} />);
+
+    expect(await screen.findByRole('button', { name: 'Remover VIP' })).toBeInTheDocument();
+    expect(loadItems).toHaveBeenCalledWith(
+      expect.objectContaining({ ids: ['t1'] }),
+      expect.any(AbortSignal),
+    );
+  });
+
+  it('keeps the resolved ids when another item is chosen', async () => {
     const user = userEvent.setup();
-    render(<Harness initial={[VIP]} creation={CREATION} />);
+    render(<Harness initial={['t1']} />);
+    await screen.findByRole('button', { name: 'Remover VIP' });
+
+    await user.click(screen.getByRole('combobox', { name: 'Etiquetas' }));
+    await user.click(await screen.findByRole('option', { name: 'Retorno' }));
+
+    expect(screen.getByLabelText('valor')).toHaveTextContent('t1,t2');
+  });
+
+  it('lets go of an id that no longer exists as soon as the selection changes', async () => {
+    const user = userEvent.setup();
+    render(<Harness initial={['gone']} />);
+    await waitFor(() => expect(loadItems).toHaveBeenCalled());
+
+    await user.click(screen.getByRole('combobox', { name: 'Etiquetas' }));
+    await user.click(await screen.findByRole('option', { name: 'Retorno' }));
+
+    expect(screen.getByLabelText('valor')).toHaveTextContent(/^t2$/);
+  });
+
+  it('shows the saved choice of a single field by its id', async () => {
+    render(<SingleHarness initial="t1" />);
+
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: 'Etiqueta' })).toHaveValue('VIP'),
+    );
+  });
+
+  it('passes the creation through and keeps only the created id in the form value', async () => {
+    const user = userEvent.setup();
+    render(<Harness creation={CREATION} />);
 
     await user.click(screen.getByRole('button', { name: 'Nova etiqueta' }));
     await user.click(screen.getByRole('button', { name: 'Concluir' }));
 
-    expect(screen.getByLabelText('valor')).toHaveTextContent('t1,n1');
+    expect(screen.getByLabelText('valor')).toHaveTextContent('n1');
+    expect(screen.getByRole('button', { name: 'Remover Nova' })).toBeInTheDocument();
   });
 
-  it('names the control by its label, describes it by the hint and shows the current value', () => {
-    render(<Harness initial={[VIP]} />);
+  it('names the control by its label and describes it by the hint', () => {
+    render(<Harness />);
 
     const control = screen.getByRole('combobox', { name: 'Etiquetas' });
     expect(control).toHaveAccessibleDescription('opcional');
     expect(control).toHaveAttribute('aria-invalid', 'false');
-    expect(screen.getByRole('button', { name: 'Remover VIP' })).toBeInTheDocument();
   });
 
-  it('keeps the chosen items in the form value', async () => {
+  it('keeps only the ids of the chosen items in the form value', async () => {
     const user = userEvent.setup();
     render(<Harness />);
 
@@ -100,6 +159,7 @@ describe('SearchSelectField', () => {
     await user.click(await within(list).findByRole('option', { name: 'Retorno' }));
 
     expect(screen.getByLabelText('valor')).toHaveTextContent('t2');
+    expect(screen.getByRole('button', { name: 'Remover Retorno' })).toBeInTheDocument();
   });
 
   it('marks the field touched when the focus leaves it', async () => {

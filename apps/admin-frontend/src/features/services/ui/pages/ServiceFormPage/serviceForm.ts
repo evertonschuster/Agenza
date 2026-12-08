@@ -1,6 +1,4 @@
 import { z } from 'zod';
-import type { Category } from '@/features/categories';
-import type { TagSummary } from '@/features/tags';
 import type { FieldAliases } from '@/shared/form/applyApiProblem';
 import { parseDecimal } from '@/shared/values/decimal';
 import { parseInteger } from '@/shared/values/integer';
@@ -57,8 +55,8 @@ const serviceFormObject = z.object({
     maxLength: SERVICE_DESCRIPTION_MAX_LENGTH,
     tooLong: `A descrição deve ter no máximo ${SERVICE_DESCRIPTION_MAX_LENGTH} caracteres.`,
   }),
-  category: z.custom<Category>().nullable(),
-  tags: z.array(z.custom<TagSummary>()),
+  category: z.string().nullable(),
+  tags: z.array(z.string()),
   modality: z
     .array(z.enum(SERVICE_MODALITIES))
     .min(1, 'Escolha se o serviço é presencial, online ou os dois.'),
@@ -127,8 +125,8 @@ export const serviceFormSchema = serviceFormObject
       maxMinutes: value.maxMinutes,
     },
     pricing: { price: value.price, maxDiscountPercentage: value.maxDiscountPercentage },
-    categoryId: value.category?.id ?? null,
-    tagIds: value.tags.map((tag) => tag.id),
+    categoryId: value.category,
+    tagIds: value.tags,
     modality: {
       attendsInPerson: value.modality.includes('inPerson'),
       attendsOnline: value.modality.includes('online'),
@@ -186,11 +184,8 @@ export function toServiceFormFieldValues(service: Service): ServiceFormFieldValu
   return {
     name: service.name,
     description: service.description ?? '',
-    category:
-      service.categoryId === null
-        ? null
-        : { id: service.categoryId, name: service.categoryName ?? '' },
-    tags: service.tags,
+    category: service.categoryId,
+    tags: service.tags.map((tag) => tag.id),
     modality: SERVICE_MODALITIES.filter((kind) =>
       kind === 'inPerson' ? modality.attendsInPerson : modality.attendsOnline,
     ),
